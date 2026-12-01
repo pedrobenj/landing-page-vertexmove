@@ -18,6 +18,18 @@ const valid = {
 }
 
 describe("productFormSchema", () => {
+  it("foto: aceita vazio, caminho do site e https", () => {
+    expect(productFormSchema.parse(valid).imageUrl).toBe("")
+    expect(productFormSchema.parse({ ...valid, imageUrl: " /store/camisa.jpeg " }).imageUrl).toBe("/store/camisa.jpeg")
+    expect(productFormSchema.parse({ ...valid, imageUrl: "https://cdn.test/a.jpg" }).imageUrl).toBe("https://cdn.test/a.jpg")
+  })
+
+  it("foto: rejeita http, caminho sem barra e URL protocol-relative", () => {
+    expect(productFormSchema.safeParse({ ...valid, imageUrl: "http://cdn.test/a.jpg" }).success).toBe(false)
+    expect(productFormSchema.safeParse({ ...valid, imageUrl: "store/a.jpg" }).success).toBe(false)
+    expect(productFormSchema.safeParse({ ...valid, imageUrl: "//cdn.test/a.jpg" }).success).toBe(false)
+  })
+
   it("converte preço e estoque", () => {
     const result = productFormSchema.parse(valid)
     expect(result.price).toBe(8990)

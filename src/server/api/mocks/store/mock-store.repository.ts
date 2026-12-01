@@ -190,7 +190,9 @@ export function createMockStoreRepository(seed: MockStoreProduct[]): MockStoreRe
       if (id && !existing) throw new ProductNotFoundError()
       if (products.some((item) => item.slug === data.slug && item.id !== id)) throw new DuplicateSlugError()
 
-      const { variantes, ...fields } = data
+      const { variantes, fotos, ...fields } = data
+      // Como o backend: `fotos` ausente mantém as salvas; presente substitui todas, com a ordem pela posição (a partir de 0, como no backend).
+      const nextPhotos = fotos?.map((foto, index) => ({ url: foto.url, alt: foto.alt, ordem: index }))
       const allVariantIds = products.flatMap((product) => product.variantes.map((variant) => variant.id))
 
       if (existing) {
@@ -221,6 +223,7 @@ export function createMockStoreRepository(seed: MockStoreProduct[]): MockStoreRe
         })
 
         Object.assign(existing, fields)
+        if (nextPhotos) existing.fotos = nextPhotos
         const deactivated = omitted.filter((variant) => !reactivated.has(variant.id)).map((variant) => ({ ...variant, ativo: false }))
         existing.variantes = [...nextVariants, ...deactivated]
         return clone(existing)
@@ -231,7 +234,7 @@ export function createMockStoreRepository(seed: MockStoreProduct[]): MockStoreRe
         ...fields,
         id: nextNumericId(products.map((product) => product.id)),
         ordem: products.length + 1,
-        fotos: [],
+        fotos: nextPhotos ?? [],
         variantes: variantes.map((variant) => ({ id: String(newId++), rotulo: variant.rotulo, estoque: variant.estoque })),
       }
       products.push(created)

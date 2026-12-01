@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { CART_ISSUE_REASON } from "@/enums/cart-issue-reason.enum"
 import { ORDER_STATUS } from "@/enums/order-status.enum"
 import { PRODUCT_TYPE } from "@/enums/product-type.enum"
+import { publicEnv } from "@/lib/public-env"
 import type { ApiPricedCart } from "@/types/api/store-cart.interface"
 import type { ApiStoreOrderSummary } from "@/types/api/store-order.interface"
 import type { ApiAdminStoreProduct, ApiStoreProduct } from "@/types/api/store-product.interface"
@@ -47,6 +48,14 @@ describe("toStoreProduct", () => {
       isFeatured: true,
       variants: [{ id: "74", label: "P", stock: 10 }],
     })
+  })
+
+  it("foto hospedada no próprio site vira caminho local (arquivo de public/)", () => {
+    const product: ApiStoreProduct = {
+      ...apiProduct,
+      fotos: [{ url: `${publicEnv.siteUrl}/store/camisa.jpeg`, alt: null, ordem: 1 }],
+    }
+    expect(toStoreProduct(product).imageUrls).toEqual(["/store/camisa.jpeg"])
   })
 
   it("usa `ativo` do produto do admin", () => {
@@ -104,6 +113,12 @@ describe("toPricedCart", () => {
       pickupInfo: "Na sede",
     })
     expect(priced).toMatchObject({ total: 17980, itemCount: 2 })
+  })
+
+  it("foto da linha hospedada no próprio site vira caminho local", () => {
+    const [line] = cart.linhas
+    const local: ApiPricedCart = { ...cart, linhas: [{ ...line, fotoUrl: `${publicEnv.siteUrl}/store/camisa.jpeg` }] }
+    expect(toPricedCart(local).lines[0].imageUrl).toBe("/store/camisa.jpeg")
   })
 
   it("gera a mensagem de cada aviso (com o nome quando a linha existe)", () => {
@@ -165,6 +180,40 @@ describe("payloads", () => {
     })
   })
 
+  const formData = {
+    name: "Camisa",
+    slug: "camisa",
+    description: "Camisa leve.",
+    type: PRODUCT_TYPE.SHIRT,
+    price: 8990,
+    pickupInfo: "Sede",
+    isActive: true,
+    isFeatured: false,
+    imageUrl: "",
+    variants: [{ label: "P", stock: 2 }],
+  }
+
+  it("foto sem mudança não vai no corpo (o PATCH mantém as fotos salvas)", () => {
+    const body = toApiSaveStoreProduct({ ...formData, imageUrl: "/store/a.jpg", originalImageUrl: "/store/a.jpg" })
+    expect(body).not.toHaveProperty("fotos")
+  })
+
+  it("produto novo sem foto não manda fotos", () => {
+    expect(toApiSaveStoreProduct(formData)).not.toHaveProperty("fotos")
+  })
+
+  it("foto nova: caminho do site vira URL absoluta, com o nome como alt", () => {
+    const body = toApiSaveStoreProduct({ ...formData, imageUrl: "/store/a.jpg" })
+    expect(body.fotos).toEqual([{ url: `${publicEnv.siteUrl}/store/a.jpg`, alt: "Camisa" }])
+  })
+
+  it("foto trocada por https vai como veio; foto apagada manda lista vazia", () => {
+    expect(toApiSaveStoreProduct({ ...formData, imageUrl: "https://cdn.test/b.jpg", originalImageUrl: "/store/a.jpg" }).fotos).toEqual([
+      { url: "https://cdn.test/b.jpg", alt: "Camisa" },
+    ])
+    expect(toApiSaveStoreProduct({ ...formData, imageUrl: "", originalImageUrl: "/store/a.jpg" }).fotos).toEqual([])
+  })
+
   it("produto do admin com estoque por diferença só nas variantes salvas", () => {
     expect(
       toApiSaveStoreProduct({
@@ -176,6 +225,7 @@ describe("payloads", () => {
         pickupInfo: "Sede",
         isActive: true,
         isFeatured: false,
+        imageUrl: "",
         variants: [
           { id: "10", label: "U", stock: 5, originalStock: 3 },
           { label: "P", stock: 2 },

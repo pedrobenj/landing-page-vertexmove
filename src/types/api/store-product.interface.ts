@@ -63,4 +63,12 @@ export interface ApiSaveStoreProduct {
   ativo: boolean
   destaque: boolean
   variantes: ApiSaveStoreVariant[]
+  /** Ausente = mantém as fotos salvas (PATCH); presente = substitui todas, na ordem. */
+  fotos?: ApiSaveStoreProductPhoto[]
+}
+
+/** Foto no `POST`/`PATCH` do admin: o backend só aceita `https://` (`salvar-produto.dto.ts`). */
+export interface ApiSaveStoreProductPhoto {
+  url: string
+  alt: string | null
 }

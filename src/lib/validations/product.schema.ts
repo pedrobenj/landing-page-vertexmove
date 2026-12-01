@@ -23,6 +23,16 @@ const variantSchema = z.object({
   originalStock: stockSchema.optional(),
 })
 
+/** Foto: vazio, caminho de um arquivo do site (`/store/camisa.jpeg`, em `public/`) ou endereço `https://`. */
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(2000, "Endereço da foto muito longo")
+  .refine((value) => value === "" || /^\/(?!\/)\S*$/.test(value) || /^https:\/\/\S+$/.test(value), {
+    message: "Use um caminho do site (ex.: /store/camisa.jpeg) ou um endereço https://",
+  })
+  .default("")
+
 export const productFormSchema = z.object({
   name: z.string().trim().min(3, "Informe o nome do produto").max(120, "Nome com no máximo 120 caracteres"),
   slug: z
@@ -52,6 +62,9 @@ export const productFormSchema = z.object({
   pickupInfo: z.string().trim().min(5, "Informe local e horário de retirada").max(500, "Retirada com no máximo 500 caracteres"),
   isActive: z.boolean(),
   isFeatured: z.boolean(),
+  imageUrl: imageUrlSchema,
+  /** Foto quando o formulário foi aberto (só produtos salvos). A foto só é enviada se mudar. */
+  originalImageUrl: z.string().optional(),
   variants: z
     .array(variantSchema)
     .min(1, "Adicione pelo menos um tamanho")

@@ -51,6 +51,7 @@ const newProduct = (overrides: Partial<ProductFormData> = {}): ProductFormData =
   pickupInfo: "Na sede do Vertex",
   isActive: true,
   isFeatured: false,
+  imageUrl: "",
   variants: [{ label: "U", stock: 3 }],
   ...overrides,
 })

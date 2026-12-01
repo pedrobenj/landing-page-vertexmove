@@ -8,7 +8,11 @@ import type { CartIssue, CartItem, PricedCart, PricedCartLine } from "@/types/ca
 import type { OrderSummary } from "@/types/order.interface"
 import type { StoreProduct } from "@/types/store-product.interface"
 
+import { publicEnv } from "@/lib/public-env"
+
+import { toAbsoluteImageUrl } from "./to-absolute-image-url"
 import { toE164Phone } from "./to-e164-phone"
+import { toLocalImageSrc } from "./to-local-image-src"
 
 /*
  * Tradução entre o contrato da loja na API (chaves em português, decisão L1) e os tipos que as telas
@@ -27,7 +31,7 @@ export function toStoreProduct(product: ApiStoreProduct | ApiAdminStoreProduct):
     name: product.nome,
     description: product.descricao,
     type: product.tipo,
-    imageUrls: [...product.fotos].sort((a, b) => a.ordem - b.ordem).map((foto) => foto.url),
+    imageUrls: [...product.fotos].sort((a, b) => a.ordem - b.ordem).map((foto) => toLocalImageSrc(foto.url, publicEnv.siteUrl)),
     price: product.precoCentavos,
     pickupInfo: product.retirada,
     isActive: isAdminProduct(product) ? product.ativo : true,
@@ -44,7 +48,7 @@ function toPricedCartLine(line: ApiPricedCartLine): PricedCartLine {
     productName: line.produtoNome,
     productType: line.produtoTipo,
     variantLabel: line.varianteRotulo,
-    imageUrl: line.fotoUrl,
+    imageUrl: line.fotoUrl && toLocalImageSrc(line.fotoUrl, publicEnv.siteUrl),
     unitPrice: line.precoUnitarioCentavos,
     quantity: line.quantidade,
     lineTotal: line.totalCentavos,
@@ -112,8 +116,16 @@ export function toApiCreateStoreOrder(input: CheckoutData): ApiCreateStoreOrder 
 }
 
 /** Formulário do admin → corpo de `POST/PATCH /admin/loja/produtos`. */
+/** Foto do formulário → `fotos` do corpo, só quando mudou (o PATCH sem `fotos` mantém as salvas). */
+function toApiSavePhotos(data: ProductFormData): Pick<ApiSaveStoreProduct, "fotos"> {
+  if (data.imageUrl === (data.originalImageUrl ?? "")) return {}
+  if (!data.imageUrl) return { fotos: [] }
+  return { fotos: [{ url: toAbsoluteImageUrl(data.imageUrl, publicEnv.siteUrl), alt: data.name }] }
+}
+
 export function toApiSaveStoreProduct(data: ProductFormData): ApiSaveStoreProduct {
   return {
+    ...toApiSavePhotos(data),
     slug: data.slug,
     nome: data.name,
     descricao: data.description,

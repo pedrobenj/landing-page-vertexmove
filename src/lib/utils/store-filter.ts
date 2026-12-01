@@ -9,15 +9,20 @@ export interface StoreFilterOption {
 
 const PRODUCT_TYPES = Object.values(PRODUCT_TYPE)
 
-/** Filtros da loja ("Todos" + um por tipo), como na referência. O tipo vai em `?tipo=` (ex.: `camisas`). */
-export const STORE_FILTER_OPTIONS: readonly StoreFilterOption[] = [
-  { label: "Todos", href: "/loja", type: null },
-  ...PRODUCT_TYPES.map((type) => ({
-    label: PRODUCT_TYPE_SECTION[type].title,
-    href: `/loja?tipo=${PRODUCT_TYPE_SECTION[type].anchor}`,
-    type,
-  })),
-]
+/**
+ * Filtros da loja: "Todos" + um por tipo que tem produto, na ordem do enum (camisas primeiro).
+ * O tipo vai em `?tipo=` (ex.: `camisas`).
+ */
+export function getStoreFilterOptions(availableTypes: readonly PRODUCT_TYPE[]): StoreFilterOption[] {
+  return [
+    { label: "Todos", href: "/loja", type: null },
+    ...PRODUCT_TYPES.filter((type) => availableTypes.includes(type)).map((type) => ({
+      label: PRODUCT_TYPE_SECTION[type].title,
+      href: `/loja?tipo=${PRODUCT_TYPE_SECTION[type].anchor}`,
+      type,
+    })),
+  ]
+}
 
 /** `?tipo=` da loja → tipo de produto. Ausente ou desconhecido = todos (`null`). */
 export function parseStoreFilter(tipo: string | string[] | undefined): PRODUCT_TYPE | null {

@@ -2,16 +2,22 @@ import { describe, expect, it } from "vitest"
 
 import { PRODUCT_TYPE } from "@/enums/product-type.enum"
 
-import { parseStoreFilter, STORE_FILTER_OPTIONS } from "./store-filter"
+import { getStoreFilterOptions, parseStoreFilter } from "./store-filter"
 
 describe("store filter", () => {
-  it("lista Todos e um filtro por tipo", () => {
-    expect(STORE_FILTER_OPTIONS.map((option) => [option.label, option.href])).toEqual([
+  it("lista Todos e um filtro por tipo com produto, na ordem do enum", () => {
+    const options = getStoreFilterOptions([PRODUCT_TYPE.ACCESSORY, PRODUCT_TYPE.SHIRT, PRODUCT_TYPE.VISOR])
+    expect(options.map((option) => [option.label, option.href])).toEqual([
       ["Todos", "/loja"],
       ["Camisas", "/loja?tipo=camisas"],
       ["Viseiras", "/loja?tipo=viseiras"],
       ["Acessórios", "/loja?tipo=acessorios"],
     ])
+  })
+
+  it("omite os tipos sem produto", () => {
+    const options = getStoreFilterOptions([PRODUCT_TYPE.SHIRT, PRODUCT_TYPE.SHIRT])
+    expect(options.map((option) => option.label)).toEqual(["Todos", "Camisas"])
   })
 
   it("lê o tipo da query", () => {

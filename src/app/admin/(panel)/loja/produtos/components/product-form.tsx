@@ -8,7 +8,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form"
 import { saveProductAction } from "@/app/actions/admin-products"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -169,6 +169,27 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
                 aria-describedby={fieldState.invalid ? "product-pickup-error" : undefined}
               />
               <FieldError id="product-pickup-error" errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="imageUrl"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="product-image">Foto (opcional)</FieldLabel>
+              <Input
+                {...field}
+                id="product-image"
+                inputMode="url"
+                placeholder="/store/camisa.jpeg"
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? "product-image-error" : "product-image-description"}
+              />
+              <FieldDescription id="product-image-description">
+                Caminho de um arquivo do site (pasta public, ex.: /store/camisa.jpeg) ou endereço https://. Vazio = sem foto.
+              </FieldDescription>
+              <FieldError id="product-image-error" errors={[fieldState.error]} />
             </Field>
           )}
         />

@@ -128,6 +128,18 @@ describe("mock store repository", () => {
       expect(created).toMatchObject({ id: "2", fotos: [], variantes: [{ id: "13", rotulo: "U", estoque: 1 }] })
     })
 
+    it("fotos: cria com a ordem, mantém sem `fotos` e substitui com `fotos`", () => {
+      const repo = createMockStoreRepository([buildMockProduct()])
+      const created = repo.saveProduct(productData({ slug: "com-foto", fotos: [{ url: "https://cdn.test/a.jpg", alt: "Frente" }] }))
+      expect(created.fotos).toEqual([{ url: "https://cdn.test/a.jpg", alt: "Frente", ordem: 0 }])
+
+      const kept = repo.saveProduct(productData({ slug: "com-foto", nome: "Renomeada" }), created.id)
+      expect(kept.fotos).toEqual([{ url: "https://cdn.test/a.jpg", alt: "Frente", ordem: 0 }])
+
+      const replaced = repo.saveProduct(productData({ slug: "com-foto", fotos: [] }), created.id)
+      expect(replaced.fotos).toEqual([])
+    })
+
     it("recusa variante de outro produto, sem alterar nada", () => {
       const repo = createMockStoreRepository([
         buildMockProduct(),

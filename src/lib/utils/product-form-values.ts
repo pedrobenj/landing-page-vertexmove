@@ -13,6 +13,7 @@ export const EMPTY_PRODUCT_FORM: ProductFormInput = {
   pickupInfo: "",
   isActive: true,
   isFeatured: false,
+  imageUrl: "",
   variants: [
     { label: "P", stock: "0" },
     { label: "M", stock: "0" },
@@ -31,6 +32,9 @@ export function toProductFormValues(product: StoreProduct): ProductFormInput {
     pickupInfo: product.pickupInfo,
     isActive: product.isActive,
     isFeatured: product.isFeatured,
+    // Edita só a primeira foto; as demais ficam como estão enquanto ela não mudar.
+    imageUrl: product.imageUrls[0] ?? "",
+    originalImageUrl: product.imageUrls[0] ?? "",
     // originalStock: o servidor aplica só a diferença editada, sem apagar reservas feitas durante a edição.
     variants: product.variants.map((variant) => ({
       id: variant.id,

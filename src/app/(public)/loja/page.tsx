@@ -23,7 +23,7 @@ export default function StorePage({ searchParams }: PageProps<"/loja">) {
         title="Camisas e acessórios"
         description="Peças oficiais do Vertex para treino e prova. Pague com Pix e retire presencialmente, sem frete."
         actions={
-          <Button asChild variant="outline" size="lg" className="w-full rounded-xl sm:w-auto">
+          <Button asChild variant="outline" size="lg" className="w-full rounded-xl text-brand-navy-deep sm:w-auto">
             <Link href="/loja/carrinho">
               <ShoppingCart aria-hidden="true" />
               Ver carrinho

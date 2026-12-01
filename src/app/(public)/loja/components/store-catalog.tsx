@@ -6,7 +6,7 @@ import { EmptyState, ServerError } from "@/components/feedback"
 import { ArrowLink } from "@/components/sections"
 import { StoreUnavailable } from "@/components/store"
 import { PRODUCT_TYPE, PRODUCT_TYPE_SECTION } from "@/enums/product-type.enum"
-import { parseStoreFilter } from "@/lib/utils"
+import { getStoreFilterOptions, parseStoreFilter } from "@/lib/utils"
 import { listStoreProducts } from "@/server/api/endpoints/store"
 import { isStoreUnavailable } from "@/server/api/is-store-unavailable"
 import type { StoreProduct } from "@/types/store-product.interface"
@@ -38,13 +38,15 @@ export async function StoreCatalog({ searchParams }: StoreCatalogProps) {
     return <EmptyState icon={ShoppingBag} title="Nenhum produto disponível no momento." description="Volte em breve!" />
   }
 
+  const availableTypes = PRODUCT_TYPES.filter((type) => products.some((product) => product.type === type))
   const sections = PRODUCT_TYPES.filter((type) => activeType === null || activeType === type)
     .map((type) => ({ type, products: products.filter((product) => product.type === type) }))
     .filter((section) => section.products.length > 0)
 
   return (
     <div className="flex flex-col gap-10">
-      <StoreSectionNav activeType={activeType} />
+      {/* Com um tipo só (ex.: só camisas), o filtro não ajuda: some até entrar outro tipo. */}
+      {availableTypes.length > 1 && <StoreSectionNav options={getStoreFilterOptions(availableTypes)} activeType={activeType} />}
       {sections.length === 0 && (
         <EmptyState
           icon={SearchX}
