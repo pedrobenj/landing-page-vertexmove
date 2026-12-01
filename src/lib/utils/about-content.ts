@@ -1,4 +1,12 @@
+import type { AboutPhoto } from "@/types/about-photo.interface"
 import type { AboutSection } from "@/types/about-section.interface"
+
+/** Foto da coordenação, ao lado dos blocos de "Quem somos". */
+export const ABOUT_TEAM_PHOTO: AboutPhoto = {
+  src: "/organization/coordenacao-vertex.jpeg",
+  alt: "Coordenação do Vertex Grupo de Corrida reunida à noite na orla, com as camisas do grupo, a tenda azul e os banners do Vertex ao fundo.",
+  caption: "A coordenação do Vertex.",
+}
 
 /**
  * Textos da página "Conheça o Vertex". Provisórios e sem fatos específicos.
