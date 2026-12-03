@@ -3,7 +3,6 @@ import "server-only"
 import type { AuditEntry } from "@/types/api/audit-entry.interface"
 
 import { createSeed } from "./mock-seed"
-import { toFortalezaIso } from "./mock-time"
 import type { MockAdmin, MockDb } from "./mock-types"
 
 declare global {
@@ -36,7 +35,10 @@ export function recordAudit(
     acao: entry.acao,
     entidade: entry.entidade,
     entidadeId: String(entry.entidadeId),
-    adminNome: admin.nome,
-    criadoEm: toFortalezaIso(new Date()),
+    adminId: admin.id,
+    dadosAntes: null,
+    dadosDepois: null,
+    ip: null,
+    createdAt: new Date().toISOString(),
   })
 }

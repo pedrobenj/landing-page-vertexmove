@@ -1,10 +1,10 @@
 import { TableCell, TableRow } from "@/components/ui/table"
 import { formatAuditEntity, getAuditActionLabel } from "@/lib/utils/audit-labels"
 import { formatDateTimeSafe } from "@/lib/utils/format-date"
-import type { AuditEntry } from "@/types/api/audit-entry.interface"
+import type { AuditRow } from "@/types/audit-row.interface"
 
 interface AuditTableRowProps {
-  entry: AuditEntry
+  entry: AuditRow
 }
 
 export function AuditTableRow({ entry }: AuditTableRowProps) {
@@ -13,7 +13,7 @@ export function AuditTableRow({ entry }: AuditTableRowProps) {
   return (
     <TableRow>
       <TableCell className="align-top text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:text-sm">
-        <time dateTime={entry.criadoEm}>{formatDateTimeSafe(entry.criadoEm)}</time>
+        <time dateTime={entry.createdAt}>{formatDateTimeSafe(entry.createdAt)}</time>
       </TableCell>
       <TableCell className="whitespace-normal">
         <p className="font-semibold text-foreground">{getAuditActionLabel(entry.acao)}</p>

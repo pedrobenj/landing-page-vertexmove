@@ -343,8 +343,12 @@ function seedAudit(now: Date): AuditEntry[] {
   return entries.map(({ daysAgo, ...entry }, index) => ({
     id: index + 1,
     ...entry,
-    adminNome: "Organização Vertex",
-    criadoEm: toFortalezaIso(addDays(now, -daysAgo)),
+    // Como o backend: só o id do admin (1 = Organização Vertex) e o instante em UTC.
+    adminId: 1,
+    dadosAntes: null,
+    dadosDepois: null,
+    ip: null,
+    createdAt: addDays(now, -daysAgo).toISOString(),
   }))
 }
 

@@ -711,7 +711,7 @@ describe("mockFetch", () => {
       expect((await call("GET", "/eventos/corrida-de-natal-vertex-2026")).status).toBe(200)
 
       const audit = (await (await call("GET", "/admin/auditoria?limit=1", { headers: auth })).json()) as CursorPage<AuditEntry>
-      expect(audit.items[0]).toMatchObject({ acao: "evento.publicado", entidadeId: "4", adminNome: "Organização Vertex" })
+      expect(audit.items[0]).toMatchObject({ acao: "evento.publicado", entidadeId: "4", adminId: 1 })
     })
 
     it("exclui com soft delete", async () => {

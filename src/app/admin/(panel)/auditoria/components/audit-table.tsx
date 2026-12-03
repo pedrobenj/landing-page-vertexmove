@@ -1,10 +1,10 @@
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import type { AuditEntry } from "@/types/api/audit-entry.interface"
+import type { AuditRow } from "@/types/audit-row.interface"
 
 import { AuditTableRow } from "./audit-table-row"
 
 interface AuditTableProps {
-  entries: AuditEntry[]
+  entries: AuditRow[]
 }
 
 export function AuditTable({ entries }: AuditTableProps) {
