@@ -77,9 +77,9 @@ test.describe("Páginas institucionais", () => {
     await page.goto("/contato")
     const channels = page.getByRole("list", { name: "Canais de contato" }).getByRole("listitem")
     await expect(channels).toHaveCount(3)
-    await expect(page.getByRole("link", { name: /contato@vertexcorrida\.com\.br/ }).first()).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /movimentovertex@gmail\.com/ }).first()).toHaveAttribute(
       "href",
-      "mailto:contato@vertexcorrida.com.br",
+      "mailto:movimentovertex@gmail.com",
     )
     await expect(page.getByRole("heading", { level: 2, name: "Bora treinar junto?" })).toBeVisible()
   })

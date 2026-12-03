@@ -33,9 +33,9 @@ test.describe("Navegação pública", () => {
     await expect(footer.getByRole("heading", { name: "Fale com a gente" })).toBeVisible()
     await expect(footer.getByRole("heading", { name: "Explore" })).toBeVisible()
     await expect(footer).toContainText("Cada prova é um degrau.")
-    await expect(footer.getByRole("link", { name: /contato@vertexcorrida\.com\.br/ })).toHaveAttribute(
+    await expect(footer.getByRole("link", { name: /movimentovertex@gmail\.com/ })).toHaveAttribute(
       "href",
-      "mailto:contato@vertexcorrida.com.br",
+      "mailto:movimentovertex@gmail.com",
     )
     await expect(footer.getByRole("link", { name: "Área administrativa" })).toBeVisible()
     await expect(footer).toContainText("Desenvolvido por Pedro Benjamin")
