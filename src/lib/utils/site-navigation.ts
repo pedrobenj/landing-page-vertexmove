@@ -4,6 +4,7 @@ import type { NavItem } from "@/types/nav-item.interface"
 export const SITE_NAV_ITEMS: readonly NavItem[] = [
   { label: "Início", href: "/" },
   { label: "Provas", href: "/#corridas" },
+  { label: "Conexões", href: "/conexoes" },
   { label: "Loja", href: "/loja" },
   { label: "Provas parceiras", href: "/corridas-parceiras" },
   { label: "O Vertex", href: "/sobre" },

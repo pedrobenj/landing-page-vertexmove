@@ -1,5 +1,5 @@
 import type { AboutPhoto } from "@/types/about-photo.interface"
-import type { AboutSection } from "@/types/about-section.interface"
+import type { ContentSection } from "@/types/content-section.interface"
 
 /** Foto da coordenação, ao lado dos blocos de "Quem somos". */
 export const ABOUT_TEAM_PHOTO: AboutPhoto = {
@@ -12,7 +12,7 @@ export const ABOUT_TEAM_PHOTO: AboutPhoto = {
  * Textos da página "Conheça o Vertex". Provisórios e sem fatos específicos.
  * TODO(cliente): história oficial (ano de fundação, fundadores, primeiros treinos/corridas) e missão.
  */
-export const ABOUT_SECTIONS: readonly AboutSection[] = [
+export const ABOUT_SECTIONS: readonly ContentSection[] = [
   {
     id: "nome",
     eyebrow: "Por que Vertex",

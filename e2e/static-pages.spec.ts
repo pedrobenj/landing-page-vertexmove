@@ -6,6 +6,7 @@ import { MOCK_ONLY } from "./helpers/mock-only"
 
 const STATIC_PAGES = [
   { path: "/sobre", title: "O Vertex" },
+  { path: "/conexoes", title: "Conexões" },
   { path: "/parceiros", title: "Parceiros" },
   { path: "/contato", title: "Fale com a gente" },
   { path: "/corridas-parceiras", title: "Outras trilhas" },
@@ -28,6 +29,7 @@ test.describe("Páginas institucionais", () => {
   // Páginas de conteúdo usam o cabeçalho navy (`PageHero`): o h1 nomeia a própria região do topo.
   const CONTENT_PAGES = [
     { path: "/sobre", title: "O Vertex" },
+    { path: "/conexoes", title: "Conexões" },
     { path: "/corridas/encerradas", title: "Topos conquistados" },
     { path: "/corridas-parceiras", title: "Outras trilhas" },
     { path: "/loja", title: "Camisas e acessórios" },
@@ -63,6 +65,17 @@ test.describe("Páginas institucionais", () => {
     await expect(stats).toHaveCount(4)
     await expect(stats.first()).toContainText("12+")
     await expect(page.getByRole("link", { name: "Ver os próximos topos" })).toHaveAttribute("href", "/#corridas")
+  })
+
+  test("Conexões mostra o encontro, as fotos, os destaques e o CTA", async ({ page }) => {
+    await page.goto("/conexoes")
+    for (const eyebrow of ["O encontro", "No seu ritmo", "Como participar"]) {
+      await expect(page.getByText(eyebrow, { exact: true })).toBeVisible()
+    }
+    await expect(page.getByRole("list", { name: "Como são as Conexões" }).getByRole("listitem")).toHaveCount(3)
+    const ctas = page.getByRole("link", { name: "Quero participar" })
+    await expect(ctas).toHaveCount(2)
+    await expect(ctas.first()).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
   })
 
   test("parceiros mostra os 6 parceiros de demonstração e o CTA", MOCK_ONLY, async ({ page }) => {

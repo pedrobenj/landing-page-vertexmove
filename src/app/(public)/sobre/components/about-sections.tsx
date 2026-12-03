@@ -1,7 +1,6 @@
-import { SectionBand, SectionHeading } from "@/components/sections"
+import { ContentSectionCard, SectionBand, SectionHeading } from "@/components/sections"
 import { ABOUT_SECTIONS, ABOUT_TEAM_PHOTO } from "@/lib/utils"
 
-import { AboutSectionCard } from "./about-section-card"
 import { AboutTeamPhoto } from "./about-team-photo"
 
 export function AboutSections() {
@@ -19,7 +18,7 @@ export function AboutSections() {
         </div>
         <ul className="grid gap-6">
           {ABOUT_SECTIONS.map((section) => (
-            <AboutSectionCard key={section.id} section={section} />
+            <ContentSectionCard key={section.id} section={section} />
           ))}
         </ul>
       </div>

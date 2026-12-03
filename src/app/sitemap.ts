@@ -13,6 +13,7 @@ const STATIC_PAGES: Array<Pick<SitemapEntry, "changeFrequency" | "priority"> & {
   { path: "", changeFrequency: "daily", priority: 1 },
   { path: "/consulta", changeFrequency: "monthly", priority: 0.6 },
   { path: "/sobre", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/conexoes", changeFrequency: "monthly", priority: 0.5 },
   { path: "/parceiros", changeFrequency: "monthly", priority: 0.4 },
   { path: "/contato", changeFrequency: "monthly", priority: 0.4 },
   { path: "/corridas-parceiras", changeFrequency: "weekly", priority: 0.5 },

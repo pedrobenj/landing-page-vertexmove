@@ -1,16 +1,20 @@
 import { Chevron } from "@/components/brand"
-import { TextParagraph } from "@/components/sections"
-import type { AboutSection } from "@/types/about-section.interface"
+import type { ContentSection } from "@/types/content-section.interface"
 
-interface AboutSectionCardProps {
-  section: AboutSection
+import { TextParagraph } from "./text-paragraph"
+
+interface ContentSectionCardProps {
+  section: ContentSection
 }
 
-/** Bloco da página "O Vertex" (nome, história, missão): eyebrow, título e parágrafos num card. */
-export function AboutSectionCard({ section }: AboutSectionCardProps) {
+/** Bloco das páginas de conteúdo ("O Vertex", "Conexões"): eyebrow, título e parágrafos num card. */
+export function ContentSectionCard({ section }: ContentSectionCardProps) {
   return (
     <li>
-      <article aria-labelledby={`${section.id}-title`} className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+      <article
+        aria-labelledby={`${section.id}-title`}
+        className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm sm:p-8"
+      >
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-green-text">
           <Chevron className="h-2.5 w-4 shrink-0 text-current" />
           {section.eyebrow}

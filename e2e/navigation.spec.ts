@@ -7,7 +7,7 @@ test.describe("Navegação pública", () => {
 
     const menu = page.getByRole("dialog", { name: "Menu" })
     await expect(menu).toBeVisible()
-    for (const label of ["Início", "Provas", "Loja", "Provas parceiras", "O Vertex", "Parceiros", "Fale com a gente"]) {
+    for (const label of ["Início", "Provas", "Conexões", "Loja", "Provas parceiras", "O Vertex", "Parceiros", "Fale com a gente"]) {
       await expect(menu.getByRole("link", { name: label, exact: true })).toBeVisible()
     }
     await expect(menu.getByRole("link", { name: "Área administrativa" })).toHaveAttribute("href", "/admin")

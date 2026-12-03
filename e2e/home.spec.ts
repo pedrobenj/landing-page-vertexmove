@@ -105,6 +105,7 @@ test.describe("Home", () => {
     await expect(section.getByRole("list", { name: "Como são as Conexões" }).getByRole("listitem")).toHaveCount(3)
     await expect(section.getByText("Todo sábado", { exact: true })).toBeVisible()
     await expect(section.getByRole("link", { name: "Quero participar" })).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
+    await expect(section.getByRole("link", { name: "Conhecer as Conexões" })).toHaveAttribute("href", "/conexoes")
   })
 
   test("Conexões: a foto se expande no hover (e fica parada com movimento reduzido)", async ({ page, isMobile }) => {

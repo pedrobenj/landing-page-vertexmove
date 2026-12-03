@@ -39,12 +39,12 @@ E onde o organizador (admin), numa área protegida:
 ### Voz: superação / "vértice"
 Vertex vem de vértice: o topo. Os textos falam de **topo, subida, degrau, largada**, em frases curtas e diretas. Exemplos em uso: "Todo corredor tem um topo. Qual é o seu?", "Cada prova é um degrau." (tagline), "Próximos topos", "Topos conquistados", "Começar a subida". Telas funcionais (inscrição, pagamento, termos, privacidade) mantêm texto neutro e claro.
 
-**Menu principal** (header e rodapé): Início · Provas · Loja · Provas parceiras · O Vertex · Parceiros · Fale com a gente · Área administrativa (discreto, por último). Rodapé: logo + tagline, colunas "Fale com a gente" e "Explore", crédito "Desenvolvido por Pedro Benjamin".
+**Menu principal** (header e rodapé): Início · Provas · Conexões · Loja · Provas parceiras · O Vertex · Parceiros · Fale com a gente · Área administrativa (discreto, por último). Rodapé: logo + tagline, colunas "Fale com a gente" e "Explore", crédito "Desenvolvido por Pedro Benjamin".
 
 ### Home, nesta ordem
 1. **Hero "Próximo topo"** (navy, pico gigante esmaecido): nome, data/largada e local da próxima corrida aberta (`getNextEvent` sobre `GET /eventos`), CTAs "Começar a subida" (página da corrida) e "Ver todas as provas" (`#corridas`), capa inclinada. Sem corrida aberta ou com a API fora → hero institucional "Todo corredor tem um topo. Qual é o seu?".
 2. **Próximos topos** (`#corridas`): grade de corridas abertas + selo com a contagem; link para as encerradas.
-3. **Conexões** (`#conexoes`, navy): os treinos de sábado, evento principal do grupo. Mosaico de fotos (`getConnectionPhotos` em `src/server/content/connections.ts`, arquivos em `public/conexoes/`; sem fotos, capas da marca), três destaques (quando, como, pra quem) e CTA "Quero participar" (WhatsApp com mensagem pronta, `getConnectionsContactHref`).
+3. **Conexões** (`#conexoes`, navy): os treinos de sábado, evento principal do grupo. Mosaico de fotos (`getConnectionPhotos` em `src/server/content/connections.ts`, arquivos em `public/conexoes/`; sem fotos, capas da marca), três destaques (quando, como, pra quem) e CTA "Quero participar" (WhatsApp com mensagem pronta, `getConnectionsContactHref`), mais o link "Conhecer as Conexões" para `/conexoes`. Componentes compartilhados em `src/components/connections/`.
 4. **Do primeiro passo ao pódio**: seis degraus em escada (o 1º embaixo) + cartão "Já se inscreveu?" para `/consulta`.
 5. **Quem sobe junto** (navy): números da comunidade + quatro selos + CTA para `/sobre`. Sem números definidos, ficam só os selos.
 6. **Vista a subida** (loja): até 4 produtos (`pickHomeProducts`: destaques primeiro, esgotados por último) + CTA para `/loja`. Some com a loja desligada (`STORE_ENABLED=false`), sem produtos ou com a API fora.
@@ -56,6 +56,7 @@ Vertex vem de vértice: o topo. Os textos falam de **topo, subida, degrau, larga
 
 ### Páginas internas
 - **Cabeçalho:** páginas de conteúdo (O Vertex, Topos conquistados, Outras trilhas, Loja, Consulta, Parceiros, Fale com a gente, Regulamento, Privacidade) abrem com o `PageHero` (`src/components/sections/page-hero.tsx`): faixa navy com o pico esmaecido e o `h1`, mesma linguagem do hero da home. A página da corrida usa o mesmo estilo no `EventHero` (capa inclinada sobre a moldura verde). **Fluxos de tarefa** (formulário de inscrição, confirmação, retorno do pagamento, `/inscricao/[code]`, carrinho, checkout, pedido) ficam brancos, para manter o foco.
+- **Conexões** (`/conexoes`): hero com "Quero participar", três blocos (o encontro, no seu ritmo, como participar; `CONNECTIONS_SECTIONS`) e a faixa navy com fotos e destaques. Textos provisórios até o cliente enviar horário, local e texto oficial.
 - **O Vertex** (`/sobre`): "Por que Vertex" (o nome), "Nossa subida" (história), "Onde queremos chegar" (missão), números e CTA. Textos provisórios até o cliente enviar os oficiais.
 - **Topos conquistados** (`/corridas/encerradas`), **Outras trilhas** (`/corridas-parceiras`, cupom com botão copiar e link externo), **Loja** (eyebrow "Vista a subida"; sem medalhas), **Onde está minha inscrição?** (`/consulta`), **Parceiros**, **Fale com a gente** (`/contato`).
 
@@ -144,6 +145,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 | `/loja`, `/loja/[slug]`, `/loja/carrinho`, `/loja/checkout`, `/pedido/[code]` | Loja de camisas e acessórios; `/pedido/[code]` tem "Pagar agora" (Checkout Pro, token em cookie `vm_pedido_<codigo>`) e é a volta do pagamento (`?pagamento=`) | `GET /loja/produtos[/:slug]`, `POST /loja/carrinho/precificar`, `POST /loja/pedidos`, `GET /loja/pedidos/:codigo`, `POST /loja/pedidos/:codigo/pagamentos` (fase 10) |
 | `/corridas-parceiras` | Corridas de parceiros com cupom exclusivo e link externo (ativas, de hoje em diante, pela `ordem`) | `GET /corridas-parceiras` |
 | `/sobre` | Conheça o Vertex: história, missão, fotos, números | estático |
+| `/conexoes` | Conexões (treinos de sábado): o que são, pra quem, como participar, fotos e CTA "Quero participar" | estático |
 | `/parceiros` | Apoiadores (logos e links) | estático |
 | `/contato` | WhatsApp, Instagram, e-mail, treinos | estático |
 | `/regulamento/[slug]` | Regulamento do evento (link para `documento.url`) | depende de §15 |
