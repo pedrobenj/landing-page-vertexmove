@@ -47,6 +47,15 @@ describe("saveProductAction", () => {
     expect(mocks.saveAdminProduct).not.toHaveBeenCalled()
   })
 
+  it("foto de site não liberado → 422 no campo; caminho de public/ passa", async () => {
+    const response = await saveProductAction({ ...input, imageUrl: "https://media-cdn.tripadvisor.com/camisa.jpg" })
+    expect(response).toMatchObject({ status: 422, field: "imageUrl" })
+    expect(mocks.saveAdminProduct).not.toHaveBeenCalled()
+
+    mocks.saveAdminProduct.mockResolvedValue(buildProduct({ id: "p9" }))
+    expect((await saveProductAction({ ...input, imageUrl: "/store/camisa.jpeg" })).status).toBe(201)
+  })
+
   it("id inválido → 422 Produto inválido", async () => {
     const response = await saveProductAction(input, "")
     expect(response).toMatchObject({ status: 422, title: "Produto inválido" })

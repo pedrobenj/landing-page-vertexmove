@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { parseImageHosts } from "./src/lib/utils/image-hosts";
+import { DEV_IMAGE_HOSTS, parseImageHosts } from "./src/lib/utils/image-hosts";
 import { getSecurityHeaders } from "./src/lib/utils/security-headers";
 
 const isDev = process.env.NODE_ENV === "development"
@@ -18,7 +18,6 @@ const SECURITY_HEADERS = getSecurityHeaders(process.env.NODE_ENV)
  * em `src/lib/env.ts`). No `next dev` entram também os hosts fictícios usados pelo mock e pelos e2e.
  * Lido no build: mudar a variável exige novo build.
  */
-const DEV_IMAGE_HOSTS = ["example.com", "**.example.com"]
 const imageHosts = [...new Set([...parseImageHosts(process.env.IMAGE_REMOTE_HOSTS), ...(isDev ? DEV_IMAGE_HOSTS : [])])]
 
 const nextConfig: NextConfig = {

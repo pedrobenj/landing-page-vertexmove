@@ -51,6 +51,14 @@ describe("admin kits actions", () => {
     expect(response).toMatchObject({ status: 422, field: "fotos.0.url" })
   })
 
+  it("foto de site não liberado → 422 no campo, sem chamar a API", async () => {
+    const fotos = [kit.fotos[0], { url: "https://media-cdn.tripadvisor.com/kit.jpg", alt: "B" }]
+    const response = await createKitAction(4, { ...kit, fotos })
+    expect(response).toMatchObject({ status: 422, field: "fotos.1.url" })
+    expect(response.error).toContain("media-cdn.tripadvisor.com")
+    expect(mocks.createKit).not.toHaveBeenCalled()
+  })
+
   it("kit de outra corrida → 404", async () => {
     const response = await updateKitAction(4, 99, kit)
     expect(response.status).toBe(404)

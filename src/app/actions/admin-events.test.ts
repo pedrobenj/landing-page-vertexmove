@@ -102,6 +102,12 @@ describe("admin events actions", () => {
   })
 
   describe("createAdminEventAction", () => {
+    it("capa de site não liberado → 422 no campo, sem chamar a API", async () => {
+      const response = await createAdminEventAction({ ...form, imagemCapaUrl: "https://media-cdn.tripadvisor.com/capa.jpg" })
+      expect(response).toMatchObject({ status: 422, field: "imagemCapaUrl" })
+      expect(mocks.createAdminEvent).not.toHaveBeenCalled()
+    })
+
     it("exige sessão antes de tudo", async () => {
       mocks.requireAdminSession.mockRejectedValueOnce(new Error("REDIRECT:/admin/login"))
       await expect(createAdminEventAction(form)).rejects.toThrow("REDIRECT:/admin/login")

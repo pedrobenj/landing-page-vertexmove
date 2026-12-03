@@ -57,6 +57,12 @@ describe("actions de corridas parceiras", () => {
     expect(tags()).toEqual(["partner-races"])
   })
 
+  it("capa de site não liberado → 422 no campo, sem chamar a API", async () => {
+    const response = await savePartnerRaceAction({ ...input, imagemCapaUrl: "https://media-cdn.tripadvisor.com/capa.jpg" })
+    expect(response).toMatchObject({ status: 422, field: "imagemCapaUrl" })
+    expect(mocks.createPartnerRace).not.toHaveBeenCalled()
+  })
+
   it("edita pelo id (PATCH com o corpo inteiro)", async () => {
     mocks.updatePartnerRace.mockResolvedValue({ id: 3 })
     const response = await savePartnerRaceAction(input, 3)
