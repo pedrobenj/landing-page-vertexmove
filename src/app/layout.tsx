@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
 import { Inter, Montserrat } from "next/font/google"
 
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <QueryProvider>{children}</QueryProvider>
         <CartHydrator />
         <Toaster richColors position="top-center" />
+        <Analytics />
       </body>
     </html>
   )
