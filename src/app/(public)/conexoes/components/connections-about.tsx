@@ -1,7 +1,9 @@
 import { ContentSectionCard, SectionBand, SectionHeading } from "@/components/sections"
 import { CONNECTIONS_SECTIONS } from "@/lib/utils"
 
-/** O que são as Conexões, pra quem são e como participar. */
+import { ConnectionsVideos } from "./connections-videos"
+
+/** O que são as Conexões, pra quem são e como participar, e três vídeos de um sábado. */
 export function ConnectionsAbout() {
   return (
     <SectionBand tone="muted" aria-labelledby="conexoes-sobre-title">
@@ -16,6 +18,7 @@ export function ConnectionsAbout() {
           <ContentSectionCard key={section.id} section={section} />
         ))}
       </ul>
+      <ConnectionsVideos />
     </SectionBand>
   )
 }

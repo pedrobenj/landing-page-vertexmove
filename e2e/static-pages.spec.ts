@@ -76,6 +76,26 @@ test.describe("Páginas institucionais", () => {
     const ctas = page.getByRole("link", { name: "Quero participar" })
     await expect(ctas).toHaveCount(2)
     await expect(ctas.first()).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
+    await expect(page.getByRole("list", { name: "Uma Conexões por dentro" }).getByRole("listitem")).toHaveCount(3)
+  })
+
+  test("foto das Conexões abre ampliada com a descrição", async ({ page }) => {
+    await page.goto("/conexoes")
+    const photos = page.getByRole("button", { name: /^Ver foto:/ })
+    const count = await photos.count()
+    test.skip(count === 0, "nenhuma foto das Conexões cadastrada em src/server/content/connections.ts")
+
+    await photos.first().click()
+    const viewer = page.getByRole("dialog")
+    await expect(viewer.getByText(`Conexões · Foto 1 de ${count}`)).toBeVisible()
+    await expect(viewer.getByRole("img")).toBeVisible()
+    if (count > 1) {
+      await viewer.getByRole("button", { name: "Próxima foto" }).click()
+      await expect(viewer.getByText(`Conexões · Foto 2 de ${count}`)).toBeVisible()
+    }
+    await page.keyboard.press("Escape")
+    await expect(viewer).toBeHidden()
+    await expect(photos.first()).toBeFocused()
   })
 
   test("parceiros mostra os 6 parceiros de demonstração e o CTA", MOCK_ONLY, async ({ page }) => {

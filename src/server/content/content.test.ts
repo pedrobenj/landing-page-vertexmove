@@ -29,4 +29,9 @@ describe("Conexões", () => {
     const { getConnectionPhotos } = await import("./connections")
     expect(getConnectionPhotos()).toEqual([])
   })
+
+  it("sem vídeos do cliente ainda: a seção mostra os espaços reservados", async () => {
+    const { getConnectionVideos } = await import("./connections")
+    expect(getConnectionVideos()).toEqual([])
+  })
 })
