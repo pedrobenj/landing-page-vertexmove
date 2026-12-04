@@ -4,8 +4,13 @@ import { env } from "@/lib/env"
 import type { Partner } from "@/types/partner.interface"
 
 /** Parceiros reais do Vertex. Estático até haver endpoint (§16 do CLAUDE.md). */
-// TODO(cliente): lista de parceiros/apoiadores com logos e links.
-const PARTNERS: Partner[] = []
+// TODO(cliente): logos e links (Instagram ou site) de cada parceiro.
+const PARTNERS: Partner[] = [
+  { nome: "Brabus Suplementos", logoUrl: null },
+  { nome: "Zurian Tattoo", logoUrl: null },
+  { nome: "Gcnet", logoUrl: null },
+  { nome: "CRT cones", logoUrl: null },
+]
 
 /** Dados de demonstração para o modo mock (nomes fictícios, sem logo). */
 const DEMO_PARTNERS: Partner[] = [

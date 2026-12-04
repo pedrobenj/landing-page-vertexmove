@@ -16,7 +16,7 @@ describe("conteúdo estático", () => {
 
   it("sem mock, devolve as listas reais", () => {
     mockEnv.USE_MOCK_API = false
-    expect(getPartners()).toEqual([])
+    expect(getPartners().map((partner) => partner.nome)).toEqual(["Brabus Suplementos", "Zurian Tattoo", "Gcnet", "CRT cones"])
     expect(getCommunityStats()).toEqual([
       { valor: "1+", rotulo: "ano de grupo" },
       { valor: "5+", rotulo: "eventos realizados" },
