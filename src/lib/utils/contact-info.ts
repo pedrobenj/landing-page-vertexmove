@@ -1,11 +1,14 @@
 import { publicEnv } from "@/lib/public-env"
 
-/** Contatos oficiais. WhatsApp e Instagram vêm das variáveis NEXT_PUBLIC_*. */
+const OFFICIAL_WHATSAPP = "5585984262960"
+const OFFICIAL_INSTAGRAM = "https://www.instagram.com/vertexmove/"
+
+/** Contatos oficiais. As variáveis NEXT_PUBLIC_* trocam WhatsApp e Instagram; sem elas, valem os oficiais. */
 export const CONTACT_INFO = {
   email: "movimentovertex@gmail.com",
   city: "Fortaleza/CE",
-  whatsappNumber: publicEnv.whatsappNumber,
-  instagramUrl: publicEnv.instagramUrl,
+  whatsappNumber: publicEnv.whatsappNumber || OFFICIAL_WHATSAPP,
+  instagramUrl: publicEnv.instagramUrl || OFFICIAL_INSTAGRAM,
 } as const
 
 /** TODO(cliente): frase oficial do grupo (§16). */

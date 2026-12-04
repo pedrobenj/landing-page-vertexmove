@@ -110,6 +110,8 @@ test.describe("Páginas institucionais", () => {
     await page.goto("/contato")
     const channels = page.getByRole("list", { name: "Canais de contato" }).getByRole("listitem")
     await expect(channels).toHaveCount(3)
+    await expect(page.getByRole("link", { name: /\(85\) 98426-2960/ }).first()).toHaveAttribute("href", /^https:\/\/wa\.me\/5585984262960/)
+    await expect(page.getByRole("link", { name: /@vertexmove/ }).first()).toHaveAttribute("href", "https://www.instagram.com/vertexmove/")
     await expect(page.getByRole("link", { name: /movimentovertex@gmail\.com/ }).first()).toHaveAttribute(
       "href",
       "mailto:movimentovertex@gmail.com",
