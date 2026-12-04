@@ -61,7 +61,16 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-4 py-5 text-center text-xs leading-relaxed text-white/70">
-          © <CurrentYear /> Vertex Grupo de Corrida. Todos os direitos reservados. · Desenvolvido por Pedro Benjamin ·{" "}
+          © <CurrentYear /> Vertex Grupo de Corrida. Todos os direitos reservados. · Desenvolvido por{" "}
+          <a
+            href="https://github.com/pedrobenj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:text-brand-green hover:underline"
+          >
+            Pedro Benjamin
+          </a>{" "}
+          ·{" "}
           <Link href="/privacidade" className="underline-offset-4 hover:text-brand-green hover:underline">
             Privacidade
           </Link>

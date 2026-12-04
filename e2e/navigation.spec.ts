@@ -39,6 +39,9 @@ test.describe("Navegação pública", () => {
     )
     await expect(footer.getByRole("link", { name: "Área administrativa" })).toBeVisible()
     await expect(footer).toContainText("Desenvolvido por Pedro Benjamin")
+    const credit = footer.getByRole("link", { name: "Pedro Benjamin" })
+    await expect(credit).toHaveAttribute("href", "https://github.com/pedrobenj")
+    await expect(credit).toHaveAttribute("target", "_blank")
 
     await footer.getByRole("link", { name: "Loja", exact: true }).click()
     await expect(page).toHaveURL("/loja")
