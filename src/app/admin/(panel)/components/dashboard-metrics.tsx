@@ -1,20 +1,21 @@
-import { BarChart3 } from "lucide-react"
+import { connection } from "next/server"
 
-/** Números de inscrições: dependem dos relatórios do backend (fase 5 do plano). */
-export function DashboardMetrics() {
+import { RegistrationMetrics } from "./registration-metrics"
+import { StoreMetrics } from "./store-metrics"
+
+/** Números do painel: inscrições das provas publicadas e pedidos da loja, calculados na hora. */
+export async function DashboardMetrics() {
+  await connection()
   return (
-    <section
-      aria-labelledby="dashboard-metrics-title"
-      className="flex items-start gap-3 rounded-2xl border border-dashed bg-card p-4 text-sm text-muted-foreground"
-    >
-      <BarChart3 className="mt-0.5 size-5 shrink-0 text-brand-navy" aria-hidden="true" />
-      <p>
-        <span id="dashboard-metrics-title" className="font-heading font-bold text-brand-navy">
+    <section aria-labelledby="dashboard-metrics-title" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h2 id="dashboard-metrics-title" className="font-heading text-2xl font-black text-brand-navy-deep">
           Números
-        </span>{" "}
-        · Inscrições, confirmadas, valor arrecadado e vagas restantes aparecem aqui quando os relatórios do backend estiverem
-        prontos.
-      </p>
+        </h2>
+        <p className="text-sm text-muted-foreground">Atualizados a cada visita ao painel.</p>
+      </div>
+      <RegistrationMetrics />
+      <StoreMetrics />
     </section>
   )
 }

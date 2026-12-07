@@ -32,7 +32,7 @@ test.describe("Admin — auditoria", () => {
 test.describe("Admin — dashboard", () => {
   test.describe.configure({ timeout: 60_000 })
 
-  test("faixa navy com saudação, atalhos e números em breve", async ({ page }) => {
+  test("faixa navy com saudação, atalhos e números", async ({ page }) => {
     await loginAsAdmin(page)
 
     const hero = page.getByRole("region", { name: "Bom te ver, Organização Vertex" })
@@ -42,7 +42,11 @@ test.describe("Admin — dashboard", () => {
     for (const label of ["Nova corrida", "Corridas", "Tamanhos de camisa", "Auditoria"]) {
       await expect(shortcuts.getByRole("link", { name: new RegExp(label) })).toBeVisible()
     }
-    await expect(page.getByRole("region", { name: "Números" })).toContainText("relatórios do backend")
+    const numbers = page.getByRole("region", { name: "Números" })
+    await expect(numbers.getByRole("list", { name: "Números das inscrições" }).getByRole("listitem")).toHaveCount(4)
+    await expect(numbers.getByRole("list", { name: "Números da loja" }).getByRole("listitem")).toHaveCount(4)
+    const perEvent = numbers.getByRole("table", { name: "Números por prova publicada" })
+    await expect(perEvent.getByRole("link", { name: "Corrida Vertex Beira-Mar 2026" })).toHaveAttribute("href", /\/admin\/eventos\/\d+\/inscricoes$/)
   })
 
   test("próximos topos: até 3 corridas futuras com o checklist de inscrições", async ({ page }) => {

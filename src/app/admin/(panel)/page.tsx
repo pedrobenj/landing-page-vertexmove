@@ -6,6 +6,7 @@ import { AdminPageBody, AdminPageHeroSkeleton } from "@/components/admin"
 import {
   DashboardHero,
   DashboardMetrics,
+  DashboardMetricsSkeleton,
   DashboardShortcuts,
   DashboardShortcutsSkeleton,
   UpcomingEvents,
@@ -35,7 +36,9 @@ export default function AdminDashboardPage() {
         <Suspense fallback={<DashboardShortcutsSkeleton />}>
           <DashboardShortcuts />
         </Suspense>
-        <DashboardMetrics />
+        <Suspense fallback={<DashboardMetricsSkeleton />}>
+          <DashboardMetrics />
+        </Suspense>
       </AdminPageBody>
     </>
   )

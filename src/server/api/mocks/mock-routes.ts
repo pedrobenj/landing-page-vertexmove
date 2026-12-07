@@ -4,6 +4,7 @@ import type { MockRoute } from "./mock-http"
 import { adminCatalogRoutes } from "./routes/admin-catalog-routes"
 import { adminEventRoutes } from "./routes/admin-event-routes"
 import { adminManagementRoutes } from "./routes/admin-management-routes"
+import { adminReportRoutes } from "./routes/admin-report-routes"
 import { adminPaymentRoutes } from "./routes/admin-payment-routes"
 import { adminRegistrationRoutes } from "./routes/admin-registration-routes"
 import { authRoutes } from "./routes/auth-routes"
@@ -25,6 +26,7 @@ export const mockRoutes: MockRoute[] = [
   ...registrationAccessRoutes,
   ...registrationRoutes,
   ...lgpdRoutes,
+  ...adminReportRoutes,
   ...storeRoutes,
   ...authRoutes,
   ...adminManagementRoutes,
