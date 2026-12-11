@@ -14,7 +14,7 @@ import type { ShirtSize } from "@/types/api/shirt-size.interface"
 
 import { seedLgpdRequests } from "./mock-lgpd-seed"
 import { seedRegistrations } from "./mock-registrations-seed"
-import { addDays, toFortalezaIso } from "./mock-time"
+import { addDays, fortalezaDateFromToday, fortalezaInstant, toFortalezaIso } from "./mock-time"
 import type { MockDb, MockDistance, MockEvent } from "./mock-types"
 
 /** Senha das contas de desenvolvimento (igual ao seed do backend). */
@@ -93,8 +93,28 @@ function buildEvent(
   }
 }
 
-function seedEvents(): MockEvent[] {
+/**
+ * Dias a partir de hoje de cada corrida do seed. Relativos para a demonstração não envelhecer:
+ * a Beira-Mar é sempre a próxima prova aberta, as encerradas ficam no passado. A ordem entre elas
+ * é a que os testes esperam. O E2E de menor de idade usa `SEED_BEIRA_MAR_DAYS_AHEAD` (e2e/helpers).
+ */
+export const SEED_EVENT_DAYS = {
+  beiraMar: 14,
+  natal: 28,
+  nightRun: 56,
+  desafioCoco: 112,
+  beiraMar2025: -365,
+  nightRun2025: -478,
+  cocoTrail: -267,
+  corridaDasMaes: -211,
+} as const
+
+const SEED_PARTNER_RACE_DAYS = [6, 62, 132] as const
+
+function seedEvents(now: Date): MockEvent[] {
   const { PUBLISHED, DRAFT, CLOSED } = EVENT_STATUS
+  const day = (key: keyof typeof SEED_EVENT_DAYS) => fortalezaDateFromToday(now, SEED_EVENT_DAYS[key])
+  const beiraMar = day("beiraMar")
   return [
     buildEvent(
       1,
@@ -104,13 +124,13 @@ function seedEvents(): MockEvent[] {
         nome: "Corrida Vertex Beira-Mar 2026",
         descricao:
           "A corrida mais tradicional do Vertex, com largada ao nascer do sol e percurso plano pela orla de Fortaleza.",
-        dataEvento: "2026-12-06",
+        dataEvento: beiraMar,
         horarioLargada: "05:30",
         retiradaKit: {
           local: "Loja Vertex — Aldeota",
           endereco: "Rua Silva Paulet, 1000 — Aldeota, Fortaleza/CE",
-          inicio: "2026-12-04T12:00:00.000Z",
-          fim: "2026-12-05T21:00:00.000Z",
+          inicio: fortalezaInstant(fortalezaDateFromToday(now, SEED_EVENT_DAYS.beiraMar - 2), "09:00"),
+          fim: fortalezaInstant(fortalezaDateFromToday(now, SEED_EVENT_DAYS.beiraMar - 1), "18:00"),
           instrucoes: "Leve um documento com foto. Terceiros podem retirar com autorização assinada.",
         },
       },
@@ -123,7 +143,7 @@ function seedEvents(): MockEvent[] {
         slug: "night-run-vertex-aterro",
         nome: "Night Run Vertex",
         descricao: "Corrida noturna com percurso iluminado pelo Aterro e pela Praia de Iracema. Traga sua lanterna!",
-        dataEvento: "2027-01-23",
+        dataEvento: day("nightRun"),
         horarioLargada: "19:00",
       },
       PLACES.aterro,
@@ -135,7 +155,7 @@ function seedEvents(): MockEvent[] {
         slug: "desafio-vertex-parque-do-coco",
         nome: "Desafio Vertex Parque do Cocó",
         descricao: "Percurso misto entre asfalto e trilha leve no maior parque urbano de Fortaleza.",
-        dataEvento: "2027-03-14",
+        dataEvento: day("desafioCoco"),
         horarioLargada: "06:00",
       },
       PLACES.coco,
@@ -147,7 +167,7 @@ function seedEvents(): MockEvent[] {
         slug: "corrida-de-natal-vertex-2026",
         nome: "Corrida de Natal Vertex 2026",
         descricao: "Corrida temática de Natal, com fantasias liberadas e arrecadação de brinquedos.",
-        dataEvento: "2026-12-20",
+        dataEvento: day("natal"),
         horarioLargada: "05:30",
       },
       PLACES.pracaPortugal,
@@ -159,7 +179,7 @@ function seedEvents(): MockEvent[] {
         slug: "corrida-vertex-beira-mar-2025",
         nome: "Corrida Vertex Beira-Mar 2025",
         descricao: "Edição 2025 da corrida tradicional do Vertex na orla de Fortaleza.",
-        dataEvento: "2025-12-07",
+        dataEvento: day("beiraMar2025"),
         horarioLargada: "05:30",
       },
       PLACES.aterrinho,
@@ -171,7 +191,7 @@ function seedEvents(): MockEvent[] {
         slug: "night-run-vertex-2025",
         nome: "Night Run Vertex 2025",
         descricao: "Primeira edição da corrida noturna do Vertex.",
-        dataEvento: "2025-08-16",
+        dataEvento: day("nightRun2025"),
         horarioLargada: "19:00",
       },
       PLACES.aterro,
@@ -183,7 +203,7 @@ function seedEvents(): MockEvent[] {
         slug: "vertex-coco-trail-2026",
         nome: "Vertex Cocó Trail 2026",
         descricao: "Corrida em trilha leve pelo Parque do Cocó.",
-        dataEvento: "2026-03-15",
+        dataEvento: day("cocoTrail"),
         horarioLargada: "06:00",
       },
       PLACES.coco,
@@ -195,7 +215,7 @@ function seedEvents(): MockEvent[] {
         slug: "corrida-das-maes-vertex-2026",
         nome: "Corrida das Mães Vertex 2026",
         descricao: "Corrida e caminhada em homenagem às mães, com percurso pela Beira-Mar.",
-        dataEvento: "2026-05-10",
+        dataEvento: day("corridaDasMaes"),
         horarioLargada: "06:00",
       },
       PLACES.beiraMar,
@@ -359,7 +379,7 @@ function seedPartnerRaces(now: Date): AdminPartnerRace[] {
     {
       id: 1,
       nome: "Corrida da Lagoa de Messejana",
-      dataEvento: "2026-12-13",
+      dataEvento: fortalezaDateFromToday(now, SEED_PARTNER_RACE_DAYS[0]),
       localNome: "Lagoa de Messejana",
       cidade: "Fortaleza",
       uf: "CE",
@@ -374,7 +394,7 @@ function seedPartnerRaces(now: Date): AdminPartnerRace[] {
     {
       id: 2,
       nome: "Meia Maratona do Pôr do Sol",
-      dataEvento: "2027-02-07",
+      dataEvento: fortalezaDateFromToday(now, SEED_PARTNER_RACE_DAYS[1]),
       localNome: "Ponte dos Ingleses",
       cidade: "Fortaleza",
       uf: "CE",
@@ -389,7 +409,7 @@ function seedPartnerRaces(now: Date): AdminPartnerRace[] {
     {
       id: 3,
       nome: "Corrida Noturna do Centro Histórico",
-      dataEvento: "2027-04-18",
+      dataEvento: fortalezaDateFromToday(now, SEED_PARTNER_RACE_DAYS[2]),
       localNome: "Praça do Ferreira",
       cidade: "Fortaleza",
       uf: "CE",
@@ -405,7 +425,7 @@ function seedPartnerRaces(now: Date): AdminPartnerRace[] {
 }
 
 export function createSeed(now: Date = new Date()): MockDb {
-  const events = seedEvents()
+  const events = seedEvents(now)
   const { distances, priceTiers } = seedDistancesAndTiers(events, now)
   const { registrations, payments } = seedRegistrations(now)
   const adminControl = { ativo: true, ultimoAcessoEm: null, criadoEm: now.toISOString() }

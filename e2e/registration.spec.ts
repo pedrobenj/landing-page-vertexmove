@@ -8,6 +8,7 @@ import {
   REGISTRATION_URL,
   registerAthlete,
 } from "./helpers/registration-flow"
+import { birthDateTurning, SEED_DAYS, seedDate } from "./helpers/seed-dates"
 import { generateValidCpf, generateWhatsapp } from "./helpers/test-data"
 
 test.describe("Inscrição em etapas", () => {
@@ -59,8 +60,9 @@ test.describe("Inscrição em etapas", () => {
   test("atleta menor de 18 na data da prova exige a confirmação do responsável legal", async ({ page }) => {
     await page.goto(REGISTRATION_URL)
     await fillDistanceStep(page)
-    // A prova é em 06/12/2026: quem nasceu em 07/12/2008 ainda tem 17 anos.
-    await fillAthleteStep(page, { name: "Lucas Andrade", birthDate: "07/12/2008", whatsapp: generateWhatsapp() })
+    // Faz 18 anos um dia depois da prova: ainda tem 17 na data da largada.
+    const raceDate = seedDate(SEED_DAYS.beiraMar)
+    await fillAthleteStep(page, { name: "Lucas Andrade", birthDate: birthDateTurning(raceDate, 18, 1), whatsapp: generateWhatsapp() })
 
     const guardian = page.getByRole("checkbox", { name: /Sou o responsável legal ou tenho autorização dele/ })
     await expect(page.getByText("Atleta menor de 18 anos na data da prova")).toBeVisible()
@@ -73,7 +75,7 @@ test.describe("Inscrição em etapas", () => {
 
     // Maior de idade na data da prova: o aviso some.
     await page.getByRole("button", { name: "Voltar" }).click()
-    await page.getByLabel("Data de nascimento").fill("06/12/2008")
+    await page.getByLabel("Data de nascimento").fill(birthDateTurning(raceDate, 18))
     await expect(guardian).toBeHidden()
   })
 

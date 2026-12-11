@@ -17,6 +17,16 @@ export function todayInFortaleza(now: Date = new Date()): string {
   return toFortalezaIso(now).slice(0, 10)
 }
 
+/** Data civil em Fortaleza a `days` dias de hoje (`YYYY-MM-DD`); negativo = passado. */
+export function fortalezaDateFromToday(now: Date, days: number): string {
+  return todayInFortaleza(addDays(now, days))
+}
+
+/** Instante (ISO UTC) de uma data civil num horário de Fortaleza (UTC−3, sem horário de verão). */
+export function fortalezaInstant(date: string, time: string): string {
+  return new Date(`${date}T${time}:00-03:00`).toISOString()
+}
+
 /** Idade completa na data de referência (`YYYY-MM-DD`). */
 export function ageOn(birthDate: string, referenceDate: string): number {
   const [by, bm, bd] = birthDate.split("-").map(Number)

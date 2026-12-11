@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test"
 
+import { formatSeedDate, SEED_DAYS, seedDate, shiftDate } from "./helpers/seed-dates"
+
 const SLUG = "corrida-vertex-beira-mar-2026"
 const EVENT_URL = `/corridas/${SLUG}`
+// Datas relativas a hoje no seed do mock (`SEED_EVENT_DAYS`).
+const RACE_DATE = seedDate(SEED_DAYS.beiraMar)
 
 test.describe("Página da corrida", () => {
   test("mostra o evento do mock com distâncias e preços", async ({ page }) => {
@@ -9,7 +13,7 @@ test.describe("Página da corrida", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Corrida Vertex Beira-Mar 2026" })).toBeVisible()
     await expect(page).toHaveTitle(/Corrida Vertex Beira-Mar 2026/)
-    await expect(page.getByText("Domingo, 6 de dezembro de 2026")).toBeVisible()
+    await expect(page.getByText(formatSeedDate(RACE_DATE, "EEEE, d 'de' MMMM 'de' yyyy"))).toBeVisible()
 
     const distances = page.getByRole("region", { name: "Escolha sua distância" })
     await expect(distances.getByRole("article")).toHaveCount(3)
@@ -20,7 +24,8 @@ test.describe("Página da corrida", () => {
     await expect(page.getByRole("region", { name: "Escolha seu kit" }).getByRole("article")).toHaveCount(2)
     const pickup = page.getByRole("region", { name: "Retirada do kit" })
     await expect(pickup.getByText("Loja Vertex — Aldeota")).toBeVisible()
-    await expect(pickup.getByText("De 04/12/2026 às 09:00 até 05/12/2026 às 18:00")).toBeVisible()
+    const [pickupStart, pickupEnd] = [shiftDate(RACE_DATE, -2), shiftDate(RACE_DATE, -1)].map((date) => formatSeedDate(date, "dd/MM/yyyy"))
+    await expect(pickup.getByText(`De ${pickupStart} às 09:00 até ${pickupEnd} às 18:00`)).toBeVisible()
     await expect(page.getByRole("link", { name: /Regulamento — Corrida Vertex Beira-Mar 2026/ })).toBeVisible()
     await expect(page.getByRole("link", { name: "Ver regulamento completo" })).toHaveAttribute(
       "href",
@@ -64,7 +69,7 @@ test.describe("Página da corrida", () => {
     const data = JSON.parse(raw ?? "{}")
     expect(data["@type"]).toBe("SportsEvent")
     expect(data.name).toBe("Corrida Vertex Beira-Mar 2026")
-    expect(data.startDate).toBe("2026-12-06T05:30:00-03:00")
+    expect(data.startDate).toBe(`${RACE_DATE}T05:30:00-03:00`)
     expect(data.location["@type"]).toBe("Place")
     expect(data.location.geo["@type"]).toBe("GeoCoordinates")
     expect(data.organizer.name).toBe("Vertex Grupo de Corrida")

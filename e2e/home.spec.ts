@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { formatSeedDate, formatSeedDateShort, SEED_DAYS, seedDate } from "./helpers/seed-dates"
+
 // Corridas abertas do seed do mock. Specs do admin publicam corridas temporárias em paralelo (outro
 // worker), então a home confere as do seed e nunca uma contagem exata.
 const SEED_OPEN_EVENTS = ["Corrida Vertex Beira-Mar 2026", "Night Run Vertex", "Desafio Vertex Parque do Cocó"]
@@ -47,7 +49,7 @@ test.describe("Home", () => {
     const section = page.getByRole("region", { name: "Topos conquistados" })
     await expect(section.getByRole("article")).toHaveCount(4)
     await expect(section.getByText("Night Run Vertex 2025")).toBeAttached()
-    await expect(section.getByText("10 DE MAI. DE 2026")).toBeVisible()
+    await expect(section.getByText(formatSeedDateShort(seedDate(SEED_DAYS.corridaDasMaes)))).toBeVisible()
     await expect(section.getByRole("link", { name: "Ver todos os topos" })).toHaveAttribute(
       "href",
       "/corridas/encerradas",
@@ -65,7 +67,7 @@ test.describe("Home", () => {
     for (const name of SEED_OPEN_EVENTS) {
       await expect(section.getByRole("heading", { level: 3, name, exact: true })).toBeVisible()
     }
-    await expect(section.getByText("06/12/2026 · Largada 05:30")).toBeVisible()
+    await expect(section.getByText(`${formatSeedDate(seedDate(SEED_DAYS.beiraMar), "dd/MM/yyyy")} · Largada 05:30`)).toBeVisible()
     await expect(section.getByRole("link", { name: "Ver os topos conquistados" })).toHaveAttribute(
       "href",
       "/corridas/encerradas",

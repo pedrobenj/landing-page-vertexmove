@@ -202,10 +202,14 @@ describe("mockFetch", () => {
       expect(detail.retiradaKit).toEqual({
         local: "Loja Vertex — Aldeota",
         endereco: "Rua Silva Paulet, 1000 — Aldeota, Fortaleza/CE",
-        inicio: "2026-12-04T12:00:00.000Z",
-        fim: "2026-12-05T21:00:00.000Z",
+        inicio: expect.stringMatching(/T12:00:00\.000Z$/),
+        fim: expect.stringMatching(/T21:00:00\.000Z$/),
         instrucoes: "Leve um documento com foto. Terceiros podem retirar com autorização assinada.",
       })
+      // Datas relativas a hoje: retirada nos dois dias antes da prova, 09h às 18h de Fortaleza.
+      const { inicio, fim } = detail.retiradaKit!
+      expect(Date.parse(inicio!)).toBeLessThan(Date.parse(fim!))
+      expect(fim!.slice(0, 10) < detail.dataEvento!).toBe(true)
       // Sem dados de retirada, o backend manda a chave com null (`retiradaDoEvento`).
       expect((await getDetail("night-run-vertex-aterro")).retiradaKit).toBeNull()
     })
