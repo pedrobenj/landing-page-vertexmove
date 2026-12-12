@@ -70,4 +70,28 @@ test.describe("Admin — documentos", () => {
     await expect(item.getByText("v9.9")).toBeVisible()
     await expect(item.getByText(`SHA-256 ${"ab".repeat(32)}`)).toBeVisible()
   })
+
+  test("publica o termo padrão do Vertex sem digitar URL nem hash", async ({ page }) => {
+    test.slow()
+    await loginAsAdmin(page)
+    await page.goto("/admin/eventos/4/documentos")
+
+    await page.getByRole("button", { name: "Nova versão: Termo de responsabilidade" }).click()
+    const dialog = page.getByRole("dialog", { name: "Nova versão do documento" })
+    await expect(dialog.getByText("Versão padrão do Vertex: Termo de Responsabilidade v1.2")).toBeVisible()
+    await dialog.getByRole("button", { name: "Usar a versão padrão" }).click()
+    await expect(dialog.getByLabel("Versão", { exact: true })).toHaveValue("1.2")
+    await expect(dialog.getByLabel("URL do arquivo (PDF)")).toHaveValue(/\/documentos\/termo-de-responsabilidade-vertex-v1\.2\.pdf$/)
+    await dialog.getByLabel("Vale a partir de").fill("2026-01-01T00:00")
+    await dialog.getByRole("button", { name: "Publicar nova versão" }).click()
+    await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+    const term = page.getByRole("region", { name: "Termo de responsabilidade" })
+    await expect(term.getByRole("listitem").filter({ hasText: "v1.2" }).first()).toBeVisible()
+
+    // O PDF é servido pelo próprio site.
+    const pdf = await page.request.get("/documentos/termo-de-responsabilidade-vertex-v1.2.pdf")
+    expect(pdf.ok()).toBe(true)
+    expect(pdf.headers()["content-type"]).toContain("application/pdf")
+  })
 })

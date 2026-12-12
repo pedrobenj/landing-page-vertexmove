@@ -1,18 +1,21 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { createDocumentAction } from "@/app/actions/admin-documents"
 import { FormTextField } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
 import { RadioGroup } from "@/components/ui/radio-group"
+import type { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
 import { DOCUMENT_TYPE_OPTIONS } from "@/lib/utils/document-types"
+import { applyStandardDocument, STANDARD_DOCUMENTS } from "@/lib/utils/standard-documents"
 import { documentFormSchema, type DocumentFormData, type DocumentFormInput } from "@/lib/validations/document.schema"
 
 import { DocumentTypeOption } from "./document-type-option"
+import { StandardDocumentOption } from "./standard-document-option"
 
 interface DocumentFormProps {
   eventId: number
@@ -20,10 +23,12 @@ interface DocumentFormProps {
   onSaved: () => void
   /** Envio em andamento (o FormDialog não fecha enquanto `true`). */
   onBusyChange?: (busy: boolean) => void
+  /** Tipos em que a corrida já tem a versão padrão do Vertex publicada. */
+  publishedStandardTypes: readonly DOCUMENT_TYPE[]
 }
 
 /** Nova versão de regulamento ou termo (não há edição: documentos são imutáveis). */
-export function DocumentForm({ eventId, defaultValues, onSaved, onBusyChange }: DocumentFormProps) {
+export function DocumentForm({ eventId, defaultValues, onSaved, onBusyChange, publishedStandardTypes }: DocumentFormProps) {
   const form = useForm<DocumentFormInput, unknown, DocumentFormData>({
     resolver: zodResolver(documentFormSchema),
     defaultValues,
@@ -36,6 +41,14 @@ export function DocumentForm({ eventId, defaultValues, onSaved, onBusyChange }: 
     onBusyChange,
   })
   const idPrefix = "document-new"
+  const tipo = useWatch({ control: form.control, name: "tipo" })
+
+  function fillWithStandardDocument() {
+    const values = applyStandardDocument(form.getValues())
+    for (const field of ["versao", "titulo", "url", "hashSha256"] as const) {
+      form.setValue(field, values[field], { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
+    }
+  }
 
   return (
     <form method="post" onSubmit={onSubmit} noValidate aria-label="Nova versão do documento" className="flex flex-col gap-4">
@@ -71,6 +84,13 @@ export function DocumentForm({ eventId, defaultValues, onSaved, onBusyChange }: 
             </FieldSet>
           )}
         />
+        {tipo && (
+          <StandardDocumentOption
+            document={STANDARD_DOCUMENTS[tipo]}
+            isPublished={publishedStandardTypes.includes(tipo)}
+            onApply={fillWithStandardDocument}
+          />
+        )}
         <FormTextField idPrefix={idPrefix} control={form.control} name="versao" label="Versão" placeholder="2.0" maxLength={20} />
         <FormTextField
           idPrefix={idPrefix}

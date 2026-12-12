@@ -1,3 +1,4 @@
+import type { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import { getEmptyDocumentForm } from "@/lib/utils/document-form-values"
 import type { DocumentTypeGroup } from "@/lib/utils/document-types"
 
@@ -8,9 +9,10 @@ interface DocumentTypeSectionProps {
   eventId: number
   group: DocumentTypeGroup
   canManage: boolean
+  publishedStandardTypes: readonly DOCUMENT_TYPE[]
 }
 
-export function DocumentTypeSection({ eventId, group, canManage }: DocumentTypeSectionProps) {
+export function DocumentTypeSection({ eventId, group, canManage, publishedStandardTypes }: DocumentTypeSectionProps) {
   const headingId = `documents-${group.tipo}`
   return (
     <li>
@@ -19,7 +21,14 @@ export function DocumentTypeSection({ eventId, group, canManage }: DocumentTypeS
           <h2 id={headingId} className="font-heading text-lg font-extrabold text-brand-navy">
             {group.label}
           </h2>
-          {canManage && <DocumentFormDialog eventId={eventId} typeLabel={group.label} defaultValues={getEmptyDocumentForm(group.tipo)} />}
+          {canManage && (
+            <DocumentFormDialog
+              eventId={eventId}
+              typeLabel={group.label}
+              defaultValues={getEmptyDocumentForm(group.tipo)}
+              publishedStandardTypes={publishedStandardTypes}
+            />
+          )}
         </div>
         {group.documents.length === 0 ? (
           <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">

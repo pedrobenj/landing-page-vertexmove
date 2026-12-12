@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react"
 
 import { FormDialog } from "@/components/admin"
+import type { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import type { DocumentFormInput } from "@/lib/validations/document.schema"
 
 import { DocumentForm } from "./document-form"
@@ -12,9 +13,10 @@ interface DocumentFormDialogProps {
   /** Rótulo do tipo da seção (ex.: "Regulamento"), para o nome acessível do botão. */
   typeLabel: string
   defaultValues: DocumentFormInput
+  publishedStandardTypes: readonly DOCUMENT_TYPE[]
 }
 
-export function DocumentFormDialog({ eventId, typeLabel, defaultValues }: DocumentFormDialogProps) {
+export function DocumentFormDialog({ eventId, typeLabel, defaultValues, publishedStandardTypes }: DocumentFormDialogProps) {
   return (
     <FormDialog
       title="Nova versão do documento"
@@ -27,7 +29,15 @@ export function DocumentFormDialog({ eventId, typeLabel, defaultValues }: Docume
         </>
       }
     >
-      {({ close, setBusy }) => <DocumentForm eventId={eventId} defaultValues={defaultValues} onSaved={close} onBusyChange={setBusy} />}
+      {({ close, setBusy }) => (
+        <DocumentForm
+          eventId={eventId}
+          defaultValues={defaultValues}
+          onSaved={close}
+          onBusyChange={setBusy}
+          publishedStandardTypes={publishedStandardTypes}
+        />
+      )}
     </FormDialog>
   )
 }

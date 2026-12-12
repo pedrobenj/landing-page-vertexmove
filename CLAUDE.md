@@ -161,7 +161,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 | `/admin/eventos/novo` e `/admin/eventos/[id]` | Formulário do evento + ações de ciclo de vida | `POST/GET/PATCH/DELETE /admin/eventos/:id`, `POST .../publicar|despublicar|encerrar|cancelar|restaurar` |
 | `/admin/eventos/[id]/distancias` | CRUD de distâncias e, dentro de cada uma, lotes | `/admin/eventos/:id/distancias`, `/admin/distancias/:id`, `/admin/distancias/:id/lotes`, `/admin/lotes/:id` |
 | `/admin/eventos/[id]/kits` | CRUD de kits com fotos | `/admin/eventos/:id/kits`, `/admin/kits/:id` |
-| `/admin/eventos/[id]/documentos` | Regulamento e termo de responsabilidade versionados | `/admin/documentos?eventoId=` |
+| `/admin/eventos/[id]/documentos` | Regulamento e termo de responsabilidade versionados. "Usar a versão padrão" preenche versão, título, URL e hash com o PDF padrão do Vertex servido pelo site (`public/documentos/`, `STANDARD_DOCUMENTS` em `src/lib/utils/standard-documents.ts`; nova versão = novo arquivo com a versão no nome, o teste confere o hash). A URL usa `NEXT_PUBLIC_SITE_URL` | `/admin/documentos?eventoId=` |
 | `/admin/tamanhos-camisa` | Catálogo global de tamanhos | `/admin/tamanhos-camisa` |
 | `/admin/auditoria` | Trilha de auditoria (cursor) | `GET /admin/auditoria` |
 | `/admin/eventos/[id]/inscricoes` | Inscritos (filtros status/distância/busca, cursor), retirada de kit, exportação CSV (`inscricoes/export/route.ts`, streaming do backend) | `GET /admin/eventos/:id/inscricoes`, `GET /admin/eventos/:id/inscricoes.csv` |
