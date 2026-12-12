@@ -80,7 +80,7 @@ test.describe("Páginas institucionais", () => {
     await expect(ctas).toHaveCount(2)
     await expect(ctas.first()).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
     const videos = page.getByRole("list", { name: "Uma Conexões por dentro" }).getByRole("listitem")
-    await expect(videos).toHaveCount(2)
+    await expect(videos).toHaveCount(3)
     await expect(videos.first().locator("video")).toHaveAttribute("poster", /\/connections\/videos\/.+-capa\.jpg$/)
     await expect(page.getByRole("list", { name: "Fotos das Conexões" }).getByRole("listitem")).toHaveCount(9)
   })

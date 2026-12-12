@@ -95,22 +95,29 @@ export function getConnectionPagePhotos(): ConnectionPhoto[] {
 }
 
 /**
- * Vídeos verticais (9:16) das Conexões, em `/conexoes`: `.mp4` H.264 720×1280 (~1,3 Mbps, comprimidos dos
- * originais) em `public/connections/videos/`, com capa. Vazio → espaços com a capa da marca.
+ * Vídeos verticais (9:16) das Conexões, em `/conexoes`: `.mp4` H.264 720×1280 (1,3 a 2 Mbps; os de drone com
+ * mais detalhe usam 2), comprimidos dos originais, em `public/connections/videos/`, com capa. Até 3; vazio →
+ * espaços com a capa da marca.
  * TODO(cliente): títulos e legendas oficiais dos vídeos.
  */
 const CONNECTION_VIDEOS: ConnectionVideo[] = [
   {
-    src: "/connections/videos/vertex-conexao-drone.mp4",
-    poster: "/connections/videos/vertex-conexao-drone-capa.jpg",
-    title: "O Vertex na rua",
-    description: "Do painel montado à turma correndo: um dia com o Vertex.",
+    src: "/connections/videos/vertex-conexao-drone-3.mp4",
+    poster: "/connections/videos/vertex-conexao-drone-3-capa.jpg",
+    title: "O espigão visto de cima",
+    description: "O drone acompanha a turma correndo no espigão, com a bandeira do Vertex na ponta.",
   },
   {
     src: "/connections/videos/vertex-conexao-drone-2.mp4",
     poster: "/connections/videos/vertex-conexao-drone-2-capa.jpg",
     title: "Do espigão à chegada",
     description: "A bandeira do Vertex na Barra do Ceará e a festa de quem cruza a linha.",
+  },
+  {
+    src: "/connections/videos/vertex-conexao-drone-5.mp4",
+    poster: "/connections/videos/vertex-conexao-drone-5-capa.jpg",
+    title: "Pela orla, de cima",
+    description: "Do mar até o asfalto: o grupo correndo à beira-mar, visto do drone.",
   },
 ]
 
