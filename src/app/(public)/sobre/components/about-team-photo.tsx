@@ -6,7 +6,7 @@ interface AboutTeamPhotoProps {
   photo: AboutPhoto
 }
 
-/** Foto vertical da coordenação, com legenda, na seção "Quem somos". */
+/** Foto vertical com legenda na página "O Vertex" (coordenação em "Quem somos", Fábio e Ellen em "Quem puxa a subida"). */
 export function AboutTeamPhoto({ photo }: AboutTeamPhotoProps) {
   return (
     <figure className="flex flex-col gap-3">

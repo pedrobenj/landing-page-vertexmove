@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { SITE_TAGLINE } from "@/lib/utils"
 import { getCommunityStats } from "@/server/content/community-stats"
 
-import { AboutSections } from "./components"
+import { AboutFounders, AboutSections } from "./components"
 
 export const metadata: Metadata = {
   title: "O Vertex",
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sobre" },
 }
 
-// TODO(cliente): fotos reais do grupo (treinos e provas) para ilustrar a história.
 export default function AboutPage() {
   return (
     <>
@@ -35,6 +34,7 @@ export default function AboutPage() {
         }
       />
       <AboutSections />
+      <AboutFounders />
       <CommunityStatsBand stats={getCommunityStats()} />
     </>
   )

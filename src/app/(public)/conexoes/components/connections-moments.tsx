@@ -1,6 +1,9 @@
 import { ConnectionHighlights, ConnectionsCta, ConnectionsGallery } from "@/components/connections"
 import { SectionBand, SectionHeading } from "@/components/sections"
-import { getConnectionPhotos } from "@/server/content/connections"
+import { getConnectionPagePhotos } from "@/server/content/connections"
+
+/** 1 destaque + 8: fecha as linhas no celular (2 colunas) e no desktop (4). */
+const PAGE_GALLERY_SIZE = 9
 
 /** Fotos dos sábados e os destaques (quando, como, pra quem), em navy como na home. */
 export function ConnectionsMoments() {
@@ -14,7 +17,7 @@ export function ConnectionsMoments() {
         description="O próximo pode ser o seu primeiro."
         actions={<ConnectionsCta />}
       />
-      <ConnectionsGallery photos={getConnectionPhotos()} />
+      <ConnectionsGallery photos={getConnectionPagePhotos()} limit={PAGE_GALLERY_SIZE} />
       <ConnectionHighlights />
     </SectionBand>
   )

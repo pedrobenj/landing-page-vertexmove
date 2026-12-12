@@ -48,6 +48,7 @@ export function ConnectionPhotoItem({ photo, featured, onOpen, isOpen = false }:
             fill
             sizes={featured ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
             className={cn("object-cover", ZOOM_CLASS)}
+            style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
           />
           <span
             aria-hidden="true"

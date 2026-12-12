@@ -61,6 +61,9 @@ test.describe("Páginas institucionais", () => {
     await expect(page.getByText("Por que Vertex", { exact: true })).toBeVisible()
     await expect(page.getByText("Nossa subida", { exact: true })).toBeVisible()
     await expect(page.getByText("Onde queremos chegar", { exact: true })).toBeVisible()
+    const founders = page.getByRole("region", { name: "Fábio e Ellen" })
+    await expect(founders.getByText("Quem puxa a subida", { exact: true })).toBeVisible()
+    await expect(founders.getByRole("img", { name: /Fábio e Ellen/ })).toBeVisible()
     const stats = page.getByRole("region", { name: "Números da comunidade" }).getByRole("listitem")
     await expect(stats).toHaveCount(4)
     await expect(stats.first()).toContainText("12+")
@@ -76,7 +79,10 @@ test.describe("Páginas institucionais", () => {
     const ctas = page.getByRole("link", { name: "Quero participar" })
     await expect(ctas).toHaveCount(2)
     await expect(ctas.first()).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
-    await expect(page.getByRole("list", { name: "Uma Conexões por dentro" }).getByRole("listitem")).toHaveCount(3)
+    const videos = page.getByRole("list", { name: "Uma Conexões por dentro" }).getByRole("listitem")
+    await expect(videos).toHaveCount(2)
+    await expect(videos.first().locator("video")).toHaveAttribute("poster", /\/connections\/videos\/.+-capa\.jpg$/)
+    await expect(page.getByRole("list", { name: "Fotos das Conexões" }).getByRole("listitem")).toHaveCount(9)
   })
 
   test("foto das Conexões abre ampliada com a descrição", async ({ page }) => {

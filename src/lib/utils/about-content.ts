@@ -8,6 +8,22 @@ export const ABOUT_TEAM_PHOTO: AboutPhoto = {
   caption: "A coordenação do Vertex.",
 }
 
+/** Fábio e Ellen, à frente do Vertex: foto ao lado do texto na seção "Quem puxa a subida". */
+export const ABOUT_FOUNDERS_PHOTO: AboutPhoto = {
+  src: "/organization/vertex-fabio-ellen.jpeg",
+  alt: "Fábio e Ellen, do Vertex, lado a lado e sorrindo num dia de corrida, ele com a camisa azul-marinho do grupo e ela com a camisa branca e o número de peito.",
+  caption: "Fábio e Ellen, à frente do Vertex.",
+}
+
+/**
+ * Texto sobre quem está à frente do grupo. Provisório e sem fatos específicos.
+ * TODO(cliente): história dos dois (como começaram a correr, quando criaram o grupo) e o papel de cada um.
+ */
+export const ABOUT_FOUNDERS_PARAGRAPHS: readonly string[] = [
+  "Fábio e Ellen estão à frente do Vertex Grupo de Corrida. Antes de organizar qualquer prova, são corredores: estão na rua com o grupo, treino após treino.",
+  "São eles que puxam as Conexões, recebem quem está chegando e cuidam de cada corrida do Vertex, do percurso à medalha na chegada.",
+]
+
 /**
  * Textos da página "Conheça o Vertex". Provisórios e sem fatos específicos.
  * TODO(cliente): história oficial (ano de fundação, fundadores, primeiros treinos/corridas) e missão.

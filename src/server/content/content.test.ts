@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it, vi } from "vitest"
 
 const mockEnv = vi.hoisted(() => ({ USE_MOCK_API: true }))
@@ -25,13 +28,29 @@ describe("conteúdo estático", () => {
 })
 
 describe("Conexões", () => {
-  it("sem fotos do cliente ainda: a galeria usa as capas provisórias", async () => {
-    const { getConnectionPhotos } = await import("./connections")
-    expect(getConnectionPhotos()).toEqual([])
+  const publicFile = (src: string) => existsSync(join(process.cwd(), "public", src))
+
+  it("home com 5 fotos e a página com 9 (fecham o mosaico), todas com arquivo, alt e descrição", async () => {
+    const { getConnectionPagePhotos, getConnectionPhotos } = await import("./connections")
+    expect(getConnectionPhotos()).toHaveLength(5)
+    expect(getConnectionPagePhotos()).toHaveLength(9)
+    for (const photo of [...getConnectionPhotos(), ...getConnectionPagePhotos()]) {
+      expect(publicFile(photo.src), photo.src).toBe(true)
+      expect(photo.alt.length).toBeGreaterThan(20)
+      expect(photo.description.length).toBeGreaterThan(10)
+    }
+    expect(new Set(getConnectionPagePhotos().map((photo) => photo.src)).size).toBe(9)
   })
 
-  it("sem vídeos do cliente ainda: a seção mostra os espaços reservados", async () => {
+  it("vídeos em .mp4 com capa, até 3, arquivos em public/", async () => {
     const { getConnectionVideos } = await import("./connections")
-    expect(getConnectionVideos()).toEqual([])
+    const videos = getConnectionVideos()
+    expect(videos.length).toBeGreaterThan(0)
+    expect(videos.length).toBeLessThanOrEqual(3)
+    for (const video of videos) {
+      expect(video.src).toMatch(/\.mp4$/)
+      expect(publicFile(video.src), video.src).toBe(true)
+      expect(video.poster && publicFile(video.poster), video.poster).toBe(true)
+    }
   })
 })
