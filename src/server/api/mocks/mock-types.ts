@@ -69,8 +69,10 @@ export interface MockRegistration {
   valorBaseCentavos: number
   valorDescontoCentavos: number
   valorTotalCentavos: number
-  /** Desconto de 50% sobre o lote (idoso 60+ ou PCD declarado). */
+  /** Desconto de 50% sobre o lote (idoso 60+, PCD declarado ou acompanhante de PCD). */
   descontoTipo?: DISCOUNT_TYPE | null
+  /** Acompanhante de PCD: id da inscrição PCD acompanhada. */
+  acompanhaInscricaoId?: number | null
   /** Conferência do desconto na retirada do kit. */
   descontoConferencia?: DISCOUNT_CHECK | null
   inscritoEm: string

@@ -62,6 +62,58 @@ test.describe("Inscrição em etapas", () => {
     await expect(page.getByText("R$ 94,95").first()).toBeVisible()
   })
 
+  test("acompanhante de PCD tem 50% com o código e o nascimento da inscrição PCD; um por inscrição", async ({ page }) => {
+    const pcdCode = await registerAthlete(page, {
+      name: "Rita Souza",
+      birthDate: "15/08/1979",
+      whatsapp: generateWhatsapp(),
+      pcd: true,
+    })
+
+    await page.goto(REGISTRATION_URL)
+    await fillDistanceStep(page)
+    await fillAthleteStep(page, {
+      name: "Caio Guia",
+      birthDate: "02/02/1992",
+      whatsapp: generateWhatsapp(),
+      pcdCompanion: { code: pcdCode, birthDate: "15/08/1979" },
+    })
+    await fillTermsStep(page)
+
+    await expect(page.getByText("Acompanhante de pessoa com deficiência")).toBeVisible()
+    await expect(page.getByText(pcdCode)).toBeVisible()
+    await expect(page.getByText("− R$ 44,95")).toBeVisible()
+    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
+    await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
+    await expect(page.getByText("Desconto (Acompanhante de pessoa com deficiência)")).toBeVisible()
+
+    // Segundo acompanhante para a mesma inscrição PCD: recusado.
+    await page.goto(REGISTRATION_URL)
+    await fillDistanceStep(page)
+    await fillAthleteStep(page, {
+      name: "Davi Guia",
+      birthDate: "03/03/1993",
+      whatsapp: generateWhatsapp(),
+      pcdCompanion: { code: pcdCode, birthDate: "15/08/1979" },
+    })
+    await fillTermsStep(page)
+    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
+    await expect(page.getByText("Essa inscrição PCD já tem um acompanhante inscrito.").first()).toBeVisible()
+  })
+
+  test("acompanhante de PCD: exige o código e o nascimento da pessoa acompanhada", async ({ page }) => {
+    await page.goto(REGISTRATION_URL)
+    await fillDistanceStep(page)
+    await fillAthleteStep(page, {
+      name: "Caio Guia",
+      birthDate: "02/02/1992",
+      whatsapp: generateWhatsapp(),
+      pcdCompanion: { code: "", birthDate: "" },
+    })
+    await expect(page.getByText(/Informe o código da inscrição da pessoa com deficiência/)).toBeVisible()
+    await expect(page.getByText("Informe a data de nascimento da pessoa com deficiência")).toBeVisible()
+  })
+
   test("pessoa com 60 anos ou mais na data da prova vê o desconto automático, sem a opção PCD", async ({ page }) => {
     await page.goto(REGISTRATION_URL)
     await fillDistanceStep(page)

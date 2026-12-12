@@ -62,7 +62,7 @@ describe("rotas admin de inscrições e pagamentos no mock (contrato da fase 5)"
       const item = first.items.find((registration) => registration.codigo === "VX-2026-00000001") ?? first.items[0]
       expect(first.items[0].codigo).toBe("VX-2026-00000024")
       expect(Object.keys(item).sort()).toEqual(
-        ["codigo", "cpfMascarado", "descontoTipo", "distancia", "id", "inscritoEm", "kit", "kitRetiradoEm", "nomeCompleto", "pagamento", "status", "tamanhoCamisa", "valorTotalCentavos"].sort(),
+        ["acompanha", "codigo", "cpfMascarado", "descontoTipo", "distancia", "id", "inscritoEm", "kit", "kitRetiradoEm", "nomeCompleto", "pagamento", "status", "tamanhoCamisa", "valorTotalCentavos"].sort(),
       )
       expect(first.items[0]).toMatchObject({ distancia: { id: 3, nome: "Caminhada 3 km" }, kit: null, cpfMascarado: null })
       expect(first.items[0].inscritoEm).toMatch(/Z$/)
@@ -209,9 +209,9 @@ describe("rotas admin de inscrições e pagamentos no mock (contrato da fase 5)"
       // BOM UTF-8 (o `res.text()` o descarta ao decodificar).
       expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
       const lines = new TextDecoder().decode(bytes).trimEnd().split("\r\n")
-      expect(lines[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Conferência do desconto;Kit retirado em")
+      expect(lines[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Acompanha inscrição;Conferência do desconto;Kit retirado em")
       expect(lines).toHaveLength(25)
-      expect(lines[1]).toMatch(/^VX-2026-00000001;"'=HYPERLINK\(""x""\)";5 km;Kit Camisa \+ Medalha;PP;confirmada;'\+55859\d{8};ana\.lima@exemplo\.com;01\/01\/1970;;;\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
+      expect(lines[1]).toMatch(/^VX-2026-00000001;"'=HYPERLINK\(""x""\)";5 km;Kit Camisa \+ Medalha;PP;confirmada;'\+55859\d{8};ana\.lima@exemplo\.com;01\/01\/1970;;;;\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
     })
 
     it("filtra por status; exige sessão", async () => {

@@ -310,6 +310,34 @@ describe("mockFetch", () => {
       expect(body).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "idoso" })
     })
 
+    it("acompanhante de PCD: 50% com código e nascimento da inscrição PCD, um por inscrição", async () => {
+      const pcdRes = await call("POST", "/inscricoes", {
+        body: await registrationBody({ pcd: true, cpf: undefined, whatsapp: "+5585988880001", nomeCompleto: "Pessoa Pcd" }),
+      })
+      const pcd = (await pcdRes.json()) as CreatedRegistration
+      const companion = async (whatsapp: string, dataNascimento: string) =>
+        call("POST", "/inscricoes", {
+          body: await registrationBody({
+            cpf: undefined,
+            whatsapp,
+            nomeCompleto: "Guia Silva",
+            acompanhantePcd: { codigo: pcd.codigo, dataNascimento },
+          }),
+        })
+
+      const wrong = await companion("+5585988880002", "1990-05-11")
+      expect(wrong.status).toBe(422)
+      expect(((await wrong.json()) as { error: { codigo: string } }).error.codigo).toBe("ACOMPANHANTE_PCD_INVALIDO")
+
+      const ok = await companion("+5585988880002", "1990-05-10")
+      expect(ok.status).toBe(201)
+      expect(await ok.json()).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "acompanhante_pcd" })
+
+      const second = await companion("+5585988880003", "1990-05-10")
+      expect(second.status).toBe(409)
+      expect(((await second.json()) as { error: { codigo: string } }).error.codigo).toBe("ACOMPANHANTE_PCD_JA_VINCULADO")
+    })
+
     it("recusa duplicata na mesma distância com 409", async () => {
       const body = await registrationBody()
       await call("POST", "/inscricoes", { body })

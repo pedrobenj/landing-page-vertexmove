@@ -183,15 +183,40 @@ export const registrationRoutes: MockRoute[] = [
       }
 
       const id = nextId(db.registrations)
-      // Base = lote + kit. O desconto (idoso 60+ ou PCD declarado) vale só sobre o lote, não sobre o kit,
-      // e não acumula: idoso tem precedência (mesma regra do backend, migration 0026).
+      // Base = lote + kit. O desconto (idoso 60+, PCD declarado ou acompanhante de PCD) vale só sobre o lote,
+      // não sobre o kit, e não acumula: idoso, depois PCD, depois acompanhante (backend, migrations 0026/0027).
       const valorBaseCentavos = tier.precoCentavos + (kit?.precoCentavos ?? 0)
       const descontoTipo =
         ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE
           ? DISCOUNT_TYPE.SENIOR
           : input.pcd === true
             ? DISCOUNT_TYPE.PCD
-            : null
+            : input.acompanhantePcd
+              ? DISCOUNT_TYPE.PCD_COMPANION
+              : null
+      let acompanhaInscricaoId: number | null = null
+      if (descontoTipo === DISCOUNT_TYPE.PCD_COMPANION && input.acompanhantePcd) {
+        const { codigo, dataNascimento } = input.acompanhantePcd
+        const pcd = db.registrations.find((item) => item.codigo === codigo)
+        if (
+          !pcd ||
+          pcd.eventoId !== event.id ||
+          pcd.descontoTipo !== DISCOUNT_TYPE.PCD ||
+          !isActiveRegistrationStatus(pcd.status) ||
+          pcd.dataNascimento !== dataNascimento ||
+          (cpf !== null && pcd.cpf === cpf)
+        ) {
+          return apiError(
+            422,
+            API_ERROR_CODE.PCD_COMPANION_INVALID,
+            "Não encontramos uma inscrição PCD ativa neste evento com esse código e data de nascimento.",
+          )
+        }
+        if (db.registrations.some((item) => item.acompanhaInscricaoId === pcd.id && isActiveRegistrationStatus(item.status))) {
+          return apiError(409, API_ERROR_CODE.PCD_COMPANION_TAKEN, "Esta inscrição PCD já tem um acompanhante inscrito.")
+        }
+        acompanhaInscricaoId = pcd.id
+      }
       const valorDescontoCentavos = descontoTipo ? Math.round((tier.precoCentavos * SENIOR_DISCOUNT_PERCENT) / 100) : 0
       const registration: MockRegistration = {
         id,
@@ -213,6 +238,7 @@ export const registrationRoutes: MockRoute[] = [
         valorDescontoCentavos,
         valorTotalCentavos: valorBaseCentavos - valorDescontoCentavos,
         descontoTipo,
+        acompanhaInscricaoId,
         inscritoEm: toFortalezaIso(new Date()),
         pagamentoStatus: null,
         aprovacaoEm: null,

@@ -9,6 +9,7 @@ import { PAYMENT_STATUS } from "@/enums/payment-status.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type {
   ApiAdminRegistration,
+  ApiAdminPcdLink,
   ApiAdminRegistrationDetails,
   ApiCancelledRegistration,
   ApiKitPickup,
@@ -19,6 +20,7 @@ import { invalidId, notFound, paramId, withAdmin } from "../mock-guards"
 import { apiError, json, noContent, type MockRoute } from "../mock-http"
 import { paginate } from "../mock-pagination"
 import { validate } from "../mock-schemas"
+import { isActiveRegistrationStatus } from "../mock-mappers"
 import type { MockAdmin, MockPayment, MockRegistration, MockStatusChange } from "../mock-types"
 
 // Contrato do backend (fase 5): `admin-inscricoes.controller.ts` e `inscricao-admin.presenter.ts`.
@@ -50,10 +52,15 @@ const CSV_HEADER = [
   "E-mail",
   "Nascimento",
   "Desconto",
+  "Acompanha inscrição",
   "Conferência do desconto",
   "Kit retirado em",
 ]
-const CSV_DISCOUNT: Record<DISCOUNT_TYPE, string> = { [DISCOUNT_TYPE.SENIOR]: "Idoso (60+)", [DISCOUNT_TYPE.PCD]: "PCD" }
+const CSV_DISCOUNT: Record<DISCOUNT_TYPE, string> = {
+  [DISCOUNT_TYPE.SENIOR]: "Idoso (60+)",
+  [DISCOUNT_TYPE.PCD]: "PCD",
+  [DISCOUNT_TYPE.PCD_COMPANION]: "Acompanhante de PCD",
+}
 const CSV_DISCOUNT_CHECK: Record<DISCOUNT_CHECK, string> = {
   [DISCOUNT_CHECK.DOCUMENT]: "Documento conferido",
   [DISCOUNT_CHECK.DIFFERENCE_PAID]: "Diferença paga",
@@ -125,6 +132,10 @@ function effectiveStatus(registration: MockRegistration): REGISTRATION_STATUS {
     : registration.status
 }
 
+function pcdLink(registration: MockRegistration | undefined): ApiAdminPcdLink | null {
+  return registration ? { codigo: registration.codigo, nomeCompleto: registration.nomeCompleto } : null
+}
+
 function base(registration: MockRegistration): Omit<ApiAdminRegistration, "pagamento"> {
   const db = getMockDb()
   const distance = db.distances.find((item) => item.id === registration.distanciaId)
@@ -140,6 +151,7 @@ function base(registration: MockRegistration): Omit<ApiAdminRegistration, "pagam
     status: effectiveStatus(registration),
     valorTotalCentavos: registration.valorTotalCentavos,
     descontoTipo: registration.descontoTipo ?? null,
+    acompanha: pcdLink(db.registrations.find((item) => item.id === registration.acompanhaInscricaoId)),
     inscritoEm: utc(registration.inscritoEm),
     kitRetiradoEm: nullableUtc(registration.kitRetiradoEm),
   }
@@ -175,6 +187,11 @@ function toDetails(registration: MockRegistration): ApiAdminRegistrationDetails 
     motivoEncerramento: registration.motivoEncerramento ?? null,
     kitRetiradoPor: registration.kitRetiradoPor ?? null,
     descontoConferencia: registration.descontoConferencia ?? null,
+    acompanhante: pcdLink(
+      db.registrations.find(
+        (item) => item.acompanhaInscricaoId === registration.id && isActiveRegistrationStatus(effectiveStatus(item)),
+      ),
+    ),
     anonimizado: false,
     aceites: registration.documentosAceitos.flatMap((documentoId) => {
       const document = db.documents.find((item) => item.id === documentoId)
@@ -237,6 +254,7 @@ function toCsvRow(registration: MockRegistration): string {
     registration.email,
     `${day}/${month}/${year}`,
     registration.descontoTipo ? CSV_DISCOUNT[registration.descontoTipo] : null,
+    item.acompanha?.codigo ?? null,
     registration.descontoConferencia ? CSV_DISCOUNT_CHECK[registration.descontoConferencia] : null,
     item.kitRetiradoEm ? CSV_DATE_TIME.format(new Date(item.kitRetiradoEm)).replace(",", "") : null,
   ]

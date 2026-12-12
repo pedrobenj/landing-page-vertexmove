@@ -55,8 +55,15 @@ export const createRegistrationSchema = z
     email: z.email().nullish(),
     documentosAceitos: z.array(z.number().int()).default([]),
     pcd: z.boolean().optional(),
+    acompanhantePcd: z
+      .strictObject({ codigo: z.string().regex(/^VX-\d{4}-\d{8}$/), dataNascimento: z.iso.date() })
+      .optional(),
   })
   .refine((input) => input.cpf || input.whatsapp, { message: "Informe CPF ou WhatsApp.", path: ["cpf"] })
+  .refine((input) => !(input.pcd === true && input.acompanhantePcd), {
+    message: "Escolha PCD ou acompanhante de PCD, não os dois.",
+    path: ["acompanhantePcd"],
+  })
 
 export const lookupSchema = z.union([
   z.strictObject({ cpf }),

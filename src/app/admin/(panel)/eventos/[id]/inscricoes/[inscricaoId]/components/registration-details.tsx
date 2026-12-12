@@ -56,6 +56,18 @@ export function RegistrationDetails({ registration }: RegistrationDetailsProps) 
               value={`− ${formatCurrency(registration.valorDescontoCentavos)}${registration.descontoTipo ? ` (${getDiscountLabel(registration.descontoTipo)})` : ""}`}
             />
           )}
+          {registration.acompanha && (
+            <AdminInfoRow
+              label="Acompanha (PCD)"
+              value={`${registration.acompanha.nomeCompleto} · ${registration.acompanha.codigo}`}
+            />
+          )}
+          {registration.acompanhante && (
+            <AdminInfoRow
+              label="Acompanhante"
+              value={`${registration.acompanhante.nomeCompleto} · ${registration.acompanhante.codigo}`}
+            />
+          )}
           <AdminInfoRow label="Total" value={formatCurrency(registration.valorTotalCentavos)} />
           <AdminInfoRow label="Inscrita em" value={formatDateTimeSafe(registration.inscritoEm)} />
           {registration.status === REGISTRATION_STATUS.PENDING && (

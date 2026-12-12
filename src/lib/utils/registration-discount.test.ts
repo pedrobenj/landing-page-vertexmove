@@ -17,6 +17,12 @@ describe("registration-discount", () => {
     expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", false)).toBeNull()
   })
 
+  it("acompanhante de PCD só sem desconto de idoso ou PCD", () => {
+    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", false, true)).toBe(DISCOUNT_TYPE.PCD_COMPANION)
+    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", true, true)).toBe(DISCOUNT_TYPE.PCD)
+    expect(getRegistrationDiscountType("01/01/1950", "2026-12-06", false, true)).toBe(DISCOUNT_TYPE.SENIOR)
+  })
+
   it("50% do lote, meio centavo para cima", () => {
     expect(getDiscountCents(10000)).toBe(5000)
     expect(getDiscountCents(8001)).toBe(4001)

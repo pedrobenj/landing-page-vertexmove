@@ -1,12 +1,13 @@
 "use client"
 
 import { BadgePercent } from "lucide-react"
-import type { Control } from "react-hook-form"
+import { type Control, useWatch } from "react-hook-form"
 
 import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { DISCOUNT_PERCENT, getDiscountDocument, SENIOR_AGE_YEARS } from "@/lib/utils/registration-discount"
 import type { AthleteStepData, AthleteStepValues } from "@/lib/validations/registration.schema"
 
+import { PcdCompanionOption } from "./pcd-companion-option"
 import { TermsCheckboxField } from "./terms-checkbox-field"
 
 interface DiscountOptionProps {
@@ -17,9 +18,12 @@ interface DiscountOptionProps {
 
 /**
  * Desconto de 50% sobre a inscrição (não sobre o kit). Idoso: aviso automático. Demais: opção de se declarar
- * pessoa com deficiência. Em ambos, o documento é conferido na retirada do kit; sem ele, paga-se a diferença.
+ * pessoa com deficiência ou, sem ela marcada, acompanhante de PCD (só vale um desconto). O documento é conferido
+ * na retirada do kit; sem ele, paga-se a diferença.
  */
 export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
+  const pcd = useWatch({ control, name: "pcd" }) === true
+
   if (isSenior) {
     return (
       <p role="status" className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
@@ -36,6 +40,7 @@ export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
   }
 
   return (
+    <div className="flex flex-col gap-4">
     <TermsCheckboxField control={control} name="pcd" id="athlete-pcd">
       <span className="flex flex-col gap-1">
         <strong>Sou pessoa com deficiência (PCD): {DISCOUNT_PERCENT}% de desconto na inscrição</strong>
@@ -45,5 +50,7 @@ export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
         </span>
       </span>
     </TermsCheckboxField>
+    {!pcd && <PcdCompanionOption control={control} />}
+    </div>
   )
 }

@@ -106,14 +106,14 @@ test.describe("Admin: inscrições da corrida", () => {
     const download = await downloadPromise
     expect(download.suggestedFilename()).toBe("inscritos-evento-1.csv")
     const content = await readFile((await download.path())!, "utf8")
-    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Conferência do desconto;Kit retirado em")
+    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Acompanha inscrição;Conferência do desconto;Kit retirado em")
     expect(content).toContain("VX-2026-00000001;Ana Beatriz Lima;")
   })
 
   test("operador vê a lista sem as ações", async ({ page }) => {
     await loginAsAdmin(page, OPERATOR_EMAIL)
-    await page.goto(REGISTRATIONS_URL)
-    await expect(page.getByRole("link", { name: "Ver inscrição VX-2026-00000024" })).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+    // Busca pelo código: as inscrições criadas pelos outros testes podem empurrar a semente para a página 2.
+    await searchRegistration(page, "VX-2026-00000024")
     await expect(page.getByRole("button", { name: /Marcar retirada/ })).toHaveCount(0)
   })
 

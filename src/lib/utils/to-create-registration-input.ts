@@ -37,5 +37,12 @@ export function toCreateRegistrationInput(
     ...(email !== "" && { email }),
     documentosAceitos: documentIds,
     ...(athlete.pcd === true && { pcd: true }),
+    ...(athlete.pcd !== true &&
+      athlete.acompanhantePcd === true && {
+        acompanhantePcd: {
+          codigo: athlete.acompanhaCodigo ?? "",
+          dataNascimento: toApiDate(athlete.acompanhaNascimento ?? ""),
+        },
+      }),
   }
 }

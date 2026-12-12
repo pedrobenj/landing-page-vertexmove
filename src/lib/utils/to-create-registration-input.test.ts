@@ -48,4 +48,17 @@ describe("toCreateRegistrationInput", () => {
     })
     expect(Object.keys(input)).not.toContain("cpf")
   })
+
+  it("envia o vínculo do acompanhante de PCD com a data em YYYY-MM-DD", () => {
+    const input = toCreateRegistrationInput(
+      "corrida",
+      {
+        distance: { distanciaId: 1, kitId: null, tamanhoCamisaId: null },
+        athlete: { ...athlete, acompanhantePcd: true, acompanhaCodigo: "VX-2026-00000042", acompanhaNascimento: "20/03/1985" },
+      },
+      [101],
+    )
+    expect(input.acompanhantePcd).toEqual({ codigo: "VX-2026-00000042", dataNascimento: "1985-03-20" })
+    expect(input.pcd).toBeUndefined()
+  })
 })

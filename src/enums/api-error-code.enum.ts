@@ -14,6 +14,10 @@ export enum API_ERROR_CODE {
   STATE_CONFLICT = "CONFLITO_DE_ESTADO",
   /** Retirada de kit com desconto (idoso/PCD) sem informar a conferência do documento. */
   DISCOUNT_NOT_CHECKED = "DESCONTO_NAO_CONFERIDO",
+  /** Acompanhante de PCD: código/nascimento não conferem com uma inscrição PCD ativa do evento. */
+  PCD_COMPANION_INVALID = "ACOMPANHANTE_PCD_INVALIDO",
+  /** A inscrição PCD informada já tem acompanhante. */
+  PCD_COMPANION_TAKEN = "ACOMPANHANTE_PCD_JA_VINCULADO",
   SOLD_OUT = "VAGA_ESGOTADA",
   EVENT_UNAVAILABLE = "EVENTO_NAO_DISPONIVEL",
   TIER_UNAVAILABLE = "LOTE_INDISPONIVEL",

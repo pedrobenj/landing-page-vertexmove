@@ -26,6 +26,13 @@ export function formatDateInput(value: string): string {
     .replace(/(\d{2})(\d)/, "$1/$2")
 }
 
+/** Máscara do código de inscrição: só os 12 dígitos contam → VX-2026-00000042 */
+export function formatRegistrationCodeInput(value: string): string {
+  const digits = onlyDigits(value).slice(0, 12)
+  if (digits === "") return ""
+  return digits.length <= 4 ? `VX-${digits}` : `VX-${digits.slice(0, 4)}-${digits.slice(4)}`
+}
+
 /** Para telas públicas (LGPD): ***.456.789-** */
 export function maskCpf(value: string): string {
   const cpf = onlyDigits(value).padStart(11, "*")

@@ -30,11 +30,22 @@ export interface ApiAdminRegistration {
   tamanhoCamisa: string | null
   status: REGISTRATION_STATUS
   valorTotalCentavos: number
-  /** `idoso` (60+ na prova) ou `pcd` (autodeclarado): conferir o documento na retirada do kit. */
+  /**
+   * `idoso` (60+ na prova), `pcd` (autodeclarado) ou `acompanhante_pcd` (vinculado a uma inscrição PCD):
+   * conferir o documento na retirada do kit.
+   */
   descontoTipo: DISCOUNT_TYPE | null
+  /** Inscrição PCD acompanhada (`acompanhante_pcd`). Ausente em respostas antigas. */
+  acompanha?: ApiAdminPcdLink | null
   inscritoEm: string
   kitRetiradoEm: string | null
   pagamento: ApiAdminRegistrationPayment | null
+}
+
+/** A outra inscrição do vínculo PCD ↔ acompanhante. */
+export interface ApiAdminPcdLink {
+  codigo: string
+  nomeCompleto: string
 }
 
 export interface ApiAdminRegistrationAcceptance {
@@ -82,6 +93,8 @@ export interface ApiAdminRegistrationDetails extends Omit<ApiAdminRegistration, 
   kitRetiradoPor: number | null
   /** Como o desconto foi validado na retirada (`null` sem desconto ou sem retirada). */
   descontoConferencia: DISCOUNT_CHECK | null
+  /** Na inscrição PCD: o acompanhante ativo, se houver. Ausente em respostas antigas. */
+  acompanhante?: ApiAdminPcdLink | null
   anonimizado: boolean
   aceites: ApiAdminRegistrationAcceptance[]
   historico: ApiAdminRegistrationStatusChange[]

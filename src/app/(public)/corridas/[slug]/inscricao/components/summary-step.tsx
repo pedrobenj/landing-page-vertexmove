@@ -1,5 +1,6 @@
 "use client"
 
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { ArrowLeft, Info } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useMemo, useRef, useState, useTransition } from "react"
@@ -66,7 +67,12 @@ export function SummaryStep({
     const kit = event.kits?.find((item) => item.id === distance.kitId)
     const tierCents = selectedDistance?.loteVigente?.precoCentavos
     // Prévia: o backend decide o desconto (idoso pela idade na data da prova, PCD pela declaração).
-    const discountType = getRegistrationDiscountType(athlete.dataNascimento, event.dataEvento, athlete.pcd === true)
+    const discountType = getRegistrationDiscountType(
+      athlete.dataNascimento,
+      event.dataEvento,
+      athlete.pcd === true,
+      athlete.acompanhantePcd === true,
+    )
     const discountCents = discountType !== null && tierCents !== undefined ? getDiscountCents(tierCents) : 0
     return {
       distance: selectedDistance,
@@ -165,6 +171,9 @@ export function SummaryStep({
           {athlete.whatsapp && <SummaryRow label="WhatsApp">{maskPhone(athlete.whatsapp)}</SummaryRow>}
           {athlete.email && <SummaryRow label="E-mail">{maskEmail(athlete.email)}</SummaryRow>}
           {selection.discountType && <SummaryRow label="Desconto">{getDiscountLabel(selection.discountType)}</SummaryRow>}
+          {selection.discountType === DISCOUNT_TYPE.PCD_COMPANION && (
+            <SummaryRow label="Acompanha a inscrição">{athlete.acompanhaCodigo}</SummaryRow>
+          )}
         </SummarySection>
 
         <section aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">

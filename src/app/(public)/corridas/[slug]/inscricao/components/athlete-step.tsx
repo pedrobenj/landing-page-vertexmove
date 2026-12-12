@@ -35,13 +35,16 @@ const EMPTY_ATHLETE: AthleteStepValues = {
   email: "",
   responsavelLegal: false,
   pcd: false,
+  acompanhantePcd: false,
+  acompanhaCodigo: "",
+  acompanhaNascimento: "",
 }
 const CONFLICT_MESSAGE = "CPF e WhatsApp pertencem a cadastros diferentes. Confira os dois."
 
 /**
  * Etapa 2: dados do atleta, com máscaras. CPF e WhatsApp são opcionais, mas um dos dois é obrigatório.
  * Menor de 18 na data da prova → confirmação do responsável legal (só no formulário, não vai à API).
- * 60+ na data da prova → aviso do desconto de idoso; senão, a opção de se declarar PCD (`pcd`).
+ * 60+ na data da prova → aviso do desconto de idoso; senão, a opção de se declarar PCD (`pcd`) ou acompanhante de PCD.
  */
 export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack, onSubmit }: AthleteStepProps) {
   const resolver = useMemo(() => zodResolver(createAthleteStepSchema(eventDate)), [eventDate])

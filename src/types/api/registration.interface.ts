@@ -15,6 +15,8 @@ export interface CreateRegistrationInput {
   documentosAceitos: number[]
   /** Autodeclaração de pessoa com deficiência (50% sobre o lote). Idoso (60+) o backend detecta pela idade. */
   pcd?: boolean
+  /** Acompanhante de PCD: código da inscrição PCD (mesma corrida) e nascimento da pessoa acompanhada. */
+  acompanhantePcd?: { codigo: string; dataNascimento: string }
 }
 
 /** Resposta 201 de `POST /inscricoes` (sem PII). */
@@ -24,7 +26,7 @@ export interface CreatedRegistration {
   valorBaseCentavos: number
   valorDescontoCentavos: number
   valorTotalCentavos: number
-  /** Desconto aplicado (50% sobre o lote): `idoso`, `pcd` ou `null`. Ausente em respostas antigas. */
+  /** Desconto aplicado (50% sobre o lote): `idoso`, `pcd`, `acompanhante_pcd` ou `null`. Ausente em respostas antigas. */
   descontoTipo?: DISCOUNT_TYPE | null
   kitId?: number | null
   tamanhoCamisaId?: number | null
