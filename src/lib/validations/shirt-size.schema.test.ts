@@ -15,5 +15,8 @@ describe("shirtSizeFormSchema", () => {
   it("recusa código inválido", () => {
     expect(shirtSizeFormSchema.safeParse({ codigo: "G G", descricao: "", ordem: "1", ativo: true }).success).toBe(false)
     expect(shirtSizeFormSchema.safeParse({ codigo: "", descricao: "", ordem: "1", ativo: true }).success).toBe(false)
+    // Mesma regra do backend (`ck_tamanho_camisa_codigo`: 1 a 5 de A-Z/0-9).
+    expect(shirtSizeFormSchema.safeParse({ codigo: "BL-P", descricao: "", ordem: "1", ativo: true }).success).toBe(false)
+    expect(shirtSizeFormSchema.safeParse({ codigo: "XXXXGG", descricao: "", ordem: "1", ativo: true }).success).toBe(false)
   })
 })
