@@ -13,3 +13,8 @@ export async function listDocuments(eventId: number): Promise<EventDocument[]> {
 export async function createDocument(input: EventDocumentInput): Promise<EventDocument> {
   return adminFetch("/admin/documentos", { method: "POST", body: input })
 }
+
+/** `DELETE /admin/documentos/:id` (204). Só versão sem aceite; com aceite → 409 `DOCUMENTO_COM_ACEITE`. */
+export async function deleteDocument(id: number): Promise<void> {
+  await adminFetch(`/admin/documentos/${id}`, { method: "DELETE" })
+}

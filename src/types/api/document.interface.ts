@@ -13,4 +13,6 @@ export interface EventDocumentInput {
 
 export interface EventDocument extends EventDocumentInput {
   id: number
+  /** Algum atleta já aceitou esta versão: não pode ser excluída (`DELETE` → 409 `DOCUMENTO_COM_ACEITE`). */
+  possuiAceite?: boolean
 }

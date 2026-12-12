@@ -8,7 +8,7 @@ import type { ShirtSize } from "@/types/api/shirt-size.interface"
 
 import { getMockDb, nextId, recordAudit } from "../mock-db"
 import { invalidId, notFound, paramId, withAdmin } from "../mock-guards"
-import { apiError, created, json, type MockRoute } from "../mock-http"
+import { apiError, created, json, type MockRoute, noContent } from "../mock-http"
 import { toDistance } from "../mock-mappers"
 import {
   distanceSchema,
@@ -23,6 +23,12 @@ import type { MockDistance } from "../mock-types"
 
 function hasEvent(eventId: number | null): boolean {
   return getMockDb().events.some((event) => event.id === eventId && !event.deletedAt)
+}
+
+/** Como o backend: algum atleta aceitou a versão (aí ela não pode ser excluída). */
+function withAcceptance(document: EventDocument): EventDocument {
+  const possuiAceite = getMockDb().registrations.some((registration) => registration.documentosAceitos.includes(document.id))
+  return { ...document, possuiAceite }
 }
 
 function byOrder<T extends { ordem: number; id: number }>(a: T, b: T): number {
@@ -197,7 +203,7 @@ export const adminCatalogRoutes: MockRoute[] = [
       const eventId = rawEventId === null ? null : Number(rawEventId)
       if (eventId !== null && !(Number.isInteger(eventId) && eventId > 0)) return invalidId("eventoId")
       const documents = getMockDb().documents.filter((item) => eventId === null || item.eventoId === eventId)
-      return json(200, documents.sort((a, b) => a.id - b.id))
+      return json(200, documents.sort((a, b) => a.id - b.id).map(withAcceptance))
     }),
   },
   {
@@ -211,7 +217,29 @@ export const adminCatalogRoutes: MockRoute[] = [
       const document: EventDocument = { ...input, id: nextId(db.documents) }
       db.documents.push(document)
       recordAudit(admin, { acao: "documento.criado", entidade: "documento", entidadeId: document.id })
-      return created(document, `/admin/documentos/${document.id}`)
+      return created(withAcceptance(document), `/admin/documentos/${document.id}`)
+    }),
+  },
+  {
+    // Só versão sem aceite (publicada por engano); com aceite → 409 DOCUMENTO_COM_ACEITE.
+    method: "DELETE",
+    path: "/admin/documentos/:id",
+    handler: withAdmin((ctx, admin) => {
+      const id = paramId(ctx)
+      if (id === null) return invalidId("id")
+      const db = getMockDb()
+      const document = db.documents.find((item) => item.id === id)
+      if (!document) return notFound("Documento")
+      if (withAcceptance(document).possuiAceite) {
+        return apiError(
+          409,
+          API_ERROR_CODE.DOCUMENT_HAS_ACCEPTANCE,
+          "Esta versão já foi aceita por atletas e não pode ser excluída. Publique uma nova versão.",
+        )
+      }
+      db.documents = db.documents.filter((item) => item.id !== id)
+      recordAudit(admin, { acao: "excluir", entidade: "documento", entidadeId: id })
+      return noContent()
     }),
   },
 ]

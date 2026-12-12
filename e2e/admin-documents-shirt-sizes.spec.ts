@@ -47,8 +47,8 @@ test.describe("Admin — documentos", () => {
     await page.goto("/admin/eventos/4/documentos")
     await expect(page.getByRole("heading", { level: 1, name: "Documentos" })).toBeVisible()
     await expect(page.getByText("Documentos são imutáveis; publique uma nova versão.")).toBeVisible()
-    // Sem edição nem exclusão.
-    await expect(page.getByRole("button", { name: /Editar|Excluir/ })).toHaveCount(0)
+    // Sem edição (a exclusão só existe para versão sem aceite: teste abaixo).
+    await expect(page.getByRole("button", { name: /Editar/ })).toHaveCount(0)
 
     await page.getByRole("button", { name: "Nova versão: Regulamento" }).click()
     const dialog = page.getByRole("dialog", { name: "Nova versão do documento" })
@@ -67,7 +67,7 @@ test.describe("Admin — documentos", () => {
     const regulation = page.getByRole("region", { name: "Regulamento" })
     const item = regulation.getByRole("listitem").filter({ hasText: titulo })
     await expect(item).toBeVisible({ timeout: 20_000 })
-    await expect(item.getByText("v9.9")).toBeVisible()
+    await expect(item.getByText("v9.9", { exact: true })).toBeVisible()
     await expect(item.getByText(`SHA-256 ${"ab".repeat(32)}`)).toBeVisible()
   })
 
@@ -93,5 +93,37 @@ test.describe("Admin — documentos", () => {
     const pdf = await page.request.get("/documentos/termo-de-responsabilidade-vertex-v1.2.pdf")
     expect(pdf.ok()).toBe(true)
     expect(pdf.headers()["content-type"]).toContain("application/pdf")
+  })
+
+  test("exclui a versão sem aceite; a versão já aceita não tem o botão", async ({ page }) => {
+    test.slow()
+    const titulo = `Regulamento por engano ${uniqueSuffix()}`
+
+    await loginAsAdmin(page)
+    // Corrida 1: o seed tem inscrições que aceitaram o regulamento e o termo.
+    await page.goto("/admin/eventos/1/documentos")
+    await expect(page.getByRole("heading", { level: 1, name: "Documentos" })).toBeVisible()
+    await expect(page.getByRole("button", { name: /Excluir versão/ })).toHaveCount(0)
+
+    await page.goto("/admin/eventos/4/documentos")
+    await page.getByRole("button", { name: "Nova versão: Regulamento" }).click()
+    const dialog = page.getByRole("dialog", { name: "Nova versão do documento" })
+    await dialog.getByLabel("Versão", { exact: true }).fill(`engano-${uniqueSuffix()}`)
+    await dialog.getByLabel("Vale a partir de").fill("2026-01-01T00:00")
+    await dialog.getByLabel("Título").fill(titulo)
+    await dialog.getByLabel("URL do arquivo (PDF)").fill("https://cdn.example.com/engano.pdf")
+    await dialog.getByLabel("Hash SHA-256 do arquivo").fill("cd".repeat(32))
+    await dialog.getByRole("button", { name: "Publicar nova versão" }).click()
+    await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+    const regulation = page.getByRole("region", { name: "Regulamento" })
+    const item = regulation.getByRole("listitem").filter({ hasText: titulo })
+    await expect(item).toBeVisible({ timeout: 20_000 })
+    await item.getByRole("button", { name: /Excluir versão/ }).click()
+    await expect(page.getByRole("heading", { name: "Excluir esta versão?" })).toBeVisible()
+    await page.getByRole("button", { name: "Excluir", exact: true }).click()
+
+    await expect(page.getByText("Versão excluída")).toBeVisible({ timeout: 20_000 })
+    await expect(item).toHaveCount(0)
   })
 })

@@ -26,7 +26,7 @@ test.describe("Página da corrida", () => {
     await expect(pickup.getByText("Loja Vertex — Aldeota")).toBeVisible()
     const [pickupStart, pickupEnd] = [shiftDate(RACE_DATE, -2), shiftDate(RACE_DATE, -1)].map((date) => formatSeedDate(date, "dd/MM/yyyy"))
     await expect(pickup.getByText(`De ${pickupStart} às 09:00 até ${pickupEnd} às 18:00`)).toBeVisible()
-    await expect(page.getByRole("link", { name: /Regulamento — Corrida Vertex Beira-Mar 2026/ })).toBeVisible()
+    await expect(page.getByRole("link", { name: /Regulamento Geral das Corridas Vertex/ })).toBeVisible()
     await expect(page.getByRole("link", { name: "Ver regulamento completo" })).toHaveAttribute(
       "href",
       `/regulamento/${SLUG}`,

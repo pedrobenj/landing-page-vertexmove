@@ -1,10 +1,9 @@
 import "server-only"
 
-import { createHash } from "node:crypto"
-
 import { ADMIN_ROLE } from "@/enums/admin-role.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import { EVENT_STATUS } from "@/enums/event-status.enum"
+import { getStandardDocumentUrl, STANDARD_DOCUMENTS } from "@/lib/utils/standard-documents"
 import type { AuditEntry } from "@/types/api/audit-entry.interface"
 import type { EventDocument } from "@/types/api/document.interface"
 import type { Kit } from "@/types/api/kit.interface"
@@ -322,34 +321,23 @@ function seedShirtSizes(): ShirtSize[] {
   return sizes.map(([codigo, descricao], index) => ({ id: index + 1, codigo, descricao, ordem: index + 1, ativo: true }))
 }
 
-function fakeHash(value: string): string {
-  return createHash("sha256").update(value).digest("hex")
-}
-
+/** Regulamento e termo padrão do Vertex (`public/documentos/`), os mesmos que o admin publica pelo atalho. */
 function seedDocuments(events: MockEvent[], now: Date): EventDocument[] {
   const vigenteEm = toFortalezaIso(addDays(now, -60))
-  return events.flatMap((event, index) => [
-    {
-      id: 101 + index * 2,
+  const regulation = STANDARD_DOCUMENTS[DOCUMENT_TYPE.REGULATION]
+  const term = STANDARD_DOCUMENTS[DOCUMENT_TYPE.LIABILITY_TERM]
+  return events.flatMap((event, index) =>
+    [regulation, term].map((standard, offset) => ({
+      id: 101 + index * 2 + offset,
       eventoId: event.id,
-      tipo: DOCUMENT_TYPE.REGULATION,
-      versao: "1.0",
-      titulo: `Regulamento — ${event.nome}`,
-      url: "https://example.com/regulamento.pdf",
-      hashSha256: fakeHash(`regulamento-${event.slug}`),
+      tipo: standard.tipo,
+      versao: standard.versao,
+      titulo: standard.titulo,
+      url: getStandardDocumentUrl(standard),
+      hashSha256: standard.hashSha256,
       vigenteEm,
-    },
-    {
-      id: 102 + index * 2,
-      eventoId: event.id,
-      tipo: DOCUMENT_TYPE.LIABILITY_TERM,
-      versao: "1.0",
-      titulo: `Termo de responsabilidade — ${event.nome}`,
-      url: "https://example.com/termo-de-responsabilidade.pdf",
-      hashSha256: fakeHash(`termo-${event.slug}`),
-      vigenteEm,
-    },
-  ])
+    })),
+  )
 }
 
 function seedAudit(now: Date): AuditEntry[] {

@@ -24,6 +24,8 @@ const MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODE.SOLD_OUT]: "As vagas desta distância esgotaram.",
   [API_ERROR_CODE.EVENT_UNAVAILABLE]: "Esta corrida, distância ou kit não está mais disponível para inscrição.",
   [API_ERROR_CODE.TIER_UNAVAILABLE]: "Não há lote de preço aberto para esta distância no momento.",
+  [API_ERROR_CODE.DOCUMENT_HAS_ACCEPTANCE]:
+    "Esta versão já foi aceita por atletas e não pode ser excluída. Publique uma nova versão.",
   [API_ERROR_CODE.DOCUMENT_VERSION_INVALID]:
     "O regulamento ou o termo foi atualizado. Leia e aceite a versão nova para continuar.",
   [API_ERROR_CODE.CAPACITY_BELOW_OCCUPANCY]: "A capacidade não pode ficar abaixo do número de inscritos.",

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   requireAdminSession: vi.fn(),
   getAdminEvent: vi.fn(),
   createDocument: vi.fn(),
+  deleteDocument: vi.fn(),
   createShirtSize: vi.fn(),
   updateShirtSize: vi.fn(),
   updateTag: vi.fn(),
@@ -17,13 +18,13 @@ vi.mock("next/navigation", () => ({ unstable_rethrow: () => {} }))
 vi.mock("next/cache", () => ({ updateTag: mocks.updateTag }))
 vi.mock("@/server/api/require-admin-session", () => ({ requireAdminSession: mocks.requireAdminSession }))
 vi.mock("@/server/api/endpoints/admin-events", () => ({ getAdminEvent: mocks.getAdminEvent }))
-vi.mock("@/server/api/endpoints/documents", () => ({ createDocument: mocks.createDocument }))
+vi.mock("@/server/api/endpoints/documents", () => ({ createDocument: mocks.createDocument, deleteDocument: mocks.deleteDocument }))
 vi.mock("@/server/api/endpoints/shirt-sizes", () => ({
   createShirtSize: mocks.createShirtSize,
   updateShirtSize: mocks.updateShirtSize,
 }))
 
-const { createDocumentAction } = await import("./admin-documents")
+const { createDocumentAction, deleteDocumentAction } = await import("./admin-documents")
 const { createShirtSizeAction, updateShirtSizeAction } = await import("./admin-shirt-sizes")
 
 const document: DocumentFormInput = {
@@ -58,6 +59,34 @@ describe("documentos e tamanhos de camisa", () => {
     const response = await createDocumentAction(4, { ...document, hashSha256: "123" })
     expect(response).toMatchObject({ status: 422, field: "hashSha256" })
     expect(mocks.createDocument).not.toHaveBeenCalled()
+  })
+
+  it("exclui a versão sem aceite e revalida a página da corrida", async () => {
+    mocks.deleteDocument.mockResolvedValue(undefined)
+    const response = await deleteDocumentAction(4, 50)
+    expect(response).toMatchObject({ status: 204, title: "Versão excluída" })
+    expect(mocks.deleteDocument).toHaveBeenCalledWith(50)
+    expect(tags()).toEqual(["event:corrida-x"])
+  })
+
+  it("versão com aceite (409) vira mensagem amigável e não revalida", async () => {
+    const { ApiError } = await import("@/server/api/api-error")
+    mocks.deleteDocument.mockRejectedValue(new ApiError(409, "DOCUMENTO_COM_ACEITE", "aceita"))
+    const response = await deleteDocumentAction(4, 50)
+    expect(response).toMatchObject({
+      status: 409,
+      code: "DOCUMENTO_COM_ACEITE",
+      title: "Não foi possível excluir a versão",
+      error: "Esta versão já foi aceita por atletas e não pode ser excluída. Publique uma nova versão.",
+    })
+    expect(tags()).toEqual([])
+  })
+
+  it("exclusão com id inválido não chama a API; operador não exclui", async () => {
+    expect((await deleteDocumentAction(4, 0)).status).toBe(422)
+    mocks.requireAdminSession.mockResolvedValue({ id: 2, papel: ADMIN_ROLE.OPERATOR })
+    expect((await deleteDocumentAction(4, 50)).status).toBe(403)
+    expect(mocks.deleteDocument).not.toHaveBeenCalled()
   })
 
   it("tamanho: cria em maiúsculas e revalida todas as corridas", async () => {

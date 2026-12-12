@@ -150,7 +150,7 @@ test.describe("Páginas institucionais", () => {
     await page.goto("/regulamento/corrida-vertex-beira-mar-2026")
     const documents = page.getByRole("list", { name: "Documentos vigentes" }).getByRole("listitem")
     await expect(documents).toHaveCount(2)
-    await expect(documents.first().getByText("Versão 1.0")).toBeVisible()
+    await expect(documents.first().getByText("Versão 1.3")).toBeVisible()
     await expect(documents.first().getByRole("link", { name: /Abrir PDF/ })).toHaveAttribute("target", "_blank")
   })
 

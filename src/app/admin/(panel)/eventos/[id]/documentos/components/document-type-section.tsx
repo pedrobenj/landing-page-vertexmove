@@ -37,7 +37,13 @@ export function DocumentTypeSection({ eventId, group, canManage, publishedStanda
         ) : (
           <ul className="divide-y">
             {group.documents.map((document) => (
-              <DocumentRow key={document.id} document={document} isCurrent={document.id === group.currentId} />
+              <DocumentRow
+                key={document.id}
+                document={document}
+                isCurrent={document.id === group.currentId}
+                eventId={eventId}
+                canManage={canManage}
+              />
             ))}
           </ul>
         )}

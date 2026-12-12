@@ -161,7 +161,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 | `/admin/eventos/novo` e `/admin/eventos/[id]` | Formulário do evento + ações de ciclo de vida | `POST/GET/PATCH/DELETE /admin/eventos/:id`, `POST .../publicar|despublicar|encerrar|cancelar|restaurar` |
 | `/admin/eventos/[id]/distancias` | CRUD de distâncias e, dentro de cada uma, lotes | `/admin/eventos/:id/distancias`, `/admin/distancias/:id`, `/admin/distancias/:id/lotes`, `/admin/lotes/:id` |
 | `/admin/eventos/[id]/kits` | CRUD de kits com fotos | `/admin/eventos/:id/kits`, `/admin/kits/:id` |
-| `/admin/eventos/[id]/documentos` | Regulamento e termo de responsabilidade versionados. "Usar a versão padrão" preenche versão, título, URL e hash com o PDF padrão do Vertex servido pelo site (`public/documentos/`, `STANDARD_DOCUMENTS` em `src/lib/utils/standard-documents.ts`; nova versão = novo arquivo com a versão no nome, o teste confere o hash). A URL usa `NEXT_PUBLIC_SITE_URL` | `/admin/documentos?eventoId=` |
+| `/admin/eventos/[id]/documentos` | Regulamento e termo de responsabilidade versionados. "Usar a versão padrão" preenche versão, título, URL e hash com o PDF padrão do Vertex servido pelo site (`public/documentos/`, `STANDARD_DOCUMENTS` em `src/lib/utils/standard-documents.ts`; nova versão = novo arquivo com a versão no nome, o teste confere o hash). A URL usa `NEXT_PUBLIC_SITE_URL`. O seed do mock já traz essas versões em todas as corridas. "Excluir versão" (confirmação) só aparece em versão sem aceite (`possuiAceite: false`); com aceite o backend responde `409 DOCUMENTO_COM_ACEITE` | `/admin/documentos?eventoId=` |
 | `/admin/tamanhos-camisa` | Catálogo global de tamanhos | `/admin/tamanhos-camisa` |
 | `/admin/auditoria` | Trilha de auditoria (cursor) | `GET /admin/auditoria` |
 | `/admin/eventos/[id]/inscricoes` | Inscritos (filtros status/distância/busca, cursor), retirada de kit, exportação CSV (`inscricoes/export/route.ts`, streaming do backend) | `GET /admin/eventos/:id/inscricoes`, `GET /admin/eventos/:id/inscricoes.csv` |
@@ -239,7 +239,7 @@ Papéis vistos no seed: organização (`admin@example.com`), operador (`operador
 - **Tamanho de camisa** (catálogo global) — `POST|GET /admin/tamanhos-camisa`, `PATCH /admin/tamanhos-camisa/:id`.
   Campos: `codigo ("GG"), descricao, ordem, ativo`.
 - **Documento** — `POST /admin/documentos`, `GET /admin/documentos?eventoId=`.
-  Campos: `eventoId, tipo ('regulamento' | 'termo_responsabilidade'), versao, titulo, url, hashSha256, vigenteEm`. Documentos são versionados e imutáveis (sem PATCH): nova versão = novo documento.
+  Campos: `eventoId, tipo ('regulamento' | 'termo_responsabilidade'), versao, titulo, url, hashSha256, vigenteEm`; a listagem traz `possuiAceite`. Documentos são versionados e imutáveis (sem PATCH): nova versão = novo documento. `DELETE /admin/documentos/:id` (204) só para versão sem aceite (publicada por engano); com aceite → `409 DOCUMENTO_COM_ACEITE`.
 - IDs são numéricos. A collection às vezes envia `eventoId` como string — no front, tipar como `number` e enviar número.
 
 ### Inscrições (público, sem auth)

@@ -814,6 +814,38 @@ describe("mockFetch", () => {
       expect((await call("PATCH", "/admin/documentos/101", { headers: auth, body: {} })).status).toBe(404)
     })
 
+    it("exclui só a versão sem aceite (409 DOCUMENTO_COM_ACEITE com aceite)", async () => {
+      const auth = await bearer()
+      const created = (await (
+        await call("POST", "/admin/documentos", {
+          headers: auth,
+          body: {
+            eventoId: 1,
+            tipo: "regulamento",
+            versao: "engano",
+            titulo: "Publicado por engano",
+            url: "https://example.com/engano.pdf",
+            hashSha256: "b".repeat(64),
+            vigenteEm: "2026-01-01T00:00:00-03:00",
+          },
+        })
+      ).json()) as { id: number; possuiAceite: boolean }
+      expect(created.possuiAceite).toBe(false)
+
+      expect((await call("DELETE", `/admin/documentos/${created.id}`, { headers: auth })).status).toBe(204)
+      expect((await call("DELETE", `/admin/documentos/${created.id}`, { headers: auth })).status).toBe(404)
+
+      const documents = (await (await call("GET", "/admin/documentos?eventoId=1", { headers: auth })).json()) as Array<{
+        id: number
+        possuiAceite: boolean
+      }>
+      const accepted = documents.find((document) => document.possuiAceite)
+      expect(accepted).toBeDefined()
+      const refused = await call("DELETE", `/admin/documentos/${accepted!.id}`, { headers: auth })
+      expect(refused.status).toBe(409)
+      expect(await refused.json()).toMatchObject({ error: { codigo: "DOCUMENTO_COM_ACEITE" } })
+    })
+
     it("recusa eventoId inválido com 422 DADO_INVALIDO", async () => {
       const auth = await bearer()
       for (const path of ["/admin/eventos/abc/distancias", "/admin/eventos/0/kits", "/admin/documentos?eventoId=abc"]) {
