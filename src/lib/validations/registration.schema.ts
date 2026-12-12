@@ -110,6 +110,8 @@ export function createAthleteStepSchema(eventDate: string) {
         .toLowerCase()
         .refine((value) => value === "" || isEmail(value), "E-mail inválido"),
       responsavelLegal: z.boolean().optional(),
+      /** Autodeclaração de PCD (50% sobre o lote; documento conferido na retirada do kit). */
+      pcd: z.boolean().optional(),
     })
     .refine((value) => onlyDigits(value.cpf) !== "" || onlyDigits(value.whatsapp) !== "", {
       message: "Informe o CPF ou o WhatsApp",
@@ -172,6 +174,7 @@ export const createRegistrationInputSchema = z
       .optional(),
     email: z.email().max(254).optional(),
     documentosAceitos: z.array(positiveId).min(1).max(10),
+    pcd: z.boolean().optional(),
   })
   .strict()
   .refine((input) => input.cpf !== undefined || input.whatsapp !== undefined, {

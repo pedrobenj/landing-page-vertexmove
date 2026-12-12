@@ -296,6 +296,20 @@ describe("mockFetch", () => {
       expect(body).toMatchObject({ valorBaseCentavos: 11990, valorDescontoCentavos: 4495, valorTotalCentavos: 7495 })
     })
 
+    it("dá 50% sobre o lote para PCD declarado e devolve o tipo do desconto", async () => {
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true }) })
+      const body = (await res.json()) as CreatedRegistration
+
+      expect(body).toMatchObject({ valorDescontoCentavos: 4495, valorTotalCentavos: 4495, descontoTipo: "pcd" })
+    })
+
+    it("não acumula: idoso que se declara PCD fica com um desconto, como idoso", async () => {
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, dataNascimento: "1950-01-01" }) })
+      const body = (await res.json()) as CreatedRegistration
+
+      expect(body).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "idoso" })
+    })
+
     it("recusa duplicata na mesma distância com 409", async () => {
       const body = await registrationBody()
       await call("POST", "/inscricoes", { body })

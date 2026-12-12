@@ -10,6 +10,7 @@ import { PayNowButton } from "@/components/registration-payment"
 import { SectionHeading } from "@/components/sections"
 import { Button } from "@/components/ui/button"
 import { cn, getRegistrationStatusBadgeClass, getRegistrationStatusLabel } from "@/lib/utils"
+import { getDiscountDocument, getDiscountLabel } from "@/lib/utils/registration-discount"
 import { useRegistrationFormStore } from "@/stores/registration-form-store"
 
 import { ConfirmationAmountRow } from "./confirmation-amount-row"
@@ -50,7 +51,7 @@ export function RegistrationConfirmation() {
     )
   }
 
-  const { codigo, status, valorBaseCentavos, valorDescontoCentavos, valorTotalCentavos } = confirmation
+  const { codigo, status, valorBaseCentavos, valorDescontoCentavos, valorTotalCentavos, descontoTipo } = confirmation
 
   return (
     <div className="flex flex-col gap-8">
@@ -91,9 +92,21 @@ export function RegistrationConfirmation() {
           </h2>
           <dl className="mt-2 divide-y">
             <ConfirmationAmountRow label="Valor base" cents={valorBaseCentavos} />
-            {valorDescontoCentavos > 0 && <ConfirmationAmountRow label="Desconto" cents={valorDescontoCentavos} negative />}
+            {valorDescontoCentavos > 0 && (
+              <ConfirmationAmountRow
+                label={descontoTipo ? `Desconto (${getDiscountLabel(descontoTipo)})` : "Desconto"}
+                cents={valorDescontoCentavos}
+                negative
+              />
+            )}
             <ConfirmationAmountRow label="Total" cents={valorTotalCentavos} emphasis />
           </dl>
+          {descontoTipo && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Na retirada do kit, apresente {getDiscountDocument(descontoTipo)}. Sem ele, o kit só é entregue com o pagamento
+              da diferença.
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="confirmation-payment-title" className="flex flex-col gap-3 rounded-2xl border bg-slate-50 p-6">

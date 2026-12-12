@@ -8,8 +8,10 @@ import { useForm, useWatch } from "react-hook-form"
 import { FieldGroup } from "@/components/ui/field"
 import { formatCpfInput, formatDateInput, formatPhoneInput } from "@/lib/utils"
 import { isMinorOnDate } from "@/lib/utils/is-minor-on-date"
+import { isSeniorOnDate } from "@/lib/utils/registration-discount"
 import { createAthleteStepSchema, type AthleteStepData, type AthleteStepValues } from "@/lib/validations/registration.schema"
 
+import { DiscountOption } from "./discount-option"
 import { LegalGuardianConsent } from "./legal-guardian-consent"
 import { MaskedTextField } from "./masked-text-field"
 import { StepActions } from "./step-actions"
@@ -32,12 +34,14 @@ const EMPTY_ATHLETE: AthleteStepValues = {
   whatsapp: "",
   email: "",
   responsavelLegal: false,
+  pcd: false,
 }
 const CONFLICT_MESSAGE = "CPF e WhatsApp pertencem a cadastros diferentes. Confira os dois."
 
 /**
  * Etapa 2: dados do atleta, com máscaras. CPF e WhatsApp são opcionais, mas um dos dois é obrigatório.
  * Menor de 18 na data da prova → confirmação do responsável legal (só no formulário, não vai à API).
+ * 60+ na data da prova → aviso do desconto de idoso; senão, a opção de se declarar PCD (`pcd`).
  */
 export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack, onSubmit }: AthleteStepProps) {
   const resolver = useMemo(() => zodResolver(createAthleteStepSchema(eventDate)), [eventDate])
@@ -47,6 +51,7 @@ export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack
   })
   const birthDate = useWatch({ control: form.control, name: "dataNascimento" })
   const isMinor = isMinorOnDate(birthDate, eventDate)
+  const isSenior = isSeniorOnDate(birthDate, eventDate)
 
   // O wizard não foca o título quando há conflito: o foco vai direto para o CPF.
   useEffect(() => {
@@ -73,6 +78,8 @@ export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack
         />
 
         {isMinor && <LegalGuardianConsent control={form.control} />}
+
+        <DiscountOption control={form.control} isSenior={isSenior} />
 
         <p className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green-text" />

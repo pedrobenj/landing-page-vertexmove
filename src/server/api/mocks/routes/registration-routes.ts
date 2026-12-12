@@ -25,6 +25,7 @@ import {
 } from "../mock-mappers"
 import { paginate } from "../mock-pagination"
 import { createRegistrationSchema, lookupSchema, mockPaymentSchema, receiptSchema, validate } from "../mock-schemas"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { ageOn, toFortalezaIso, todayInFortaleza } from "../mock-time"
 import type { MockRegistration } from "../mock-types"
 
@@ -182,12 +183,16 @@ export const registrationRoutes: MockRoute[] = [
       }
 
       const id = nextId(db.registrations)
-      // Base = lote + kit. O desconto 60+ vale só sobre a inscrição (lote), não sobre o kit.
+      // Base = lote + kit. O desconto (idoso 60+ ou PCD declarado) vale só sobre o lote, não sobre o kit,
+      // e não acumula: idoso tem precedência (mesma regra do backend, migration 0026).
       const valorBaseCentavos = tier.precoCentavos + (kit?.precoCentavos ?? 0)
-      const valorDescontoCentavos =
+      const descontoTipo =
         ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE
-          ? Math.round((tier.precoCentavos * SENIOR_DISCOUNT_PERCENT) / 100)
-          : 0
+          ? DISCOUNT_TYPE.SENIOR
+          : input.pcd === true
+            ? DISCOUNT_TYPE.PCD
+            : null
+      const valorDescontoCentavos = descontoTipo ? Math.round((tier.precoCentavos * SENIOR_DISCOUNT_PERCENT) / 100) : 0
       const registration: MockRegistration = {
         id,
         codigo: `VX-${todayInFortaleza().slice(0, 4)}-${String(id).padStart(8, "0")}`,
@@ -207,6 +212,7 @@ export const registrationRoutes: MockRoute[] = [
         valorBaseCentavos,
         valorDescontoCentavos,
         valorTotalCentavos: valorBaseCentavos - valorDescontoCentavos,
+        descontoTipo,
         inscritoEm: toFortalezaIso(new Date()),
         pagamentoStatus: null,
         aprovacaoEm: null,
@@ -219,6 +225,7 @@ export const registrationRoutes: MockRoute[] = [
         valorBaseCentavos,
         valorDescontoCentavos,
         valorTotalCentavos: registration.valorTotalCentavos,
+        descontoTipo,
         kitId: registration.kitId,
         tamanhoCamisaId: registration.tamanhoCamisaId,
         expiraEm: new Date(Date.now() + REGISTRATION_HOLD_MS).toISOString(),

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
+import { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { invalidInputResponse } from "@/lib/utils/invalid-input-response"
 import { apiIdSchema } from "@/lib/validations/id.schema"
@@ -29,7 +30,13 @@ const listSchema = z.object({
   busca: z.string().trim().max(100),
   cursor: z.string().min(1).max(200).nullable(),
 })
-const pickupSchema = z.object({ id: apiIdSchema, eventId: apiIdSchema, pickedUp: z.boolean() })
+const pickupSchema = z.object({
+  id: apiIdSchema,
+  eventId: apiIdSchema,
+  pickedUp: z.boolean(),
+  /** Obrigatória na API para inscrição com desconto (idoso/PCD); senão `422 DESCONTO_NAO_CONFERIDO`. */
+  conferenciaDesconto: z.enum(DISCOUNT_CHECK).optional(),
+})
 const cancelSchema = z.object({
   id: apiIdSchema,
   eventId: apiIdSchema,
@@ -67,9 +74,9 @@ export async function setKitPickupAction(input: z.input<typeof pickupSchema>): P
   if (denied) return denied
   const parsed = pickupSchema.safeParse(input)
   if (!parsed.success) return invalidInputResponse(PICKUP_ERROR_TITLE)
-  const { id, eventId, pickedUp } = parsed.data
+  const { id, eventId, pickedUp, conferenciaDesconto } = parsed.data
   try {
-    await (pickedUp ? markKitPickup(id) : undoKitPickup(id))
+    await (pickedUp ? markKitPickup(id, conferenciaDesconto) : undoKitPickup(id))
     revalidateRegistration(eventId, id)
     return { status: 204 }
   } catch (error) {

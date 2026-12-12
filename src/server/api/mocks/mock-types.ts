@@ -1,3 +1,5 @@
+import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
+import type { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import "server-only"
 
 import type { ADMIN_ROLE } from "@/enums/admin-role.enum"
@@ -67,6 +69,10 @@ export interface MockRegistration {
   valorBaseCentavos: number
   valorDescontoCentavos: number
   valorTotalCentavos: number
+  /** Desconto de 50% sobre o lote (idoso 60+ ou PCD declarado). */
+  descontoTipo?: DISCOUNT_TYPE | null
+  /** Conferência do desconto na retirada do kit. */
+  descontoConferencia?: DISCOUNT_CHECK | null
   inscritoEm: string
   /** Último pagamento simulado no checkout falso (`null` = ainda não foi ao checkout). */
   pagamentoStatus?: PAYMENT_STATUS | null

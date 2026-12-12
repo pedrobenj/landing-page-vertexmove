@@ -1,5 +1,6 @@
 import "server-only"
 
+import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
 import type { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type {
   ApiAdminRegistration,
@@ -35,9 +36,15 @@ export async function getAdminRegistration(id: number): Promise<ApiAdminRegistra
   return adminFetch(`/admin/inscricoes/${id}`)
 }
 
-/** `POST /admin/inscricoes/:id/retirada-kit` (200, idempotente: repetir devolve o mesmo instante). Só confirmada → senão 409. */
-export async function markKitPickup(id: number): Promise<ApiKitPickup> {
-  return adminFetch(`/admin/inscricoes/${id}/retirada-kit`, { method: "POST" })
+/**
+ * `POST /admin/inscricoes/:id/retirada-kit` (200, idempotente: repetir devolve o mesmo instante). Só confirmada → senão 409.
+ * Inscrição com desconto (idoso/PCD) exige `conferenciaDesconto` → senão `422 DESCONTO_NAO_CONFERIDO`.
+ */
+export async function markKitPickup(id: number, conferenciaDesconto?: DISCOUNT_CHECK): Promise<ApiKitPickup> {
+  return adminFetch(`/admin/inscricoes/${id}/retirada-kit`, {
+    method: "POST",
+    ...(conferenciaDesconto !== undefined && { body: { conferenciaDesconto } }),
+  })
 }
 
 /** `DELETE /admin/inscricoes/:id/retirada-kit` (204): desfaz a retirada. */

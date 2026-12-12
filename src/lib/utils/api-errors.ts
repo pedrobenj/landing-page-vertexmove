@@ -14,6 +14,8 @@ const MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODE.DOCUMENT_ACCEPTANCE_REQUIRED]: "Aceite o regulamento e o termo de responsabilidade para continuar.",
   [API_ERROR_CODE.INVALID_DATA]: "Confira os dados informados e tente novamente.",
   [API_ERROR_CODE.DUPLICATE_SLUG]: "Já existe um evento com este endereço (slug).",
+  [API_ERROR_CODE.DISCOUNT_NOT_CHECKED]:
+    "Inscrição com desconto (idoso ou PCD): marque se o documento foi conferido ou se a diferença foi paga.",
   [API_ERROR_CODE.STATE_CONFLICT]:
     "Não foi possível salvar: a ação não é permitida no status atual ou já existe um item com esse nome ou código. Recarregue a página e confira.",
   [API_ERROR_CODE.SOLD_OUT]: "As vagas desta distância esgotaram.",

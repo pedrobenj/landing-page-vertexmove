@@ -63,7 +63,7 @@ describe("admin-registrations actions", () => {
   describe("setKitPickupAction", () => {
     it("marca e desfaz a retirada, revalidando a lista e o detalhe", async () => {
       expect(await setKitPickupAction({ id: 7, eventId: 1, pickedUp: true })).toEqual({ status: 204 })
-      expect(mocks.markKitPickup).toHaveBeenCalledWith(7)
+      expect(mocks.markKitPickup).toHaveBeenCalledWith(7, undefined)
       expect(await setKitPickupAction({ id: 7, eventId: 1, pickedUp: false })).toEqual({ status: 204 })
       expect(mocks.undoKitPickup).toHaveBeenCalledWith(7)
       expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/eventos/1/inscricoes")

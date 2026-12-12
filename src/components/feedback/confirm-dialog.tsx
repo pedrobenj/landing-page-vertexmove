@@ -1,6 +1,6 @@
 "use client"
 
-import { cloneElement, type MouseEvent, type ReactElement, useState } from "react"
+import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -18,6 +18,10 @@ interface ConfirmDialogProps {
   /** `destructive` para excluir/cancelar/encerrar. */
   variant?: "default" | "destructive"
   isPending?: boolean
+  /** Conteúdo extra entre a descrição e os botões (ex.: uma escolha obrigatória). */
+  children?: ReactNode
+  /** Desabilita o botão de confirmar (ex.: escolha ainda não feita). */
+  confirmDisabled?: boolean
   /**
    * O diálogo fica aberto (com "Aguarde...") até a Promise terminar e fecha em seguida, com sucesso ou
    * não; erros devem ser tratados (toast) por quem chama.
@@ -39,6 +43,8 @@ export function ConfirmDialog({
   cancelLabel = "Voltar",
   variant = "default",
   isPending = false,
+  children,
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -68,7 +74,7 @@ export function ConfirmDialog({
   } as Partial<typeof trigger.props>)
 
   const confirmButton = (
-    <Button type="button" variant={variant === "destructive" ? "destructive" : "default"} disabled={isBusy} onClick={handleConfirm}>
+    <Button type="button" variant={variant === "destructive" ? "destructive" : "default"} disabled={isBusy || confirmDisabled} onClick={handleConfirm}>
       {isBusy ? "Aguarde..." : confirmLabel}
     </Button>
   )
@@ -88,6 +94,7 @@ export function ConfirmDialog({
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>{description}</DialogDescription>
             </DialogHeader>
+            {children}
             <DialogFooter>
               {cancelButton}
               {confirmButton}
@@ -101,6 +108,7 @@ export function ConfirmDialog({
               <DrawerTitle>{title}</DrawerTitle>
               <DrawerDescription>{description}</DrawerDescription>
             </DrawerHeader>
+            {children && <div className="px-4">{children}</div>}
             <DrawerFooter>
               {confirmButton}
               {cancelButton}

@@ -10,8 +10,14 @@ export const REGISTRATIONS_URL = "/admin/eventos/1/inscricoes"
  * Inscrição nova e paga (checkout simulado do mock), para cada teste ter a sua: o mock guarda tudo em
  * memória no `next dev` e os projetos desktop e mobile rodam em paralelo.
  */
-export async function createPaidRegistration(page: Page): Promise<string> {
-  const code = await registerAthlete(page, { name: ATHLETE_NAME, birthDate: "15/08/1992", cpf: generateValidCpf(), whatsapp: generateWhatsapp() })
+export async function createPaidRegistration(page: Page, { pcd = false }: { pcd?: boolean } = {}): Promise<string> {
+  const code = await registerAthlete(page, {
+    name: ATHLETE_NAME,
+    birthDate: "15/08/1992",
+    cpf: generateValidCpf(),
+    whatsapp: generateWhatsapp(),
+    pcd,
+  })
   await page.getByRole("button", { name: "Ir para o pagamento" }).click()
   await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: NAVIGATION_TIMEOUT })
   await page.getByRole("button", { name: /Aprovar pagamento/ }).click()

@@ -10,6 +10,14 @@ import { Button } from "@/components/ui/button"
 import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
 import { REGISTRATION_STEP } from "@/enums/registration-step.enum"
 import { formatCurrency, maskCpf, maskEmail, maskPhone, toCreateRegistrationInput } from "@/lib/utils"
+import {
+  DISCOUNT_PERCENT,
+  getDiscountCents,
+  getDiscountDocument,
+  getDiscountLabel,
+  getDiscountShortLabel,
+  getRegistrationDiscountType,
+} from "@/lib/utils/registration-discount"
 import type { AthleteStepData, DistanceStepData } from "@/lib/validations/registration.schema"
 import type { PublicEventDetail } from "@/types/api/public-event-detail.interface"
 import type { CreatedRegistration, CreateRegistrationInput } from "@/types/api/registration.interface"
@@ -57,14 +65,19 @@ export function SummaryStep({
     const selectedDistance = event.distancias?.find((item) => item.id === distance.distanciaId)
     const kit = event.kits?.find((item) => item.id === distance.kitId)
     const tierCents = selectedDistance?.loteVigente?.precoCentavos
+    // Prévia: o backend decide o desconto (idoso pela idade na data da prova, PCD pela declaração).
+    const discountType = getRegistrationDiscountType(athlete.dataNascimento, event.dataEvento, athlete.pcd === true)
+    const discountCents = discountType !== null && tierCents !== undefined ? getDiscountCents(tierCents) : 0
     return {
       distance: selectedDistance,
       kit,
       size: event.tamanhosCamisa?.find((item) => item.id === distance.tamanhoCamisaId),
       tierCents,
-      totalCents: tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0),
+      discountType,
+      discountCents,
+      totalCents: tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0) - discountCents,
     }
-  }, [event, distance])
+  }, [event, distance, athlete])
 
   function handleConfirm() {
     if (submittingRef.current) return
@@ -151,6 +164,7 @@ export function SummaryStep({
           {athlete.cpf && <SummaryRow label="CPF">{maskCpf(athlete.cpf)}</SummaryRow>}
           {athlete.whatsapp && <SummaryRow label="WhatsApp">{maskPhone(athlete.whatsapp)}</SummaryRow>}
           {athlete.email && <SummaryRow label="E-mail">{maskEmail(athlete.email)}</SummaryRow>}
+          {selection.discountType && <SummaryRow label="Desconto">{getDiscountLabel(selection.discountType)}</SummaryRow>}
         </SummarySection>
 
         <section aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">
@@ -166,6 +180,12 @@ export function SummaryStep({
               label={selection.kit?.nome ?? "Sem kit"}
               value={selection.kit ? formatCurrency(selection.kit.precoCentavos) : formatCurrency(0)}
             />
+            {selection.discountType && selection.discountCents > 0 && (
+              <SummaryPriceLine
+                label={`Desconto de ${DISCOUNT_PERCENT}% na inscrição (${getDiscountShortLabel(selection.discountType)})`}
+                value={`− ${formatCurrency(selection.discountCents)}`}
+              />
+            )}
           </dl>
           <div className="flex items-end justify-between gap-4 pt-4">
             <span className="text-xs font-bold tracking-widest text-brand-green uppercase">Total</span>
@@ -175,7 +195,9 @@ export function SummaryStep({
           </div>
           <p className="mt-4 flex gap-2 border-t border-white/15 pt-4 text-sm text-white/80">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green" />
-            O valor final é confirmado após o envio. Descontos (como o de 60+) são aplicados automaticamente.
+            {selection.discountType
+              ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
+              : "O valor final é confirmado após o envio. Pessoas idosas (60+) e com deficiência têm 50% de desconto na inscrição."}
           </p>
         </section>
       </div>

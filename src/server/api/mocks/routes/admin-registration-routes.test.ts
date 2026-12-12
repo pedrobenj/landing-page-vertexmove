@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import type { AdminLoginResponse } from "@/types/api/admin-auth.interface"
 import type { ApiAdminPayment } from "@/types/api/admin-payment.interface"
 import type { ApiAdminRegistration, ApiAdminRegistrationDetails } from "@/types/api/admin-registration.interface"
@@ -61,7 +62,7 @@ describe("rotas admin de inscrições e pagamentos no mock (contrato da fase 5)"
       const item = first.items.find((registration) => registration.codigo === "VX-2026-00000001") ?? first.items[0]
       expect(first.items[0].codigo).toBe("VX-2026-00000024")
       expect(Object.keys(item).sort()).toEqual(
-        ["codigo", "cpfMascarado", "distancia", "id", "inscritoEm", "kit", "kitRetiradoEm", "nomeCompleto", "pagamento", "status", "tamanhoCamisa", "valorTotalCentavos"].sort(),
+        ["codigo", "cpfMascarado", "descontoTipo", "distancia", "id", "inscritoEm", "kit", "kitRetiradoEm", "nomeCompleto", "pagamento", "status", "tamanhoCamisa", "valorTotalCentavos"].sort(),
       )
       expect(first.items[0]).toMatchObject({ distancia: { id: 3, nome: "Caminhada 3 km" }, kit: null, cpfMascarado: null })
       expect(first.items[0].inscritoEm).toMatch(/Z$/)
@@ -140,6 +141,23 @@ describe("rotas admin de inscrições e pagamentos no mock (contrato da fase 5)"
       expect((await call("DELETE", path, { headers: auth })).status).toBe(204)
     })
 
+    it("com desconto (idoso/PCD) exige a conferência e a guarda; desfazer limpa", async () => {
+      const registration = getMockDb().registrations.find((item) => item.id === 4)
+      if (!registration) throw new Error("seed sem a inscrição 4")
+      registration.descontoTipo = DISCOUNT_TYPE.PCD
+      const path = "/admin/inscricoes/4/retirada-kit"
+
+      const missing = await call("POST", path, { headers: auth })
+      expect(missing.status).toBe(422)
+      expect(await errorCode(missing)).toBe("DESCONTO_NAO_CONFERIDO")
+
+      expect((await call("POST", path, { headers: auth, body: { conferenciaDesconto: "documento" } })).status).toBe(200)
+      expect(await detail(4)).toMatchObject({ descontoTipo: "pcd", descontoConferencia: "documento" })
+
+      expect((await call("DELETE", path, { headers: auth })).status).toBe(204)
+      expect((await detail(4)).descontoConferencia).toBeNull()
+    })
+
     it("só inscrição confirmada → senão 409", async () => {
       const res = await call("POST", "/admin/inscricoes/19/retirada-kit", { headers: auth })
       expect(res.status).toBe(409)
@@ -191,9 +209,9 @@ describe("rotas admin de inscrições e pagamentos no mock (contrato da fase 5)"
       // BOM UTF-8 (o `res.text()` o descarta ao decodificar).
       expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
       const lines = new TextDecoder().decode(bytes).trimEnd().split("\r\n")
-      expect(lines[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Kit retirado em")
+      expect(lines[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Conferência do desconto;Kit retirado em")
       expect(lines).toHaveLength(25)
-      expect(lines[1]).toMatch(/^VX-2026-00000001;"'=HYPERLINK\(""x""\)";5 km;Kit Camisa \+ Medalha;PP;confirmada;'\+55859\d{8};ana\.lima@exemplo\.com;01\/01\/1970;\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
+      expect(lines[1]).toMatch(/^VX-2026-00000001;"'=HYPERLINK\(""x""\)";5 km;Kit Camisa \+ Medalha;PP;confirmada;'\+55859\d{8};ana\.lima@exemplo\.com;01\/01\/1970;;;\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
     })
 
     it("filtra por status; exige sessão", async () => {

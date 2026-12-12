@@ -3,7 +3,7 @@ import type { PrivacySection } from "@/types/privacy-section.interface"
 import { CONTACT_INFO } from "./contact-info"
 
 /** Data da última revisão, exibida no topo da página (YYYY-MM-DD). */
-export const PRIVACY_POLICY_UPDATED_AT = "2026-11-23"
+export const PRIVACY_POLICY_UPDATED_AT = "2026-12-11"
 
 /**
  * Política de privacidade (LGPD). Lista apenas os dados que o site realmente coleta hoje
@@ -27,7 +27,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PrivacySection[] = [
     title: "Quais dados coletamos",
     paragraphs: ["Pedimos apenas o necessário para cada serviço:"],
     items: [
-      "Na inscrição em uma corrida: nome completo, data de nascimento, CPF e/ou WhatsApp, e-mail (opcional), a distância, o kit e o tamanho de camisa escolhidos, e a data e a hora em que você aceitou o regulamento e o termo de responsabilidade.",
+      "Na inscrição em uma corrida: nome completo, data de nascimento, CPF e/ou WhatsApp, e-mail (opcional), a distância, o kit e o tamanho de camisa escolhidos, e a data e a hora em que você aceitou o regulamento e o termo de responsabilidade. Se você se declarar pessoa com deficiência para o desconto, guardamos só essa declaração (sim/não): o laudo ou a carteira PcD é conferido na retirada do kit e não é copiado nem guardado.",
       "Na loja: nome, CPF, WhatsApp e e-mail de quem compra, os itens do pedido e a data e a hora em que você aceitou esta política no checkout.",
       "Na consulta de inscrição: o CPF ou o WhatsApp que você digitar, usado só para localizar as suas inscrições.",
       "Na navegação: dados técnicos como endereço IP e tipo de navegador, para segurança e para limitar tentativas abusivas. O carrinho da loja fica salvo no seu próprio navegador, apenas com os produtos e as quantidades.",
@@ -39,7 +39,8 @@ export const PRIVACY_POLICY_SECTIONS: readonly PrivacySection[] = [
     paragraphs: [],
     items: [
       "Realizar e identificar a sua inscrição, inclusive na retirada do kit.",
-      "Verificar regras da prova que dependem da idade, como a idade mínima por distância e eventuais descontos por idade.",
+      "Verificar regras da prova que dependem da idade, como a idade mínima por distância e o desconto de 50% para pessoas idosas (60+).",
+      "Aplicar o desconto de 50% para pessoas com deficiência, a partir da sua declaração (dado sensível, tratado só para essa finalidade, com o seu consentimento).",
       "Falar com você sobre a prova ou o pedido (confirmações, avisos de horário e local, mudanças importantes).",
       "Permitir a consulta das suas inscrições sem login, mostrando apenas dados mascarados.",
       "Prevenir fraudes e manter o site seguro.",

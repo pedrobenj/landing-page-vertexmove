@@ -81,6 +81,23 @@ test.describe("Admin: inscrições da corrida", () => {
     await expect(page.getByRole("button", { name: "Cancelar inscrição" })).toHaveCount(0)
   })
 
+  test("retirada de kit com desconto PCD exige informar a conferência do documento", async ({ page }) => {
+    const code = await createPaidRegistration(page, { pcd: true })
+    await loginAsAdmin(page)
+    await searchRegistration(page, code)
+    await expect(page.getByText(/50% de desconto · PCD · conferir documento/).locator("visible=true").first()).toBeVisible()
+
+    await page.getByRole("button", { name: `Marcar retirada de ${ATHLETE_NAME}` }).click()
+    const dialog = page.getByRole("dialog", { name: "Registrar a retirada do kit?" })
+    await expect(dialog.getByRole("button", { name: "Registrar retirada" })).toBeDisabled()
+    await dialog.getByRole("radio", { name: "Documento conferido" }).click()
+    await dialog.getByRole("button", { name: "Registrar retirada" }).click()
+    await expect(page.getByText("Retirada do kit registrada")).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+
+    await openRegistration(page, code)
+    await expect(page.getByText("Documento conferido")).toBeVisible()
+  })
+
   test("exporta o CSV pelo servidor do Next", async ({ page }) => {
     await loginAsAdmin(page)
     await page.goto(REGISTRATIONS_URL)
@@ -89,7 +106,7 @@ test.describe("Admin: inscrições da corrida", () => {
     const download = await downloadPromise
     expect(download.suggestedFilename()).toBe("inscritos-evento-1.csv")
     const content = await readFile((await download.path())!, "utf8")
-    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Kit retirado em")
+    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Conferência do desconto;Kit retirado em")
     expect(content).toContain("VX-2026-00000001;Ana Beatriz Lima;")
   })
 

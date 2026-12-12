@@ -36,5 +36,6 @@ export function toCreateRegistrationInput(
     ...(whatsapp !== "" && { whatsapp: toE164Phone(whatsapp) }),
     ...(email !== "" && { email }),
     documentosAceitos: documentIds,
+    ...(athlete.pcd === true && { pcd: true }),
   }
 }

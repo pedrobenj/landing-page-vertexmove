@@ -1,0 +1,49 @@
+"use client"
+
+import { BadgePercent } from "lucide-react"
+import type { Control } from "react-hook-form"
+
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
+import { DISCOUNT_PERCENT, getDiscountDocument, SENIOR_AGE_YEARS } from "@/lib/utils/registration-discount"
+import type { AthleteStepData, AthleteStepValues } from "@/lib/validations/registration.schema"
+
+import { TermsCheckboxField } from "./terms-checkbox-field"
+
+interface DiscountOptionProps {
+  control: Control<AthleteStepValues, unknown, AthleteStepData>
+  /** 60+ na data da prova: o desconto de idoso é automático (o backend confere pela data de nascimento). */
+  isSenior: boolean
+}
+
+/**
+ * Desconto de 50% sobre a inscrição (não sobre o kit). Idoso: aviso automático. Demais: opção de se declarar
+ * pessoa com deficiência. Em ambos, o documento é conferido na retirada do kit; sem ele, paga-se a diferença.
+ */
+export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
+  if (isSenior) {
+    return (
+      <p role="status" className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
+        <BadgePercent aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green-text" />
+        <span>
+          <strong className="block">
+            {DISCOUNT_PERCENT}% de desconto na inscrição (pessoa idosa, {SENIOR_AGE_YEARS}+)
+          </strong>
+          Aplicado automaticamente pela data de nascimento. Na retirada do kit, apresente{" "}
+          {getDiscountDocument(DISCOUNT_TYPE.SENIOR)}. O desconto não vale para o kit.
+        </span>
+      </p>
+    )
+  }
+
+  return (
+    <TermsCheckboxField control={control} name="pcd" id="athlete-pcd">
+      <span className="flex flex-col gap-1">
+        <strong>Sou pessoa com deficiência (PCD): {DISCOUNT_PERCENT}% de desconto na inscrição</strong>
+        <span className="text-muted-foreground">
+          Na retirada do kit, apresente {getDiscountDocument(DISCOUNT_TYPE.PCD)}. Sem o documento, o kit só é entregue
+          com o pagamento da diferença. O desconto não vale para o kit.
+        </span>
+      </span>
+    </TermsCheckboxField>
+  )
+}

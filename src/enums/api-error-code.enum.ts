@@ -12,6 +12,8 @@ export enum API_ERROR_CODE {
   DUPLICATE_SLUG = "EVENTO_SLUG_EM_USO",
   // 409 genérico do backend: transição de status inválida ou nome/código repetido (constraint única).
   STATE_CONFLICT = "CONFLITO_DE_ESTADO",
+  /** Retirada de kit com desconto (idoso/PCD) sem informar a conferência do documento. */
+  DISCOUNT_NOT_CHECKED = "DESCONTO_NAO_CONFERIDO",
   SOLD_OUT = "VAGA_ESGOTADA",
   EVENT_UNAVAILABLE = "EVENTO_NAO_DISPONIVEL",
   TIER_UNAVAILABLE = "LOTE_INDISPONIVEL",

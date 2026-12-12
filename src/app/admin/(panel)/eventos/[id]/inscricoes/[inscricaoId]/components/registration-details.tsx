@@ -2,6 +2,7 @@ import { AdminInfoRow } from "@/components/admin"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { getReasonLabel } from "@/lib/utils/admin-registration-labels"
 import { formatApiDate } from "@/lib/utils/format-api-date"
+import { getDiscountCheckLabel, getDiscountDocument, getDiscountLabel } from "@/lib/utils/registration-discount"
 import { formatCurrency } from "@/lib/utils/format-currency"
 import { formatDateTimeSafe } from "@/lib/utils/format-date"
 import { formatPhoneDisplay } from "@/lib/utils/format-phone-display"
@@ -50,7 +51,10 @@ export function RegistrationDetails({ registration }: RegistrationDetailsProps) 
           {registration.tamanhoCamisa && <AdminInfoRow label="Tamanho" value={registration.tamanhoCamisa} />}
           <AdminInfoRow label="Valor base" value={formatCurrency(registration.valorBaseCentavos)} />
           {registration.valorDescontoCentavos > 0 && (
-            <AdminInfoRow label="Desconto" value={`− ${formatCurrency(registration.valorDescontoCentavos)}`} />
+            <AdminInfoRow
+              label="Desconto"
+              value={`− ${formatCurrency(registration.valorDescontoCentavos)}${registration.descontoTipo ? ` (${getDiscountLabel(registration.descontoTipo)})` : ""}`}
+            />
           )}
           <AdminInfoRow label="Total" value={formatCurrency(registration.valorTotalCentavos)} />
           <AdminInfoRow label="Inscrita em" value={formatDateTimeSafe(registration.inscritoEm)} />
@@ -61,6 +65,16 @@ export function RegistrationDetails({ registration }: RegistrationDetailsProps) 
           {registration.encerradaEm && <AdminInfoRow label="Encerrada em" value={formatDateTimeSafe(registration.encerradaEm)} />}
           {registration.motivoEncerramento && <AdminInfoRow label="Motivo" value={getReasonLabel(registration.motivoEncerramento)} />}
           <AdminInfoRow label="Kit retirado em" value={registration.kitRetiradoEm ? formatDateTimeSafe(registration.kitRetiradoEm) : "—"} />
+          {registration.descontoTipo && (
+            <AdminInfoRow
+              label="Conferência do desconto"
+              value={
+                registration.descontoConferencia
+                  ? getDiscountCheckLabel(registration.descontoConferencia)
+                  : `Pendente: conferir ${getDiscountDocument(registration.descontoTipo)} na retirada`
+              }
+            />
+          )}
         </dl>
       </section>
 

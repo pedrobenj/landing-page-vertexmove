@@ -54,6 +54,7 @@ export const createRegistrationSchema = z
     whatsapp: e164.nullish(),
     email: z.email().nullish(),
     documentosAceitos: z.array(z.number().int()).default([]),
+    pcd: z.boolean().optional(),
   })
   .refine((input) => input.cpf || input.whatsapp, { message: "Informe CPF ou WhatsApp.", path: ["cpf"] })
 

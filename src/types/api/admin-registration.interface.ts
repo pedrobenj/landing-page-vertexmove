@@ -1,3 +1,5 @@
+import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
+import type { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import type { PAYMENT_STATUS } from "@/enums/payment-status.enum"
 import type { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 
@@ -28,6 +30,8 @@ export interface ApiAdminRegistration {
   tamanhoCamisa: string | null
   status: REGISTRATION_STATUS
   valorTotalCentavos: number
+  /** `idoso` (60+ na prova) ou `pcd` (autodeclarado): conferir o documento na retirada do kit. */
+  descontoTipo: DISCOUNT_TYPE | null
   inscritoEm: string
   kitRetiradoEm: string | null
   pagamento: ApiAdminRegistrationPayment | null
@@ -76,6 +80,8 @@ export interface ApiAdminRegistrationDetails extends Omit<ApiAdminRegistration, 
   encerradaEm: string | null
   motivoEncerramento: string | null
   kitRetiradoPor: number | null
+  /** Como o desconto foi validado na retirada (`null` sem desconto ou sem retirada). */
+  descontoConferencia: DISCOUNT_CHECK | null
   anonimizado: boolean
   aceites: ApiAdminRegistrationAcceptance[]
   historico: ApiAdminRegistrationStatusChange[]

@@ -3,6 +3,8 @@ import "server-only"
 import { z } from "zod"
 
 import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
+import { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { PAYMENT_STATUS } from "@/enums/payment-status.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type {
@@ -37,7 +39,26 @@ const listQuerySchema = z.strictObject({
 const exportQuerySchema = z.strictObject({ status: z.enum(REGISTRATION_STATUS).optional(), distanciaId: id.optional() })
 const cancelSchema = z.strictObject({ motivo: z.string().trim().min(1, "é obrigatório").max(500) })
 
-const CSV_HEADER = ["Código", "Nome", "Distância", "Kit", "Tamanho", "Status", "WhatsApp", "E-mail", "Nascimento", "Kit retirado em"]
+const CSV_HEADER = [
+  "Código",
+  "Nome",
+  "Distância",
+  "Kit",
+  "Tamanho",
+  "Status",
+  "WhatsApp",
+  "E-mail",
+  "Nascimento",
+  "Desconto",
+  "Conferência do desconto",
+  "Kit retirado em",
+]
+const CSV_DISCOUNT: Record<DISCOUNT_TYPE, string> = { [DISCOUNT_TYPE.SENIOR]: "Idoso (60+)", [DISCOUNT_TYPE.PCD]: "PCD" }
+const CSV_DISCOUNT_CHECK: Record<DISCOUNT_CHECK, string> = {
+  [DISCOUNT_CHECK.DOCUMENT]: "Documento conferido",
+  [DISCOUNT_CHECK.DIFFERENCE_PAID]: "Diferença paga",
+}
+const kitPickupSchema = z.strictObject({ conferenciaDesconto: z.enum(DISCOUNT_CHECK).optional() }).default({})
 const CSV_DATE_TIME = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Fortaleza",
   day: "2-digit",
@@ -118,6 +139,7 @@ function base(registration: MockRegistration): Omit<ApiAdminRegistration, "pagam
     tamanhoCamisa: db.shirtSizes.find((item) => item.id === registration.tamanhoCamisaId)?.codigo ?? null,
     status: effectiveStatus(registration),
     valorTotalCentavos: registration.valorTotalCentavos,
+    descontoTipo: registration.descontoTipo ?? null,
     inscritoEm: utc(registration.inscritoEm),
     kitRetiradoEm: nullableUtc(registration.kitRetiradoEm),
   }
@@ -152,6 +174,7 @@ function toDetails(registration: MockRegistration): ApiAdminRegistrationDetails 
     encerradaEm: nullableUtc(registration.encerradaEm),
     motivoEncerramento: registration.motivoEncerramento ?? null,
     kitRetiradoPor: registration.kitRetiradoPor ?? null,
+    descontoConferencia: registration.descontoConferencia ?? null,
     anonimizado: false,
     aceites: registration.documentosAceitos.flatMap((documentoId) => {
       const document = db.documents.find((item) => item.id === documentoId)
@@ -213,6 +236,8 @@ function toCsvRow(registration: MockRegistration): string {
     registration.whatsapp,
     registration.email,
     `${day}/${month}/${year}`,
+    registration.descontoTipo ? CSV_DISCOUNT[registration.descontoTipo] : null,
+    registration.descontoConferencia ? CSV_DISCOUNT_CHECK[registration.descontoConferencia] : null,
     item.kitRetiradoEm ? CSV_DATE_TIME.format(new Date(item.kitRetiradoEm)).replace(",", "") : null,
   ]
     .map(csvCell)
@@ -303,17 +328,27 @@ export const adminRegistrationRoutes: MockRoute[] = [
   {
     method: "POST",
     path: "/admin/inscricoes/:id/retirada-kit",
-    handler: withRegistration((registration, admin) => {
+    handler: withRegistration((registration, admin, body) => {
+      const input = validate(kitPickupSchema, body ?? {})
+      if (input instanceof Response) return input
       if (effectiveStatus(registration) !== REGISTRATION_STATUS.CONFIRMED) {
         return apiError(409, API_ERROR_CODE.STATE_CONFLICT, "Só inscrições confirmadas podem retirar o kit.")
+      }
+      if (!registration.kitRetiradoEm && registration.descontoTipo && !input.conferenciaDesconto) {
+        return apiError(
+          422,
+          API_ERROR_CODE.DISCOUNT_NOT_CHECKED,
+          "Inscrição com desconto (idoso ou PCD): informe se o documento foi conferido ou se a diferença foi paga.",
+        )
       }
       if (!registration.kitRetiradoEm) {
         registration.kitRetiradoEm = new Date().toISOString()
         registration.kitRetiradoPor = admin.id
+        registration.descontoConferencia = registration.descontoTipo ? (input.conferenciaDesconto ?? null) : null
         recordAudit(admin, { acao: "atualizar", entidade: "inscricao", entidadeId: registration.id })
       }
-      const body: ApiKitPickup = { id: registration.id, kitRetiradoEm: utc(registration.kitRetiradoEm) }
-      return json(200, body)
+      const pickup: ApiKitPickup = { id: registration.id, kitRetiradoEm: utc(registration.kitRetiradoEm) }
+      return json(200, pickup)
     }),
   },
   {
@@ -323,6 +358,7 @@ export const adminRegistrationRoutes: MockRoute[] = [
       if (registration.kitRetiradoEm) {
         registration.kitRetiradoEm = null
         registration.kitRetiradoPor = null
+        registration.descontoConferencia = null
         recordAudit(admin, { acao: "atualizar", entidade: "inscricao", entidadeId: registration.id })
       }
       return noContent()

@@ -294,7 +294,8 @@ O backend é a autoridade. O front **valida para UX** e **nunca** calcula preço
 - **Consulta:** campo único com seletor "WhatsApp / CPF"; enviar só o escolhido. Lista exibe nome mascarado, evento, distância, status e data — sem link para o código (a API não o devolve).
 - **Erros da API** mapeados para mensagens amigáveis pela tabela de §6 (`getApiErrorMessage` em `src/lib/utils/api-errors.ts`). `409 INSCRICAO_DUPLICADA` sugere ir para `/consulta`.
 - **Rate limit:** feito pelo backend. Como as chamadas saem do servidor do Next, **repassar o IP do cliente** em `X-Forwarded-For` (e `User-Agent`) para que o limite valha por atleta e não pelo IP da Vercel (confirmar com o backend qual header ele confia).
-- **Desconto 60+, cupons, número de peito, expiração de pendentes:** regras do backend (pendentes de implementação/definição — §16). O front só exibe `valorDescontoCentavos`.
+- **Desconto de idoso e PCD (50% sobre o lote, sem acumular):** o backend decide (`descontoTipo` na resposta). Idoso = 60+ na data da prova (aviso automático na etapa do atleta); PCD = checkbox de autodeclaração (`pcd: true`). O resumo mostra a prévia (`registration-discount.ts`); a confirmação e o admin mostram o tipo. Na retirada do kit, o admin escolhe "Documento conferido" ou "Diferença paga na retirada" (`conferenciaDesconto`; sem isso, `422 DESCONTO_NAO_CONFERIDO`). Não guardamos laudo.
+- **Cupons, número de peito:** regras do backend (pendentes — §16).
 
 ### Fluxo do formulário de inscrição (multi-etapas, estado em Zustand)
 1. **Distância e kit** — distância; kit (opcional, se o evento tiver); tamanho da camisa (quando aplicável)
@@ -607,7 +608,8 @@ Antes de cada commit: `lint`, `typecheck` e `build` passando. Commits no padrão
 - [ ] Hex exatos e arquivo vetorial da logo
 - [ ] Domínio do site
 - [ ] Número de WhatsApp e @ do Instagram oficiais
-- [ ] Regras do desconto 60+ e de outros descontos (assessorias, PCD)
+- [x] Regras do desconto 60+ e PCD (50% sobre a inscrição, não sobre o kit; sem acumular)
+- [ ] Outros descontos (cupons, assessorias)
 - [ ] Política de cancelamento, reembolso e transferência de inscrição
 - [ ] Número de peito: automático ou manual
 - [ ] Haverá eventos virtuais além das corridas presenciais?
