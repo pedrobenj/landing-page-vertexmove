@@ -1,45 +1,68 @@
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import Image from "next/image"
-import type { ReactNode } from "react"
+"use client"
 
-import { Button } from "@/components/ui/button"
+import { AnimatePresence, motion, type PanInfo, type Variants } from "motion/react"
+import Image from "next/image"
+
 import type { ConnectionPhoto } from "@/types/connection-photo.interface"
 
 interface ConnectionPhotoViewProps {
   photo: ConnectionPhoto
-  position: number
-  total: number
+  /** 1 = veio da direita (próxima), -1 = veio da esquerda (anterior). */
+  direction: number
+  canNavigate: boolean
   onPrevious: () => void
   onNext: () => void
-  /** Título e descrição do Dialog/Drawer (cada um tem seus componentes acessíveis). */
-  title: ReactNode
-  description: ReactNode
 }
 
-/** Corpo do visualizador: foto inteira, contador, descrição e navegação entre as fotos. */
-export function ConnectionPhotoView({ photo, position, total, onPrevious, onNext, title, description }: ConnectionPhotoViewProps) {
+/** Distância (px) ou velocidade (px/s) do arrasto que troca a foto. */
+const SWIPE_DISTANCE = 80
+const SWIPE_VELOCITY = 500
+
+const SLIDE: Variants = {
+  enter: (direction: number) => ({ x: `${direction * 18}%`, opacity: 0, scale: 0.94, filter: "blur(8px)" }),
+  center: { x: 0, opacity: 1, scale: 1, filter: "blur(0px)" },
+  exit: (direction: number) => ({ x: `${direction * -18}%`, opacity: 0, scale: 0.94, filter: "blur(8px)" }),
+}
+const SLIDE_TRANSITION = { type: "spring", stiffness: 260, damping: 30, opacity: { duration: 0.25 } } as const
+
+/**
+ * Palco do lightbox: a foto inteira, que entra deslizando pelo lado da navegação (com leve zoom e desfoque).
+ * Arrastar para os lados (toque ou mouse) troca a foto. Com movimento reduzido, o `MotionConfig` deixa só o fade.
+ */
+export function ConnectionPhotoView({ photo, direction, canNavigate, onPrevious, onNext }: ConnectionPhotoViewProps) {
+  const handleDragEnd = (_event: unknown, { offset, velocity }: PanInfo) => {
+    if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) onNext()
+    else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) onPrevious()
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-brand-navy-deep">
-        <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-contain" />
-      </div>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          {title}
-          {description}
-        </div>
-        {total > 1 && (
-          <div className="flex shrink-0 gap-2">
-            <Button type="button" variant="outline" size="icon" onClick={onPrevious} aria-label="Foto anterior">
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Button type="button" variant="outline" size="icon" onClick={onNext} aria-label="Próxima foto">
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
-        )}
-      </div>
-      <p className="sr-only" aria-live="polite">{`Foto ${position} de ${total}`}</p>
+    <div className="relative h-full w-full overflow-hidden">
+      <AnimatePresence initial={false} custom={direction} mode="popLayout">
+        <motion.div
+          key={photo.src}
+          custom={direction}
+          variants={SLIDE}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={SLIDE_TRANSITION}
+          drag={canNavigate ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.7}
+          onDragEnd={handleDragEnd}
+          className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="100vw"
+            priority
+            draggable={false}
+            className="pointer-events-none object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.55)] select-none"
+          />
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }

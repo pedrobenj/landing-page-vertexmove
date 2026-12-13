@@ -98,6 +98,10 @@ test.describe("Páginas institucionais", () => {
     if (count > 1) {
       await viewer.getByRole("button", { name: "Próxima foto" }).click()
       await expect(viewer.getByText(`Conexões · Foto 2 de ${count}`)).toBeVisible()
+      await viewer.getByRole("button", { name: `Ir para a foto ${count}` }).click()
+      await expect(viewer.getByText(`Conexões · Foto ${count} de ${count}`)).toBeVisible()
+      await page.keyboard.press("ArrowRight")
+      await expect(viewer.getByText(`Conexões · Foto 1 de ${count}`)).toBeVisible()
     }
     await page.keyboard.press("Escape")
     await expect(viewer).toBeHidden()
