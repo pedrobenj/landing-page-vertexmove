@@ -28,16 +28,18 @@ function rowOf(page: Page, code: string) {
 test.describe("Admin: pagamentos com pendência", () => {
   test.describe.configure({ timeout: 120_000 })
 
-  test("abre em estorno pendente com o motivo e a origem (seed)", async ({ page }) => {
+  test("abre nos pedidos dos clientes; estorno pendente mostra o motivo e a origem (seed)", async ({ page }) => {
     await loginAsAdmin(page)
     await page.goto("/admin/pagamentos")
     await expect(page.getByRole("heading", { level: 1, name: "Pagamentos" })).toBeVisible()
+    await expect(page.getByLabel("Situação")).toContainText("Solicitados pelo cliente")
+    await openQueue(page, "Estorno pendente")
     // Inscrição 21 do seed: cancelada pelo admin depois de paga (nenhum teste mexe nela).
     const { row } = rowOf(page, "VX-2026-00000021")
     await expect(row).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
     await expect(row.getByText("Motivo: Cancelada pelo admin")).toBeVisible()
     await expect(row.getByRole("button", { name: /^Estornar pagamento/ })).toBeVisible()
-    await expect(row.getByRole("button", { name: /^Conciliar pagamento/ })).toHaveCount(0)
+    await expect(row.getByRole("button", { name: /^Conciliar pagamento/ })).toBeVisible()
   })
 
   test("estorna com motivo e confirmação dupla; o pagamento sai da fila", async ({ page }) => {
@@ -58,7 +60,7 @@ test.describe("Admin: pagamentos com pendência", () => {
   })
 
   test("leva à inscrição pela origem e concilia com o Mercado Pago", async ({ page }, testInfo) => {
-    // Só `criado | pendente | em_analise` concilia: usa pendências do seed, uma por projeto (rodam em paralelo).
+    // Usa pendências do seed, uma por projeto (rodam em paralelo).
     const target =
       testInfo.project.name === "mobile"
         ? { situacao: "Valor divergente", code: "VX-2026-00000018" }

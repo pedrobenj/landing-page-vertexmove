@@ -47,14 +47,14 @@ function settlePayment(registration: MockRegistration): void {
   }
 }
 
-function findRegistration(codigo: string): MockRegistration | undefined {
+export function findRegistrationByCode(codigo: string): MockRegistration | undefined {
   const registration = getMockDb().registrations.find((item) => item.codigo === codigo)
   if (registration) settlePayment(registration)
   return registration
 }
 
 /** Como o backend: o token de `POST /inscricoes` é a única credencial de status e pagamento. */
-function authorize(headers: Headers, registration: MockRegistration): Response | null {
+export function authorizeRegistration(headers: Headers, registration: MockRegistration): Response | null {
   const [scheme, token] = (headers.get("Authorization") ?? "").split(" ")
   return scheme === "Bearer" && token === registration.accessToken
     ? null
@@ -296,7 +296,7 @@ export const registrationRoutes: MockRoute[] = [
       const match = getMockDb().registrations.find(
         (item) => item.referencia === input.referencia && item.dataNascimento === input.dataNascimento,
       )
-      const registration = match ? findRegistration(match.codigo) : undefined
+      const registration = match ? findRegistrationByCode(match.codigo) : undefined
       if (!registration) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Inscrição não encontrada.")
       return json(200, toReceipt(registration))
     },
@@ -314,7 +314,7 @@ export const registrationRoutes: MockRoute[] = [
       const match = getMockDb().registrations.find(
         (item) => item.referencia === input.referencia && item.dataNascimento === input.dataNascimento,
       )
-      const registration = match ? findRegistration(match.codigo) : undefined
+      const registration = match ? findRegistrationByCode(match.codigo) : undefined
       if (!registration) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Inscrição não encontrada.")
       if (registration.status !== REGISTRATION_STATUS.PENDING || registration.aprovacaoEm) {
         return apiError(409, API_ERROR_CODE.PAYMENT_UNAVAILABLE, "A inscrição não está aguardando pagamento.")
@@ -326,9 +326,9 @@ export const registrationRoutes: MockRoute[] = [
     method: "GET",
     path: "/inscricoes/:codigo",
     handler: ({ params, headers }) => {
-      const registration = findRegistration(params.codigo)
+      const registration = findRegistrationByCode(params.codigo)
       if (!registration) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Inscrição não encontrada.")
-      const denied = authorize(headers, registration)
+      const denied = authorizeRegistration(headers, registration)
       if (denied) return denied
       return json(200, toStatus(registration))
     },
@@ -338,9 +338,9 @@ export const registrationRoutes: MockRoute[] = [
     method: "POST",
     path: "/inscricoes/:codigo/pagamentos",
     handler: ({ params, headers }) => {
-      const registration = findRegistration(params.codigo)
+      const registration = findRegistrationByCode(params.codigo)
       if (!registration) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Inscrição não encontrada.")
-      const denied = authorize(headers, registration)
+      const denied = authorizeRegistration(headers, registration)
       if (denied) return denied
       if (!headers.get("Idempotency-Key")) {
         return apiError(422, API_ERROR_CODE.INVALID_DATA, "Idempotency-Key obrigatório.")
@@ -359,7 +359,7 @@ export const registrationRoutes: MockRoute[] = [
       const input = validate(mockPaymentSchema, body)
       if (input instanceof Response) return input
 
-      const registration = findRegistration(params.codigo)
+      const registration = findRegistrationByCode(params.codigo)
       if (!registration) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Inscrição não encontrada.")
       if (registration.status !== REGISTRATION_STATUS.PENDING) {
         return apiError(409, API_ERROR_CODE.PAYMENT_UNAVAILABLE, "A inscrição não está aguardando pagamento.")

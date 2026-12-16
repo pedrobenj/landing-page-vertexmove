@@ -20,6 +20,19 @@ export async function reconcilePayment(id: number): Promise<void> {
 }
 
 /**
+ * `POST /admin/pagamentos/:id/solicitacao-estorno/aprovar`. `estornado: false` = aprovado, mas o Mercado Pago não
+ * confirmou agora: fica em `estorno_pendente` e o backend tenta de novo.
+ */
+export async function approveRefundRequest(id: number): Promise<{ estornado: boolean }> {
+  return adminFetch(`/admin/pagamentos/${id}/solicitacao-estorno/aprovar`, { method: "POST" })
+}
+
+/** `POST /admin/pagamentos/:id/solicitacao-estorno/recusar` (204), corpo `{ resposta }` (1–500), que o cliente vê. */
+export async function refuseRefundRequest(id: number, resposta: string): Promise<void> {
+  await adminFetch<void>(`/admin/pagamentos/${id}/solicitacao-estorno/recusar`, { method: "POST", body: { resposta } })
+}
+
+/**
  * `POST /admin/pagamentos/:id/estornar` (204), corpo `{ motivo }` (1–500). Só aprovado ou em análise com estorno
  * pedido (`acoes.estornar`) → senão 409; Mercado Pago fora → 502 `GATEWAY_INDISPONIVEL`.
  */

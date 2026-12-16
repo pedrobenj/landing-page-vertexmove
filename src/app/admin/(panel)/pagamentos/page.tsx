@@ -7,7 +7,7 @@ import { AdminPaymentsList, PaymentsTableSkeleton } from "./components"
 
 export const metadata: Metadata = { title: "Pagamentos" }
 
-/** Fila de pagamentos que pedem ação: em análise, estorno pendente e valor divergente. */
+/** Fila de pagamentos que pedem ação: estorno pedido pelo cliente, em análise, estorno pendente e valor divergente. */
 export default function AdminPaymentsPage() {
   return (
     <>
@@ -15,7 +15,7 @@ export default function AdminPaymentsPage() {
         id="admin-payments-title"
         eyebrow="Financeiro"
         title="Pagamentos"
-        description="Concilie com o Mercado Pago e resolva estornos pendentes."
+        description="Responda os estornos pedidos pelos clientes, concilie com o Mercado Pago e resolva pendências."
       />
       <AdminPageBody>
         <Suspense fallback={<PaymentsTableSkeleton />}>

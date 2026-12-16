@@ -1,31 +1,10 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+
+import { addToCart, placeOrder } from "./helpers/store-order"
 
 // Produtos criados pelo e2e do admin (admin-store.spec.ts) entram no mesmo catálogo mock
 // em memória do dev server; as contagens abaixo consideram só os produtos do seed.
 const E2E_PRODUCT = /Camisa E2E/
-const ORDER_URL = /\/pedido\/VTX-P-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/
-
-async function addToCart(page: Page, slug: string, size?: string) {
-  await page.goto(`/loja/${slug}`)
-  // O radio do Radix fica sr-only; o clique vai no <Label htmlFor> visível.
-  if (size) await page.getByText(size, { exact: true }).click()
-  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click()
-  await expect(page.getByText("Adicionado ao carrinho")).toBeVisible()
-}
-
-/** Compra uma camisa de estoque alto e devolve o código do pedido (já na página do pedido). */
-async function placeOrder(page: Page): Promise<string> {
-  await addToCart(page, "camisa-treino-dry-fit", "M")
-  await page.goto("/loja/checkout")
-  await page.getByLabel("Nome completo").fill("Maria da Silva")
-  await page.getByLabel("CPF").fill("52998224725")
-  await page.getByLabel("WhatsApp").fill("85988887777")
-  await page.getByLabel("E-mail").fill("maria@exemplo.com")
-  await page.getByLabel(/Li e aceito/).check()
-  await page.getByRole("button", { name: "Ir para o pagamento" }).click()
-  await expect(page).toHaveURL(ORDER_URL, { timeout: 20_000 })
-  return new URL(page.url()).pathname.split("/").pop()!
-}
 
 test.describe("Loja", () => {
   test("catálogo lista as camisas e esconde produtos inativos", async ({ page }) => {

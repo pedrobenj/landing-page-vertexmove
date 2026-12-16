@@ -32,6 +32,10 @@ export const queryKeys = {
     /** Status por código (página de retorno do Checkout Pro e `/inscricao/[code]`). */
     detail: (code: string) => [...queryKeys.registrations.all, "detail", code] as const,
   },
+  refunds: {
+    /** Estorno pedido pelo cliente, por código da inscrição ou do pedido. */
+    situation: (code: string) => ["refunds", code] as const,
+  },
   store: {
     all: ["store"] as const,
     cart: (items: CartItem[]) => [...queryKeys.store.all, "cart", items] as const,

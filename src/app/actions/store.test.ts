@@ -32,7 +32,7 @@ describe("createOrderAction", () => {
   it("guarda o token do pedido em cookie e não o devolve ao navegador", async () => {
     mocks.createStoreOrder.mockResolvedValue({ ok: true, code: "VTX-P-AAAAA-BBBBB", accessToken: "segredo", expiresAt: "2026-11-21T12:30:00Z" })
     const response = await createOrderAction(input)
-    expect(mocks.saveStoreOrderAccess).toHaveBeenCalledWith("VTX-P-AAAAA-BBBBB", "segredo", "2026-11-21T12:30:00Z")
+    expect(mocks.saveStoreOrderAccess).toHaveBeenCalledWith("VTX-P-AAAAA-BBBBB", "segredo")
     expect(response).toMatchObject({ status: 201, data: { code: "VTX-P-AAAAA-BBBBB" } })
     expect(JSON.stringify(response)).not.toContain("segredo")
   })

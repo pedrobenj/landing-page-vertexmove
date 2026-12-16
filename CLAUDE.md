@@ -167,7 +167,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 | `/admin/eventos/[id]/inscricoes` | Inscritos (filtros status/distância/busca, cursor), retirada de kit, exportação CSV (`inscricoes/export/route.ts`, streaming do backend) | `GET /admin/eventos/:id/inscricoes`, `GET /admin/eventos/:id/inscricoes.csv` |
 | `/admin/eventos/[id]/inscricoes/[inscricaoId]` | Detalhe com contato (o backend audita o acesso a PII), histórico, aceites, pagamentos; marcar/desfazer retirada; cancelar com motivo e confirmação dupla | `GET /admin/inscricoes/:id`, `POST\|DELETE /admin/inscricoes/:id/retirada-kit`, `POST /admin/inscricoes/:id/cancelar` |
 | `/admin/inscricoes/[id]` | Atalho da fila de pagamentos (a origem não traz a corrida): lê a inscrição e redireciona ao detalhe | `GET /admin/inscricoes/:id` |
-| `/admin/pagamentos` | Fila por situação (estorno pendente, em análise, valor divergente) com Conciliar e Estornar (motivo + confirmação dupla) conforme `acoes` | `GET /admin/pagamentos?situacao`, `POST /admin/pagamentos/:id/conciliar\|estornar` |
+| `/admin/pagamentos` | Fila por situação (abre em "Solicitados pelo cliente"; estorno pendente, em análise, valor divergente) com Conciliar e Estornar (motivo + confirmação dupla) conforme `acoes`. Nos pedidos dos clientes: motivo, Aprovar (confirmação dupla; devolve o dinheiro) e Recusar (com resposta que o cliente vê) | `GET /admin/pagamentos?situacao`, `POST /admin/pagamentos/:id/conciliar\|estornar`, `POST /admin/pagamentos/:id/solicitacao-estorno/aprovar\|recusar` |
 | `/admin/corridas-parceiras`, `/nova`, `/[id]` | Corridas parceiras: lista (ativar/desativar na linha), cadastro, edição (ordem, ativo) e exclusão com confirmação. Actions invalidam a tag `partner-races` | `GET\|POST /admin/corridas-parceiras`, `GET\|PATCH\|DELETE /admin/corridas-parceiras/:id` (fase 8) |
 | `/admin/admins` | Gestão de admins: lista (ativo/desativado, último acesso), novo admin e redefinir senha mostram a senha temporária **uma vez** (copiar), desativar com confirmação, reativar. Na própria linha só "Trocar minha senha" | `GET\|POST /admin/admins`, `POST /admin/admins/:id/desativar\|reativar\|redefinir-senha` (fase 8) |
 | `/admin/conta` | Minha conta: trocar a própria senha. O 204 derruba todas as sessões: a action limpa os cookies e leva a `/admin/login?senha-alterada=1`. Senha temporária (`trocarSenha` no `/admin/me`, ou 403 `TROCA_DE_SENHA_OBRIGATORIA` em qualquer rota, tratado no `adminFetch`): o painel manda para cá (`?troca-obrigatoria=1`) e esconde o menu até trocar; só esta tela e o badge usam `getAdminSessionAllowingPasswordChange` | `GET /admin/me`, `POST /admin/me/senha` |
@@ -303,6 +303,10 @@ O backend é a autoridade. O front **valida para UX** e **nunca** calcula preço
 3. **Termos** — checkbox do regulamento e do termo de responsabilidade, cada um com link para `documento.url` e versão; consentimento LGPD com link para `/privacidade`
 4. **Resumo e envio** — distância, lote, kit, total exibido → `POST /inscricoes`
 5. **Confirmação + pagamento** — `/inscricao/confirmada` com código, status "Pendente" e valores da resposta; orientar a guardar o código e botão "Ir para o pagamento" (Checkout Pro).
+
+### Estorno pedido pelo cliente
+- `RefundRequestSection` (`src/components/refund-request/`) em `/inscricao/[code]` e `/pedido/[code]` quando já houve pagamento: "Solicitar estorno" com motivo, e depois a situação (em análise, aprovado, não aprovado com a resposta do Vertex). `GET|POST .../solicitacao-estorno` com o token do cookie; uma solicitação por pagamento, sem prazo fixo (o admin decide).
+- O cookie `vm_pedido_<codigo>` dura 60 dias, como o da inscrição. Sem ele (outro aparelho), a seção oferece o WhatsApp.
 
 ### Pagamento — Mercado Pago Checkout Pro
 1. Após criar a inscrição, a server action pede ao backend o link de pagamento (endpoint **pendente**, sugestão: `POST /inscricoes/:codigo/pagamento` → `{ checkoutUrl }`). O backend cria a **preferência** com:

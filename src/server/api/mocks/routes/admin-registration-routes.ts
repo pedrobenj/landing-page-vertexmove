@@ -89,7 +89,7 @@ function nullableUtc(value: string | null | undefined): string | null {
  * Pagamentos da inscrição. As criadas pelo site no mock só têm o status do checkout falso: na primeira
  * leitura do admin vira uma linha de `pagamento` (id = id da inscrição), como no backend.
  */
-function paymentsOf(registration: MockRegistration): MockPayment[] {
+export function paymentsOf(registration: MockRegistration): MockPayment[] {
   const db = getMockDb()
   const payments = db.payments.filter((payment) => payment.inscricaoId === registration.id)
   if (payments.length > 0 || !registration.pagamentoStatus) return payments

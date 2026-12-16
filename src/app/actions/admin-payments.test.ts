@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   listAdminPayments: vi.fn(),
   reconcilePayment: vi.fn(),
   refundPayment: vi.fn(),
+  approveRefundRequest: vi.fn(),
+  refuseRefundRequest: vi.fn(),
   requireAdminSession: vi.fn(),
   revalidatePath: vi.fn(),
 }))
@@ -19,9 +21,11 @@ vi.mock("@/server/api/endpoints/admin-payments", () => ({
   listAdminPayments: mocks.listAdminPayments,
   reconcilePayment: mocks.reconcilePayment,
   refundPayment: mocks.refundPayment,
+  approveRefundRequest: mocks.approveRefundRequest,
+  refuseRefundRequest: mocks.refuseRefundRequest,
 }))
 
-const { listAdminPaymentsAction, reconcilePaymentAction, refundPaymentAction } = await import("./admin-payments")
+const { approveRefundRequestAction, listAdminPaymentsAction, reconcilePaymentAction, refundPaymentAction, refuseRefundRequestAction } = await import("./admin-payments")
 
 describe("admin-payments actions", () => {
   beforeEach(() => {
@@ -41,6 +45,26 @@ describe("admin-payments actions", () => {
     expect(await listAdminPaymentsAction({ situacao: "aprovado" as never, cursor: null })).toMatchObject({ status: 422 })
     expect(await listAdminPaymentsAction({ situacao: "todas" as never, cursor: null })).toMatchObject({ status: 422 })
     expect(mocks.listAdminPayments).not.toHaveBeenCalled()
+  })
+
+  it("aprova o estorno pedido pelo cliente e repassa se o dinheiro já voltou", async () => {
+    mocks.approveRefundRequest.mockResolvedValue({ estornado: false })
+    expect(await approveRefundRequestAction(5)).toEqual({ status: 200, data: { estornado: false } })
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/pagamentos")
+  })
+
+  it("recusa exige a resposta para o cliente", async () => {
+    expect(await refuseRefundRequestAction(5, "  ")).toMatchObject({ status: 422 })
+    expect(mocks.refuseRefundRequest).not.toHaveBeenCalled()
+    expect(await refuseRefundRequestAction(5, " Fora do prazo ")).toEqual({ status: 204 })
+    expect(mocks.refuseRefundRequest).toHaveBeenCalledWith(5, "Fora do prazo")
+  })
+
+  it("operador não decide o estorno", async () => {
+    mocks.requireAdminSession.mockResolvedValue({ id: 2, papel: ADMIN_ROLE.OPERATOR })
+    expect(await approveRefundRequestAction(5)).toMatchObject({ status: 403 })
+    expect(await refuseRefundRequestAction(5, "Não")).toMatchObject({ status: 403 })
+    expect(mocks.approveRefundRequest).not.toHaveBeenCalled()
   })
 
   it("concilia e revalida a fila e as inscrições", async () => {

@@ -1,12 +1,21 @@
 import { Chevron } from "@/components/brand"
+import { RefundRequestSection } from "@/components/refund-request"
 import { PillBadge } from "@/components/sections"
-import { ORDER_STATUS_LABEL } from "@/enums/order-status.enum"
+import { ORDER_STATUS, ORDER_STATUS_LABEL } from "@/enums/order-status.enum"
 import { formatCurrency } from "@/lib/utils"
 import type { OrderSummary } from "@/types/order.interface"
 
 import { OrderItemRow } from "./order-item-row"
 import { OrderPaymentSection } from "./order-payment-section"
 import { PickupInfoItem } from "./pickup-info-item"
+
+/** Já houve pagamento: dá para pedir o estorno ou ver a situação dele. */
+const REFUNDABLE_STATUSES: ReadonlySet<ORDER_STATUS> = new Set([
+  ORDER_STATUS.PAID,
+  ORDER_STATUS.READY_FOR_PICKUP,
+  ORDER_STATUS.PICKED_UP,
+  ORDER_STATUS.REFUNDED,
+])
 
 interface OrderDetailsProps {
   order: OrderSummary
@@ -59,6 +68,8 @@ export function OrderDetails({ order, awaitingConfirmation = false, checkoutFail
         </ul>
         <p className="text-xs text-muted-foreground">Leve um documento com foto e o código do pedido.</p>
       </section>
+
+      {REFUNDABLE_STATUSES.has(order.status) && <RefundRequestSection code={order.code} />}
     </div>
   )
 }

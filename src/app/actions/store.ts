@@ -41,7 +41,7 @@ export async function createOrderAction(input: CheckoutInput): Promise<HttpRespo
     const result = await createStoreOrder(parsed.data)
 
     if (result.ok) {
-      await saveStoreOrderAccess(result.code, result.accessToken, result.expiresAt)
+      await saveStoreOrderAccess(result.code, result.accessToken)
       // Estoque mudou: catálogo e páginas de produto.
       revalidatePath("/loja", "layout")
       return { status: 201, data: { code: result.code }, title: "Pedido criado!" }

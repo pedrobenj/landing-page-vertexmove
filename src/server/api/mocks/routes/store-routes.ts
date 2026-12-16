@@ -113,8 +113,8 @@ function findOrder(codigo: string): MockStoreOrder | null {
   return isOrderCode(codigo) ? getMockStore().getOrder(codigo) : null
 }
 
-/** O `accessToken` de `POST /loja/pedidos` é a credencial para pagar (decisão L4). */
-function authorize(headers: Headers, order: MockStoreOrder): Response | null {
+/** O `accessToken` de `POST /loja/pedidos` é a credencial para pagar (decisão L4) e pedir estorno. */
+export function authorizeOrder(headers: Headers, order: MockStoreOrder): Response | null {
   const [scheme, token] = (headers.get("Authorization") ?? "").split(" ")
   return scheme === "Bearer" && token === order.accessToken ? null : apiError(401, API_ERROR_CODE.NOT_AUTHENTICATED, "Autenticação necessária.")
 }
@@ -213,7 +213,7 @@ export const storeRoutes: MockRoute[] = [
     handler: ({ params, headers }) => {
       const order = findOrder(params.codigo)
       if (!order) return orderNotFound()
-      const denied = authorize(headers, order)
+      const denied = authorizeOrder(headers, order)
       if (denied) return denied
       if (!headers.get("Idempotency-Key")) return apiError(422, API_ERROR_CODE.INVALID_DATA, "Idempotency-Key obrigatório.")
       if (order.status === ORDER_STATUS.EXPIRED) return apiError(409, API_ERROR_CODE.ORDER_EXPIRED, "O pedido expirou.")

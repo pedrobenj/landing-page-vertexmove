@@ -455,6 +455,7 @@ export function createSeed(now: Date = new Date()): MockDb {
     ],
     registrations,
     payments,
+    refundRequests: [],
     audit: seedAudit(now),
     partnerRaces: seedPartnerRaces(now),
     lgpdRequests: seedLgpdRequests(registrations, now),

@@ -5,6 +5,7 @@ import "server-only"
 import type { ADMIN_ROLE } from "@/enums/admin-role.enum"
 import type { EVENT_STATUS } from "@/enums/event-status.enum"
 import type { PAYMENT_STATUS } from "@/enums/payment-status.enum"
+import type { REFUND_REQUEST_STATUS } from "@/enums/refund-request-status.enum"
 import type { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type { AdminEventInput } from "@/types/api/admin-event.interface"
 import type { ApiKitPickup } from "@/types/api/api-event-detail.interface"
@@ -117,6 +118,15 @@ export interface MockPayment {
   estornoMotivo: string | null
 }
 
+/** Linha de `solicitacao_estorno` (uma por pagamento). */
+export interface MockRefundRequest {
+  pagamentoId: number
+  status: REFUND_REQUEST_STATUS
+  motivo: string
+  resposta: string | null
+  criadaEm: string
+}
+
 export interface MockDb {
   events: MockEvent[]
   distances: MockDistance[]
@@ -127,6 +137,8 @@ export interface MockDb {
   admins: MockAdmin[]
   registrations: MockRegistration[]
   payments: MockPayment[]
+  /** `solicitacao_estorno`: pedidos de estorno dos clientes. */
+  refundRequests: MockRefundRequest[]
   audit: AuditEntry[]
   partnerRaces: AdminPartnerRace[]
   /** `solicitacao_titular` (LGPD). */

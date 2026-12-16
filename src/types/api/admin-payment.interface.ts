@@ -1,3 +1,4 @@
+import type { REFUND_REQUEST_STATUS } from "@/enums/refund-request-status.enum"
 import type { PAYMENT_STATUS } from "@/enums/payment-status.enum"
 
 /** Dono do pagamento: `codigo` é a `external_reference` (`VX-…` ou `VTX-P-…`). */
@@ -24,5 +25,8 @@ export interface ApiAdminPayment {
   criadoEm: string
   atualizadoEm: string
   origem: ApiAdminPaymentOrigin
-  acoes: { conciliar: boolean; estornar: boolean }
+  /** Estorno pedido pelo cliente no site (uma por pagamento). */
+  solicitacao: { status: REFUND_REQUEST_STATUS; motivo: string; criadaEm: string } | null
+  /** `decidirSolicitacao`: aprovar ou recusar o pedido do cliente. */
+  acoes: { conciliar: boolean; estornar: boolean; decidirSolicitacao: boolean }
 }

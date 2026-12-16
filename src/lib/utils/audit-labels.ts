@@ -14,6 +14,7 @@ const ENTITY_LABELS: Partial<Record<string, string>> = {
   produto: "Produto",
   pedido_loja: "Pedido da loja",
   solicitacao_titular: "Solicitação LGPD",
+  solicitacao_estorno: "Solicitação de estorno",
 }
 
 const VERB_LABELS: Partial<Record<string, string>> = {

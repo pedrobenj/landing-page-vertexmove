@@ -5,9 +5,11 @@ import { formatCurrency } from "@/lib/utils/format-currency"
 import { formatDateTimeSafe } from "@/lib/utils/format-date"
 import type { ApiAdminPayment } from "@/types/api/admin-payment.interface"
 
+import { ApproveRefundRequestButton } from "./approve-refund-request-button"
 import { PaymentOriginLink } from "./payment-origin-link"
 import { ReconcilePaymentButton } from "./reconcile-payment-button"
 import { RefundPaymentButton } from "./refund-payment-button"
+import { RefuseRefundRequestButton } from "./refuse-refund-request-button"
 
 interface PaymentsTableRowProps {
   payment: ApiAdminPayment
@@ -18,6 +20,7 @@ interface PaymentsTableRowProps {
 /** As ações vêm do backend (`acoes`); a API confere de novo e responde 409 se o status mudou. */
 export function PaymentsTableRow({ payment, canManage, onChanged }: PaymentsTableRowProps) {
   const mismatch = payment.valorGatewayCentavos !== null && payment.valorGatewayCentavos !== payment.valorCentavos
+  const { conciliar, estornar, decidirSolicitacao } = payment.acoes
   return (
     <TableRow>
       <TableCell className="whitespace-normal">
@@ -28,6 +31,12 @@ export function PaymentsTableRow({ payment, canManage, onChanged }: PaymentsTabl
         <PaymentOriginLink payment={payment} />
         <p className="text-xs text-muted-foreground tabular-nums">Atualizado em {formatDateTimeSafe(payment.atualizadoEm)}</p>
         {payment.estornoMotivo && <p className="text-xs text-muted-foreground">Motivo: {getReasonLabel(payment.estornoMotivo)}</p>}
+        {payment.solicitacao && (
+          <div className="mt-2 max-w-md rounded-lg bg-muted p-2 text-sm">
+            <p className="text-xs text-muted-foreground">Pedido pelo cliente em {formatDateTimeSafe(payment.solicitacao.criadaEm)}</p>
+            <p className="break-words whitespace-pre-line">{payment.solicitacao.motivo}</p>
+          </div>
+        )}
       </TableCell>
       <TableCell>
         <PaymentStatusBadge status={payment.status} />
@@ -39,10 +48,16 @@ export function PaymentsTableRow({ payment, canManage, onChanged }: PaymentsTabl
         )}
       </TableCell>
       <TableCell>
-        {canManage && (payment.acoes.conciliar || payment.acoes.estornar) && (
+        {canManage && (conciliar || estornar) && (
           <div className="flex flex-col justify-end gap-2 sm:flex-row">
-            {payment.acoes.conciliar && <ReconcilePaymentButton paymentId={payment.id} onDone={onChanged} />}
-            {payment.acoes.estornar && <RefundPaymentButton paymentId={payment.id} valorCentavos={payment.valorCentavos} onDone={onChanged} />}
+            {decidirSolicitacao && (
+              <>
+                <RefuseRefundRequestButton paymentId={payment.id} onDone={onChanged} />
+                <ApproveRefundRequestButton paymentId={payment.id} valorCentavos={payment.valorCentavos} onDone={onChanged} />
+              </>
+            )}
+            {conciliar && <ReconcilePaymentButton paymentId={payment.id} onDone={onChanged} />}
+            {estornar && !decidirSolicitacao && <RefundPaymentButton paymentId={payment.id} valorCentavos={payment.valorCentavos} onDone={onChanged} />}
           </div>
         )}
       </TableCell>

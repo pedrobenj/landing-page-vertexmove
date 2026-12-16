@@ -5,8 +5,10 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { EmptyState, ServerError } from "@/components/feedback"
+import { RefundRequestSection } from "@/components/refund-request"
 import { SectionHeading } from "@/components/sections"
 import { Button } from "@/components/ui/button"
+import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { RegistrationDetailsError, useRegistrationPayment } from "@/hooks/data/use-registration-payment"
 import { getPaymentView, getRegistrationStatusLabel, type PaymentView } from "@/lib/utils"
 import type { RegistrationDetails } from "@/types/api/registration-details.interface"
@@ -23,6 +25,9 @@ interface RegistrationPaymentPanelProps {
   /** Voltou do Checkout Pro: mostra "Confirmando seu pagamento…" e consulta até o webhook confirmar. */
   awaitingConfirmation?: boolean
 }
+
+/** Já houve pagamento: dá para pedir o estorno ou ver a situação dele. */
+const REFUNDABLE_STATUSES: ReadonlySet<string> = new Set([REGISTRATION_STATUS.CONFIRMED, REGISTRATION_STATUS.REFUNDED])
 
 const LINK_BUTTON_CLASS = "w-full normal-case tracking-normal sm:w-auto"
 
@@ -163,6 +168,7 @@ export function RegistrationPaymentPanel({ code, awaitingConfirmation = false }:
           {content.actions}
         </PaymentStateCard>
         <RegistrationSummary details={data} />
+        {REFUNDABLE_STATUSES.has(data.status) && <RefundRequestSection code={code} />}
       </div>
     </>
   )

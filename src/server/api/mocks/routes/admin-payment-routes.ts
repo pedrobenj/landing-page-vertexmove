@@ -5,6 +5,7 @@ import { z } from "zod"
 import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
 import { PAYMENT_ISSUE } from "@/enums/payment-issue.enum"
 import { PAYMENT_STATUS } from "@/enums/payment-status.enum"
+import { REFUND_REQUEST_STATUS } from "@/enums/refund-request-status.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type { ApiAdminPayment } from "@/types/api/admin-payment.interface"
 
@@ -14,6 +15,7 @@ import { apiError, json, noContent, type MockRoute } from "../mock-http"
 import { paginate } from "../mock-pagination"
 import { validate } from "../mock-schemas"
 import type { MockPayment } from "../mock-types"
+import { getMockStore } from "../store/mock-store-state"
 import { changeRegistrationStatus } from "./admin-registration-routes"
 
 // Contrato do backend: `admin-pagamentos.controller.ts` e `pendencia-pagamento.presenter.ts`.
@@ -27,8 +29,18 @@ const refundSchema = z.strictObject({ motivo: z.string().trim().min(1, "é obrig
 const RECONCILABLE: ReadonlySet<PAYMENT_STATUS> = new Set([PAYMENT_STATUS.CREATED, PAYMENT_STATUS.PENDING, PAYMENT_STATUS.UNDER_REVIEW])
 const FLAGGABLE: ReadonlySet<PAYMENT_STATUS> = new Set([PAYMENT_STATUS.UNDER_REVIEW, PAYMENT_STATUS.APPROVED])
 
+/** O cliente pediu o estorno e o admin ainda não decidiu. */
+function hasOpenRequest(payment: MockPayment): boolean {
+  return (
+    payment.status === PAYMENT_STATUS.APPROVED &&
+    payment.estornoSolicitadoEm === null &&
+    getMockDb().refundRequests.some((item) => item.pagamentoId === payment.id && item.status === REFUND_REQUEST_STATUS.PENDING)
+  )
+}
+
 /** Mesmos filtros do repositório do backend (`kysely-pagamento.repository.ts`). */
 const MATCHES: Record<PAYMENT_ISSUE, (payment: MockPayment) => boolean> = {
+  [PAYMENT_ISSUE.REQUESTED]: hasOpenRequest,
   [PAYMENT_ISSUE.UNDER_REVIEW]: (payment) => payment.status === PAYMENT_STATUS.UNDER_REVIEW && payment.estornoSolicitadoEm === null,
   [PAYMENT_ISSUE.REFUND_PENDING]: (payment) => payment.estornoSolicitadoEm !== null && FLAGGABLE.has(payment.status),
   [PAYMENT_ISSUE.MISMATCH]: (payment) => payment.estornoMotivo === "pagamento_divergente" && FLAGGABLE.has(payment.status),
@@ -38,12 +50,18 @@ function isRefundable(payment: MockPayment): boolean {
   return payment.status === PAYMENT_STATUS.APPROVED || (payment.status === PAYMENT_STATUS.UNDER_REVIEW && payment.estornoSolicitadoEm !== null)
 }
 
+/** Aprovado na fila de estorno também concilia: o dinheiro pode já ter voltado pelo painel do Mercado Pago. */
+function isReconcilable(payment: MockPayment): boolean {
+  return RECONCILABLE.has(payment.status) || (payment.status === PAYMENT_STATUS.APPROVED && payment.estornoSolicitadoEm !== null)
+}
+
 function utc(value: string | null): string | null {
   return value ? new Date(value).toISOString() : null
 }
 
 function toAdminPayment(payment: MockPayment): ApiAdminPayment {
   const registration = getMockDb().registrations.find((item) => item.id === payment.inscricaoId)
+  const request = getMockDb().refundRequests.find((item) => item.pagamentoId === payment.id)
   return {
     id: payment.id,
     status: payment.status,
@@ -60,7 +78,8 @@ function toAdminPayment(payment: MockPayment): ApiAdminPayment {
     origem: payment.pedidoLojaCodigo
       ? { tipo: "pedido_loja", pedidoLojaId: payment.id, codigo: payment.pedidoLojaCodigo }
       : { tipo: "inscricao", inscricaoId: payment.inscricaoId ?? 0, eventoId: registration?.eventoId ?? 0, codigo: registration?.codigo ?? "" },
-    acoes: { conciliar: RECONCILABLE.has(payment.status), estornar: isRefundable(payment) },
+    solicitacao: request ? { status: request.status, motivo: request.motivo, criadaEm: request.criadaEm } : null,
+    acoes: { conciliar: isReconcilable(payment), estornar: isRefundable(payment), decidirSolicitacao: hasOpenRequest(payment) },
   }
 }
 
@@ -72,13 +91,14 @@ function findRegistration(payment: MockPayment) {
   return getMockDb().registrations.find((item) => item.id === payment.inscricaoId)
 }
 
-/** Estorno executado: pagamento estornado e, se a inscrição estava confirmada, ela vira estornada. */
-function applyRefund(payment: MockPayment, motivo: string): void {
+/** Estorno executado: pagamento estornado; a inscrição confirmada vira estornada e o pedido pago, reembolsado. */
+export function applyRefund(payment: MockPayment, motivo: string): void {
   const registration = findRegistration(payment)
   if (payment.status === PAYMENT_STATUS.APPROVED && registration?.status === REGISTRATION_STATUS.CONFIRMED) {
     changeRegistrationStatus(registration, REGISTRATION_STATUS.REFUNDED, { origem: "admin", motivo })
     registration.pagamentoStatus = PAYMENT_STATUS.REFUNDED
   }
+  if (payment.status === PAYMENT_STATUS.APPROVED && payment.pedidoLojaCodigo) getMockStore().transitionOrder(payment.pedidoLojaCodigo, "cancelar")
   payment.status = PAYMENT_STATUS.REFUNDED
   payment.gatewayStatus = "refunded"
   payment.estornoMotivo = motivo
@@ -91,7 +111,7 @@ export const adminPaymentRoutes: MockRoute[] = [
     path: "/admin/pagamentos",
     handler: withAdmin((ctx) => {
       const query = listQuerySchema.safeParse(Object.fromEntries(ctx.query.entries()))
-      if (!query.success) return apiError(422, API_ERROR_CODE.INVALID_DATA, "situacao: é obrigatória (em_analise, estorno_pendente ou divergente).")
+      if (!query.success) return apiError(422, API_ERROR_CODE.INVALID_DATA, "situacao: é obrigatória (solicitado, em_analise, estorno_pendente ou divergente).")
       const items = getMockDb()
         .payments.filter(MATCHES[query.data.situacao])
         .sort((a, b) => b.id - a.id)
@@ -110,7 +130,7 @@ export const adminPaymentRoutes: MockRoute[] = [
       const payment = getMockDb().payments.find((item) => item.id === paymentId)
       if (!payment) return paymentNotFound()
       const now = new Date().toISOString()
-      if (payment.status === PAYMENT_STATUS.UNDER_REVIEW && payment.estornoSolicitadoEm !== null) {
+      if (isReconcilable(payment) && payment.estornoSolicitadoEm !== null) {
         applyRefund(payment, payment.estornoMotivo ?? "estorno_gateway")
       } else if (RECONCILABLE.has(payment.status)) {
         payment.status = PAYMENT_STATUS.APPROVED

@@ -112,6 +112,7 @@ export function getPaymentStatusBadgeClass(status: PAYMENT_STATUS | string): str
 }
 
 const PAYMENT_ISSUE_LABELS: Record<PAYMENT_ISSUE, string> = {
+  [PAYMENT_ISSUE.REQUESTED]: "Solicitados pelo cliente",
   [PAYMENT_ISSUE.UNDER_REVIEW]: "Em análise",
   [PAYMENT_ISSUE.REFUND_PENDING]: "Estorno pendente",
   [PAYMENT_ISSUE.MISMATCH]: "Valor divergente",

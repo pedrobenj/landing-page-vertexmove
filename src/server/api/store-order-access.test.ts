@@ -14,23 +14,17 @@ vi.mock("next/headers", () => ({
 import { getStoreOrderAccessToken, saveStoreOrderAccess, storeOrderCookieName } from "./store-order-access"
 
 const CODE = "VTX-P-7K3PQ-M9X2D"
-const NOW = new Date("2026-11-21T12:00:00.000Z")
 
 describe("store-order-access", () => {
   beforeEach(() => jar.clear())
 
-  it("guarda o token por código, HttpOnly, até o fim da reserva + 1 h", async () => {
-    await saveStoreOrderAccess(CODE, "tok", "2026-11-21T12:30:00.000Z", NOW)
+  it("guarda o token por código, HttpOnly, por 60 dias", async () => {
+    await saveStoreOrderAccess(CODE, "tok")
     const stored = jar.get(storeOrderCookieName(CODE))
     expect(storeOrderCookieName(CODE)).toBe(`vm_pedido_${CODE}`)
     expect(stored?.value).toBe("tok")
-    expect(stored?.options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 90 * 60 })
+    expect(stored?.options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 24 * 60 * 60 })
     expect(await getStoreOrderAccessToken(CODE)).toBe("tok")
-  })
-
-  it("expiraEm inválido ou no passado ainda guarda pela margem", async () => {
-    await saveStoreOrderAccess(CODE, "tok", "invalido", NOW)
-    expect(jar.get(storeOrderCookieName(CODE))?.options).toMatchObject({ maxAge: 60 * 60 })
   })
 
   it("sem cookie devolve null", async () => {

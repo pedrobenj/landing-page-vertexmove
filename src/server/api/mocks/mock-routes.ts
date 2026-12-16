@@ -11,6 +11,7 @@ import { authRoutes } from "./routes/auth-routes"
 import { lgpdRoutes } from "./routes/lgpd-routes"
 import { partnerRaceRoutes } from "./routes/partner-race-routes"
 import { publicRoutes } from "./routes/public-routes"
+import { refundRequestRoutes } from "./routes/refund-request-routes"
 import { registrationAccessRoutes } from "./routes/registration-access-routes"
 import { registrationRoutes } from "./routes/registration-routes"
 import { storeRoutes } from "./routes/store-routes"
@@ -25,6 +26,7 @@ export const mockRoutes: MockRoute[] = [
   // Antes das inscrições: `/inscricoes/acesso/link` também casaria com `/inscricoes/:codigo/pagamentos`.
   ...registrationAccessRoutes,
   ...registrationRoutes,
+  ...refundRequestRoutes,
   ...lgpdRoutes,
   ...adminReportRoutes,
   ...storeRoutes,

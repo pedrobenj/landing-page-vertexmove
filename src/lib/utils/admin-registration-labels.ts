@@ -4,6 +4,7 @@ const REASON_LABELS: Partial<Record<string, string>> = {
   pagamento_aprovado: "Pagamento aprovado",
   reserva_expirada: "Reserva expirada",
   cancelamento_admin: "Cancelada pelo admin",
+  solicitacao_cliente: "Estorno pedido pelo cliente",
   pagamento_divergente: "Valor recebido diferente do cobrado",
   pagamento_duplicado: "Pagamento em duplicidade",
   inscricao_nao_confirmavel: "Inscrição não podia mais ser confirmada",

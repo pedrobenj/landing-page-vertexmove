@@ -61,7 +61,7 @@ export function PaymentsList({ canManage }: PaymentsListProps) {
         <EmptyState
           icon={BadgeCheck}
           title="Nenhum pagamento nesta situação."
-          description="Pagamentos em análise, com estorno pendente ou valor divergente aparecem aqui."
+          description="Estornos pedidos pelos clientes e pagamentos em análise, com estorno pendente ou valor divergente aparecem aqui."
         />
       ) : (
         <div aria-busy={isPlaceholderData} className="flex flex-col gap-4 aria-busy:opacity-60">

@@ -20,7 +20,8 @@ test.describe("Admin: inscrições da corrida", () => {
   test("lista paginada com filtros de status, distância e busca", async ({ page }) => {
     await loginAsAdmin(page)
     await page.goto(REGISTRATIONS_URL)
-    await expect(page.getByRole("link", { name: "Ver inscrição VX-2026-00000024" })).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+    // Mais recentes primeiro: as inscrições criadas pelos outros testes podem empurrar as do seed para a 2ª página.
+    await expect(page.getByRole("link", { name: /^Ver inscrição/ }).first()).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
 
     const pagination = page.getByRole("navigation", { name: "Paginação de inscrições" })
     await pagination.getByRole("button", { name: /Próxima/ }).click()
@@ -29,7 +30,7 @@ test.describe("Admin: inscrições da corrida", () => {
 
     // Nome: trecho com acento (ILIKE no backend); código: exato.
     await page.getByLabel("Buscar").fill("Maria das Graças")
-    await expect(page.getByRole("link", { name: "Ver inscrição VX-2026-00000024" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Ver inscrição VX-2026-00000024" })).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
     await expect(page.getByRole("link", { name: /^Ver inscrição/ })).toHaveCount(1)
 
     await page.getByLabel("Buscar").fill("")
