@@ -10,8 +10,8 @@ export const ABOUT_TEAM_PHOTO: AboutPhoto = {
 
 /** Fábio e Ellen, à frente do Vertex: foto ao lado do texto na seção "Quem puxa a subida". */
 export const ABOUT_FOUNDERS_PHOTO: AboutPhoto = {
-  src: "/organization/vertex-fabio-ellen.jpeg",
-  alt: "Fábio e Ellen, do Vertex, lado a lado e sorrindo num dia de corrida, ele com a camisa azul-marinho do grupo e ela com a camisa branca e o número de peito.",
+  src: "/organization/vertex-fabio-ellen-atual.jpeg",
+  alt: "Fábio e Ellen, do Vertex, abraçados e sorrindo na rua, ele com a camisa azul do grupo e ela com a camisa preta, óculos de lente laranja e um rádio na cintura.",
   caption: "Fábio e Ellen, à frente do Vertex.",
 }
 
