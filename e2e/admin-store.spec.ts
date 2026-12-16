@@ -15,7 +15,9 @@ test.describe("Admin da loja", () => {
   test("lista os produtos, inclusive inativos", async ({ page }) => {
     await page.goto("/admin/loja/produtos")
     await expect(page.getByRole("link", { name: "Novo produto" })).toBeVisible()
-    await expect(page.getByRole("link", { name: "Camisa Edição Limitada 2024" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Editar Camisa Edição Limitada 2024" })).toBeVisible()
+    // O botão cabe na tela também no celular, sem rolar a tabela de lado.
+    await expect(page.getByRole("link", { name: /^Editar / }).first()).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole("row").filter({ hasText: "Camisa Edição Limitada 2024" })).toContainText("Inativo")
   })
 
@@ -68,7 +70,7 @@ test.describe("Admin da loja", () => {
 
     // Na edição, a cor salva volta marcada.
     await page.goto("/admin/loja/produtos")
-    await page.getByRole("link", { name }).click()
+    await page.getByRole("link", { name: `Editar ${name}` }).click()
     await expect(page).toHaveURL(/\/admin\/loja\/produtos\/\d+$/, { timeout: 20_000 })
     await expect(page.getByRole("button", { name: "Laranja" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 })
   })

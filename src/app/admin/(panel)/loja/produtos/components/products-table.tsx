@@ -53,15 +53,18 @@ export async function ProductsTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>Produto</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Preço</TableHead>
-                <TableHead>Estoque</TableHead>
+                <TableHead className="hidden sm:table-cell">Tipo</TableHead>
+                <TableHead className="hidden sm:table-cell">Preço</TableHead>
+                <TableHead className="hidden sm:table-cell">Estoque</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Ações</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {products.map((product) => (
-                <ProductsTableRow key={product.id} product={product} />
+                <ProductsTableRow key={product.id} product={product} canManage={canManage} />
               ))}
             </TableBody>
           </Table>
