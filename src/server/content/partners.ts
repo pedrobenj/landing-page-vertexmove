@@ -4,7 +4,6 @@ import { env } from "@/lib/env"
 import type { Partner } from "@/types/partner.interface"
 
 /** Parceiros reais do Vertex, com a logo em `public/logos/` e o Instagram. Estático até haver endpoint (§16 do CLAUDE.md). */
-// TODO(cliente): logo da CRT cones.
 const PARTNERS: Partner[] = [
   // Letras brancas: precisam de fundo escuro.
   {
@@ -27,7 +26,12 @@ const PARTNERS: Partner[] = [
     logoBackground: "#23274c",
     url: "https://www.instagram.com/gcnetprovedorof_/",
   },
-  { nome: "CRT cones", logoUrl: null, url: "https://www.instagram.com/crt.oficial/" },
+  {
+    nome: "CRT cones",
+    logoUrl: "/logos/vertex-patrocinador-crt-logo.jpeg",
+    logoBackground: "#000000",
+    url: "https://www.instagram.com/crt.oficial/",
+  },
 ]
 
 /** Dados de demonstração para o modo mock (nomes fictícios, sem logo). */

@@ -24,6 +24,18 @@ export const ABOUT_FOUNDERS_PARAGRAPHS: readonly string[] = [
   "São eles que puxam as Conexões, recebem quem está chegando e cuidam de cada corrida do Vertex, do percurso à medalha na chegada.",
 ]
 
+export const ABOUT_COORDINATOR_PHOTO: AboutPhoto = {
+  src: "/organization/vertex-eric-nascimento-coordenacao.jpeg",
+  alt: "Eric Nascimento correndo à noite na rua, com a regata azul-marinho do Vertex.",
+  caption: "Eric Nascimento, coordenação do Vertex.",
+}
+
+/** Texto enviado pelo cliente. */
+export const ABOUT_COORDINATOR_PARAGRAPHS: readonly string[] = [
+  "Ultramaratonista, corredor e apaixonado pelo esporte, Eric Nascimento chega à coordenação do Vertex trazendo sua experiência, dedicação e espírito de equipe.",
+  "Ao lado de sua esposa, Telma, chega para somar, fortalecer nosso time e contribuir com essa história de crescimento e evolução.",
+]
+
 /**
  * Textos da página "Conheça o Vertex". Provisórios e sem fatos específicos.
  * TODO(cliente): história oficial (ano de fundação, fundadores, primeiros treinos/corridas) e missão.
@@ -44,7 +56,7 @@ export const ABOUT_SECTIONS: readonly ContentSection[] = [
     title: "Uma prova de cada vez",
     paragraphs: [
       "O Vertex Grupo de Corrida nasceu em Fortaleza para levar gente para as ruas, um degrau por vez.",
-      "Organizamos corridas de rua abertas a todos os ritmos, com percurso seguro, kit caprichado e chegada para comemorar.",
+      "Organizamos treinos de corrida de rua abertos a todos os ritmos, com percurso seguro e chegada para comemorar.",
     ],
   },
   {

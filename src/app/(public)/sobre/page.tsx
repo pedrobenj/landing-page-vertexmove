@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button"
 import { SITE_TAGLINE } from "@/lib/utils"
 import { getCommunityStats } from "@/server/content/community-stats"
 
-import { AboutFounders, AboutSections } from "./components"
+import { AboutCoordinator, AboutFounders, AboutSections } from "./components"
 
 export const metadata: Metadata = {
   title: "O Vertex",
-  description: "Conheça o Vertex Grupo de Corrida: comunidade de corredores de Fortaleza que organiza corridas de rua abertas a todos.",
+  description: "Conheça o Vertex Grupo de Corrida: comunidade de corredores de Fortaleza que organiza treinos de corrida de rua abertos a todos.",
   alternates: { canonical: "/sobre" },
 }
 
@@ -35,6 +35,7 @@ export default function AboutPage() {
       />
       <AboutSections />
       <AboutFounders />
+      <AboutCoordinator />
       <CommunityStatsBand stats={getCommunityStats()} />
     </>
   )

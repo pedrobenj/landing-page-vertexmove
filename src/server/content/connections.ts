@@ -25,10 +25,10 @@ const PHOTOS = {
     alt: "Corredores do Vertex reunidos de manhã cedo sob uma tenda no parque, ao lado do banner 'Não é sobre chegar primeiro, é sobre nunca desistir'.",
     description: "Conexão das 5 da manhã no Parque Rachel de Queiroz. Não é sobre chegar primeiro, é sobre nunca desistir.",
   },
-  praiaComOndas: {
-    src: "/connections/vertex-conexao-barra-mar.jpeg",
-    alt: "Grupo do Vertex posando na beira da praia com as ondas atrás, alguns acenando, adultos e crianças.",
-    description: "Na Barra do Ceará, o treino termina no mar. Tem lugar para todas as idades.",
+  turmaNaTenda: {
+    src: "/connections/vertex-conexao-foto-6.jpeg",
+    alt: "Cerca de quarenta corredores do Vertex à noite na orla, em frente à tenda preta e aos banners do grupo, sob coqueiros iluminados.",
+    description: "Noite de Conexão na orla: a turma toda reunida na tenda do Vertex.",
   },
   meninas: {
     src: "/connections/vertex-conexao-meninas.jpeg",
@@ -61,7 +61,7 @@ const PHOTOS = {
 
 /** Home: mosaico de 5 (1 destaque + 4). */
 const HOME_PHOTOS: ConnectionPhoto[] = [
-  PHOTOS.praiaComOndas,
+  PHOTOS.turmaNaTenda,
   PHOTOS.correndoNoMar,
   PHOTOS.noiteNaOrla,
   PHOTOS.camisas,
@@ -75,7 +75,7 @@ const PAGE_PHOTOS: ConnectionPhoto[] = [
   PHOTOS.manhaNoParque,
   PHOTOS.fabioOrientando,
   PHOTOS.meninas,
-  PHOTOS.praiaComOndas,
+  PHOTOS.turmaNaTenda,
   PHOTOS.gramado,
   PHOTOS.camisas,
   PHOTOS.painel,

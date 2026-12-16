@@ -27,7 +27,7 @@ describe("conteúdo estático", () => {
       "https://www.instagram.com/crt.oficial/",
     ])
     const logos = getPartners().flatMap(({ logoUrl }) => (logoUrl ? [logoUrl] : []))
-    expect(logos).toHaveLength(3)
+    expect(logos).toHaveLength(4)
     expect(logos.every((logo) => existsSync(join(process.cwd(), "public", logo)))).toBe(true)
     expect(getCommunityStats()).toEqual([
       { valor: "1+", rotulo: "ano de grupo" },
