@@ -45,11 +45,6 @@ const PHOTOS = {
     alt: "Cerca de trinta corredores do Vertex agachados e em pé no gramado do parque, com o banner do grupo à esquerda.",
     description: "Turma reunida no gramado do Parque Rachel de Queiroz depois do treino.",
   },
-  vilaDoMar: {
-    src: "/connections/vertex-conexao-vila-mar-ultimo-final-semana.jpeg",
-    alt: "Corredores do Vertex posando na areia da praia, com o mar ao fundo.",
-    description: "Conexão na Vila do Mar, no último fim de semana do mês.",
-  },
   camisas: {
     src: "/connections/vertex-conexao-camisa.jpeg",
     alt: "Cinco integrantes do Vertex à noite com a camisa preta do grupo, entre eles uma criança, em frente à tenda azul.",
@@ -82,7 +77,7 @@ const PAGE_PHOTOS: ConnectionPhoto[] = [
   PHOTOS.meninas,
   PHOTOS.praiaComOndas,
   PHOTOS.gramado,
-  PHOTOS.vilaDoMar,
+  PHOTOS.camisas,
   PHOTOS.painel,
 ]
 
