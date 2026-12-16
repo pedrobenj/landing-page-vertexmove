@@ -64,6 +64,8 @@ test.describe("Páginas institucionais", () => {
     const founders = page.getByRole("region", { name: "Fábio e Ellen" })
     await expect(founders.getByText("Quem puxa a subida", { exact: true })).toBeVisible()
     await expect(founders.getByRole("img", { name: /Fábio e Ellen/ })).toBeVisible()
+    await expect(founders.getByRole("heading", { level: 3 })).toHaveText(["Fábio Falcão", "Ellen Falcão"])
+    await expect(founders.getByText("Somos Fábio e Ellen. Somos VERTEX!")).toBeVisible()
     const coordinator = page.getByRole("region", { name: "Eric Nascimento" })
     await expect(coordinator.getByText("Coordenação Vertex", { exact: true })).toBeVisible()
     await expect(coordinator.getByRole("img", { name: /Eric Nascimento correndo/ })).toBeVisible()

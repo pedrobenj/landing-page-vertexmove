@@ -1,3 +1,4 @@
+import type { AboutPerson } from "@/types/about-person.interface"
 import type { AboutPhoto } from "@/types/about-photo.interface"
 import type { ContentSection } from "@/types/content-section.interface"
 
@@ -15,14 +16,29 @@ export const ABOUT_FOUNDERS_PHOTO: AboutPhoto = {
   caption: "Fábio e Ellen, à frente do Vertex.",
 }
 
-/**
- * Texto sobre quem está à frente do grupo. Provisório e sem fatos específicos.
- * TODO(cliente): história dos dois (como começaram a correr, quando criaram o grupo) e o papel de cada um.
- */
-export const ABOUT_FOUNDERS_PARAGRAPHS: readonly string[] = [
-  "Fábio e Ellen estão à frente do Vertex Grupo de Corrida. Antes de organizar qualquer prova, são corredores: estão na rua com o grupo, treino após treino.",
-  "São eles que puxam as Conexões, recebem quem está chegando e cuidam de cada corrida do Vertex, do percurso à medalha na chegada.",
+/** Texto enviado pelo cliente: abertura, os dois com o papel de cada um e o fechamento. */
+export const ABOUT_FOUNDERS_INTRO =
+  "A Vertex nasceu de um sonho e de um propósito: transformar vidas por meio do esporte, promovendo saúde, superação e evolução coletiva."
+
+export const ABOUT_FOUNDERS: readonly AboutPerson[] = [
+  {
+    name: "Fábio Falcão",
+    role: "Fundador e proprietário",
+    bio: "Idealizador da Vertex, estudante de Educação Física, atleta e meio-maratonista. Conduz o projeto com visão, determinação e paixão pela corrida.",
+  },
+  {
+    name: "Ellen Falcão",
+    role: "Diretora",
+    bio: "Esposa de Fábio, formada em Gestão de Recursos Humanos e corredora. Atua na gestão, no planejamento estratégico e no desenvolvimento da marca, com dedicação, responsabilidade e profissionalismo.",
+  },
 ]
+
+export const ABOUT_FOUNDERS_CLOSING: readonly string[] = [
+  "Juntos, unem competências e valores para construir muito mais do que uma equipe de corrida: uma marca que representa pertencimento, compromisso e transformação.",
+  "Nosso maior orgulho está nas histórias que construímos, nas pessoas que inspiramos e nas conquistas que compartilhamos.",
+]
+
+export const ABOUT_FOUNDERS_SIGNATURE = "Somos Fábio e Ellen. Somos VERTEX!"
 
 export const ABOUT_COORDINATOR_PHOTO: AboutPhoto = {
   src: "/organization/vertex-eric-nascimento-coordenacao.jpeg",
