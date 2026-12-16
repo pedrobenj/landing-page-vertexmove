@@ -26,7 +26,7 @@ const PHOTOS = {
     description: "Conexão das 5 da manhã no Parque Rachel de Queiroz. Não é sobre chegar primeiro, é sobre nunca desistir.",
   },
   praiaComOndas: {
-    src: "/connections/vertex-conexao-barra.jpeg",
+    src: "/connections/vertex-conexao-barra-mar.jpeg",
     alt: "Grupo do Vertex posando na beira da praia com as ondas atrás, alguns acenando, adultos e crianças.",
     description: "Na Barra do Ceará, o treino termina no mar. Tem lugar para todas as idades.",
   },
