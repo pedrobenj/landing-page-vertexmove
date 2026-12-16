@@ -20,8 +20,14 @@ describe("conteúdo estático", () => {
   it("sem mock, devolve as listas reais", () => {
     mockEnv.USE_MOCK_API = false
     expect(getPartners().map((partner) => partner.nome)).toEqual(["Brabus Suplementos", "Zurian Tattoo", "GCNet", "CRT cones"])
+    expect(getPartners().map((partner) => partner.url)).toEqual([
+      "https://www.instagram.com/brabus_suplementos/",
+      "https://www.instagram.com/zuriantattoo/",
+      "https://www.instagram.com/gcnetprovedorof_/",
+      "https://www.instagram.com/crt.oficial/",
+    ])
     const logos = getPartners().flatMap(({ logoUrl }) => (logoUrl ? [logoUrl] : []))
-    expect(logos).toHaveLength(2)
+    expect(logos).toHaveLength(3)
     expect(logos.every((logo) => existsSync(join(process.cwd(), "public", logo)))).toBe(true)
     expect(getCommunityStats()).toEqual([
       { valor: "1+", rotulo: "ano de grupo" },
