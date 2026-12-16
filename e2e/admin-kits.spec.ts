@@ -51,4 +51,30 @@ test.describe("Admin — kits", () => {
     await expect(card.getByText("2 fotos")).toBeVisible({ timeout: 20_000 })
     await expect(card.getByRole("link")).toHaveText([/Medalha de finisher/, /Camisa oficial azul/])
   })
+
+  test("escolhe o estilo do kit pela foto", async ({ page }) => {
+    const nome = `Kit Cumbuco E2E ${uniqueSuffix()}`
+    await loginAsAdmin(page)
+    await page.goto("/admin/eventos/4/kits")
+    await page.getByRole("button", { name: "Novo kit" }).click()
+    const dialog = page.getByRole("dialog", { name: "Novo kit" })
+    const style = dialog.getByRole("button", { name: "Etapa Cumbuco" })
+
+    await style.click()
+    await expect(style).toHaveAttribute("aria-pressed", "true")
+    await expect(dialog.getByLabel("Nome do kit")).toHaveValue("Kit Etapa Cumbuco")
+    await expect(dialog.getByLabel("URL da foto")).toHaveValue(/\/store\/vertex-kit-etapa-cumbuco\.jpeg$/)
+    // De novo: desmarca e tira a foto.
+    await style.click()
+    await expect(dialog.getByLabel("URL da foto")).toHaveCount(0)
+    await style.click()
+
+    await dialog.getByLabel("Nome do kit").fill(nome)
+    await dialog.getByLabel("Preço do kit (R$)").fill("80,00")
+    await dialog.getByRole("button", { name: "Salvar kit" }).click()
+    const card = page.getByRole("article", { name: nome })
+    await expect(card.getByRole("link", { name: /etapa Cumbuco/ })).toHaveAttribute("href", /\/store\/vertex-kit-etapa-cumbuco\.jpeg$/, {
+      timeout: 20_000,
+    })
+  })
 })

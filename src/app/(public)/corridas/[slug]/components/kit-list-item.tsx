@@ -1,7 +1,7 @@
 import { Package } from "lucide-react"
 
 import { CoverImage } from "@/components/sections"
-import { formatCurrency } from "@/lib/utils"
+import { cn, formatCurrency } from "@/lib/utils"
 import type { PublicKit } from "@/types/api/public-event-detail.interface"
 
 import { KitPhotoThumbnail } from "./kit-photo-thumbnail"
@@ -17,7 +17,7 @@ export function KitListItem({ kit }: KitListItemProps) {
   return (
     <li>
       <article className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
-        <div className="relative aspect-video overflow-hidden bg-brand-navy-deep">
+        <div className={cn("relative overflow-hidden bg-brand-navy-deep", cover ? "aspect-[4/3]" : "aspect-video")}>
           <CoverImage src={cover?.url} alt={cover?.alt ?? kit.nome} sizes="(min-width: 640px) 50vw, 100vw" />
         </div>
         <div className="flex flex-1 flex-col gap-3 p-6">

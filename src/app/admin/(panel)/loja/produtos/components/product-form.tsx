@@ -3,9 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { Controller, useFieldArray, useForm } from "react-hook-form"
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 
 import { saveProductAction } from "@/app/actions/admin-products"
+import { PhotoPresetPicker } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -15,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { PRODUCT_TYPE, PRODUCT_TYPE_LABEL } from "@/enums/product-type.enum"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
 import { slugify } from "@/lib/utils"
+import { applyShirtPreset, isPresetPhoto, SHIRT_PHOTO_PRESETS, type ShirtPhotoPreset } from "@/lib/utils/photo-presets"
 import { productFormSchema, type ProductFormData, type ProductFormInput } from "@/lib/validations/product.schema"
 
 import { VariantFieldRow } from "./variant-field-row"
@@ -37,6 +39,16 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
   })
   const variants = useFieldArray({ control: form.control, name: "variants" })
   const variantsError = form.formState.errors.variants
+  const [type, imageUrl] = useWatch({ control: form.control, name: ["type", "imageUrl"] })
+
+  const selectShirtColor = (preset: ShirtPhotoPreset) => {
+    const [name, slug, currentImage] = form.getValues(["name", "slug", "imageUrl"])
+    const next = applyShirtPreset({ name, slug, imageUrl: currentImage }, preset)
+    const options = { shouldDirty: true, shouldValidate: form.formState.isSubmitted }
+    form.setValue("name", next.name, options)
+    form.setValue("slug", next.slug, options)
+    form.setValue("imageUrl", next.imageUrl, { shouldDirty: true, shouldValidate: true })
+  }
 
   const { onSubmit, isBusy } = useAdminFormSubmit(form, {
     // Envia os valores crus do formulário (com id e originalStock dos tamanhos salvos): o servidor valida e converte de novo.
@@ -120,6 +132,15 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
             </Field>
           )}
         />
+        {canManage && type === PRODUCT_TYPE.SHIRT && (
+          <PhotoPresetPicker
+            legend="Cor da camisa"
+            description="Escolha a cor para usar a foto pronta do Vertex. Para outra foto, preencha o campo Foto."
+            presets={SHIRT_PHOTO_PRESETS}
+            isSelected={(preset) => isPresetPhoto(imageUrl ?? "", preset)}
+            onSelect={selectShirtColor}
+          />
+        )}
         <Controller
           name="price"
           control={form.control}

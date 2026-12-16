@@ -1,3 +1,4 @@
+import { publicEnv } from "@/lib/public-env"
 import type {
   ApiPublicDistance,
   ApiPublicDocument,
@@ -8,6 +9,7 @@ import type { DistanceAvailability, EventAvailability } from "@/types/api/event-
 import type { PublicDistance, PublicDocument, PublicEventDetail } from "@/types/api/public-event-detail.interface"
 
 import { isTierOpen } from "./is-tier-open"
+import { toLocalImageSrc } from "./to-local-image-src"
 
 /**
  * Lote vigente = ativo cuja janela contém `now`, menor `ordem`. Fallback para quando a disponibilidade
@@ -45,7 +47,13 @@ export function toPublicEventDetail(raw: ApiPublicEventDetail, now: Date): Publi
   return {
     ...event,
     distancias: distancias?.map((distance) => toDistance(distance, now)),
-    kits: kits?.map((kit) => ({ ...kit, descricao: kit.descricao ?? null, precoCentavos: kit.precoCentavos ?? 0 })),
+    kits: kits?.map((kit) => ({
+      ...kit,
+      descricao: kit.descricao ?? null,
+      precoCentavos: kit.precoCentavos ?? 0,
+      // Foto de `public/` do próprio site: caminho local, sem depender de IMAGE_REMOTE_HOSTS.
+      fotos: kit.fotos.map((photo) => ({ ...photo, url: toLocalImageSrc(photo.url, publicEnv.siteUrl) })),
+    })),
     tamanhosCamisa: tamanhosCamisa?.map((size) => ({ ...size, ativo: size.ativo ?? true })),
     documentosVigentes: rawDocuments ? toDocuments(rawDocuments) : undefined,
   }

@@ -75,6 +75,11 @@ const saveProductSchema = z.strictObject({
   ativo: z.boolean(),
   destaque: z.boolean(),
   ordem: z.number().int().min(0).optional(),
+  // O backend só aceita https; aqui http também, porque as fotos prontas usam o endereço do site (localhost em dev).
+  fotos: z
+    .array(z.strictObject({ url: z.url({ protocol: /^https?$/ }).max(2048), alt: z.string().trim().max(200).nullable() }))
+    .max(10)
+    .optional(),
   variantes: z
     .array(
       z.strictObject({

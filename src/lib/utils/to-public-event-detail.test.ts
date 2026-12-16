@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { publicEnv } from "@/lib/public-env"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import type { ApiPublicEventDetail } from "@/types/api/api-event-detail.interface"
 import type { EventAvailability } from "@/types/api/event-availability.interface"
@@ -81,6 +82,13 @@ describe("toPublicEventDetail", () => {
   it("descarta documento sem URL (o atleta não conseguiria ler antes de aceitar)", () => {
     const doc = { id: 9, tipo: DOCUMENT_TYPE.REGULATION, versao: "1", titulo: "Regulamento", url: null }
     expect(toPublicEventDetail(event({ documentos: [doc] }), NOW).documentosVigentes).toEqual([])
+  })
+
+  it("foto de kit hospedada no próprio site vira caminho local; as de outro site ficam como estão", () => {
+    const local = { url: new URL("/store/kit.jpeg", publicEnv.siteUrl).toString(), alt: "Kit", ordem: 1 }
+    const remote = { url: "https://cdn.example.com/kit.jpg", alt: "Kit", ordem: 2 }
+    const result = toPublicEventDetail(event({ kits: [{ id: 1, nome: "Kit", fotos: [local, remote] }] }), NOW)
+    expect(result.kits?.[0]?.fotos.map((photo) => photo.url)).toEqual(["/store/kit.jpeg", remote.url])
   })
 
   it("kit sem preço vale 0 e tamanho sem ativo vira ativo", () => {

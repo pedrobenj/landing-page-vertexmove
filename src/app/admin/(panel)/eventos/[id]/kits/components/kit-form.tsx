@@ -2,14 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Plus } from "lucide-react"
-import { useFieldArray, useForm } from "react-hook-form"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
 
 import { createKitAction, updateKitAction } from "@/app/actions/admin-kits"
-import { FormCheckboxField, FormTextField } from "@/components/admin"
+import { FormCheckboxField, FormTextField, PhotoPresetPicker } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
 import { EMPTY_KIT_PHOTO } from "@/lib/utils/kit-form-values"
+import { isPresetPhoto, KIT_PHOTO_PRESETS, type KitPhotoPreset, suggestKitTexts, toKitPresetPhoto } from "@/lib/utils/photo-presets"
 import { kitFormSchema, type KitFormData, type KitFormInput, MAX_KIT_PHOTOS } from "@/lib/validations/kit.schema"
 
 import { KitPhotoFieldRow } from "./kit-photo-field-row"
@@ -39,10 +40,31 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
   })
   const idPrefix = `kit-${kitId ?? "new"}`
   const photosError = form.formState.errors.fotos
+  const currentPhotos = useWatch({ control: form.control, name: "fotos" })
+
+  /** Marca: a foto do estilo vira a primeira (capa do kit no site). Desmarca: tira só essa foto. */
+  const toggleKitStyle = (preset: KitPhotoPreset) => {
+    const index = form.getValues("fotos").findIndex((photo) => isPresetPhoto(photo.url, preset))
+    if (index >= 0) return photos.remove(index)
+    if (photos.fields.length >= MAX_KIT_PHOTOS) return
+    photos.prepend(toKitPresetPhoto(preset), { shouldFocus: false })
+    const [nome, descricao] = form.getValues(["nome", "descricao"])
+    const texts = suggestKitTexts({ nome, descricao }, preset)
+    const options = { shouldDirty: true, shouldValidate: form.formState.isSubmitted }
+    form.setValue("nome", texts.nome, options)
+    form.setValue("descricao", texts.descricao, options)
+  }
 
   return (
     <form method="post" onSubmit={onSubmit} noValidate aria-label="Kit" className="flex flex-col gap-4">
       <fieldset disabled={isBusy} className="flex min-w-0 flex-col gap-4">
+        <PhotoPresetPicker
+          legend="Estilo do kit"
+          description="Escolha o estilo para usar a foto pronta do Vertex. Outras fotos podem ser adicionadas abaixo."
+          presets={KIT_PHOTO_PRESETS}
+          isSelected={(preset) => currentPhotos.some((photo) => isPresetPhoto(photo.url, preset))}
+          onSelect={toggleKitStyle}
+        />
         <FormTextField idPrefix={idPrefix} control={form.control} name="nome" label="Nome do kit" placeholder="Kit completo" maxLength={80} />
         <FormTextField idPrefix={idPrefix} control={form.control} name="descricao" label="O que vem no kit (opcional)" multiline />
         <FormTextField
