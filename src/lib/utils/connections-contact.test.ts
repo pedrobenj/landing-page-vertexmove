@@ -16,7 +16,7 @@ describe("getConnectionsContactHref", () => {
   it("sem WhatsApp configurado, cai no e-mail", () => {
     contact.whatsappNumber = ""
     expect(getConnectionsContactHref()).toBe(
-      `mailto:contato@vertex.example?subject=${encodeURIComponent("Conexões de sábado")}`,
+      `mailto:contato@vertex.example?subject=${encodeURIComponent("Conexões de quinta e sábado")}`,
     )
   })
 })

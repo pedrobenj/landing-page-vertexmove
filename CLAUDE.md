@@ -44,7 +44,7 @@ Vertex vem de vértice: o topo. Os textos falam de **topo, subida, degrau, larga
 ### Home, nesta ordem
 1. **Hero "Próximo topo"** (navy, pico gigante esmaecido): nome, data/largada e local da próxima corrida aberta (`getNextEvent` sobre `GET /eventos`), CTAs "Começar a subida" (página da corrida) e "Ver todas as provas" (`#corridas`), capa inclinada. Sem corrida aberta ou com a API fora → hero institucional "Todo corredor tem um topo. Qual é o seu?".
 2. **Próximos topos** (`#corridas`): grade de corridas abertas + selo com a contagem; link para as encerradas.
-3. **Conexões** (`#conexoes`, navy): os treinos de sábado, evento principal do grupo. Mosaico de 5 fotos (`getConnectionPhotos` em `src/server/content/connections.ts`, arquivos em `public/connections/`; sem fotos, capas da marca; `objectPosition` ajusta o recorte), três destaques (quando, como, pra quem) e CTA "Quero participar" (WhatsApp com mensagem pronta, `getConnectionsContactHref`), mais o link "Conhecer as Conexões" para `/conexoes`. Componentes compartilhados em `src/components/connections/`.
+3. **Conexões** (`#conexoes`, navy): os treinos de quinta e sábado, evento principal do grupo. Mosaico de 5 fotos (`getConnectionPhotos` em `src/server/content/connections.ts`, arquivos em `public/connections/`; sem fotos, capas da marca; `objectPosition` ajusta o recorte), três destaques (quando, como, pra quem) e CTA "Quero participar" (WhatsApp com mensagem pronta, `getConnectionsContactHref`), mais o link "Conhecer as Conexões" para `/conexoes`. Componentes compartilhados em `src/components/connections/`.
 4. **Do primeiro passo ao pódio**: seis degraus em escada (o 1º embaixo) + cartão "Já se inscreveu?" para `/consulta`.
 5. **Quem sobe junto** (navy): números da comunidade + quatro selos + CTA para `/sobre`. Sem números definidos, ficam só os selos.
 6. **Vista a subida** (loja): até 4 produtos (`pickHomeProducts`: destaques primeiro, esgotados por último) + CTA para `/loja`. Some com a loja desligada (`STORE_ENABLED=false`), sem produtos ou com a API fora.
@@ -133,7 +133,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 ### Públicas — `src/app/(public)/`
 | Rota | Conteúdo | API |
 |---|---|---|
-| `/` | Hero "próximo topo", próximos topos, Conexões (treinos de sábado), como funciona em degraus, comunidade, loja, topos conquistados, provas parceiras, parceiros (ver §2) | `GET /eventos` |
+| `/` | Hero "próximo topo", próximos topos, Conexões (treinos de quinta e sábado), como funciona em degraus, comunidade, loja, topos conquistados, provas parceiras, parceiros (ver §2) | `GET /eventos` |
 | `/corridas/encerradas` | "Corridas que já vivemos": edições passadas (encerradas e publicadas com data passada, mais recente primeiro); 24 por página com "Carregar mais" (cursor) | `GET /eventos/encerrados` |
 | `/corridas/[slug]` | Página do evento: capa, data/largada, local (mapa por `latitude`/`longitude`), distâncias e preço do lote vigente, kits (fotos), percurso, regulamento, FAQ, CTA fixo "Inscrever-se" no mobile | `GET /eventos/:slug` |
 | `/corridas/[slug]/inscricao` | Formulário em etapas (ver §7) | `POST /inscricoes` |
@@ -145,7 +145,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 | `/loja`, `/loja/[slug]`, `/loja/carrinho`, `/loja/checkout`, `/pedido/[code]` | Loja de camisas e acessórios; `/pedido/[code]` tem "Pagar agora" (Checkout Pro, token em cookie `vm_pedido_<codigo>`) e é a volta do pagamento (`?pagamento=`) | `GET /loja/produtos[/:slug]`, `POST /loja/carrinho/precificar`, `POST /loja/pedidos`, `GET /loja/pedidos/:codigo`, `POST /loja/pedidos/:codigo/pagamentos` (fase 10) |
 | `/corridas-parceiras` | Corridas de parceiros com cupom exclusivo e link externo (ativas, de hoje em diante, pela `ordem`) | `GET /corridas-parceiras` |
 | `/sobre` | Conheça o Vertex: história, missão, fotos, números | estático |
-| `/conexoes` | Conexões (treinos de sábado): o que são, pra quem, como participar, fotos e CTA "Quero participar" | estático |
+| `/conexoes` | Conexões (treinos de quinta e sábado): o que são, pra quem, como participar, fotos e CTA "Quero participar" | estático |
 | `/parceiros` | Apoiadores (logos e links) | estático |
 | `/contato` | WhatsApp, Instagram, e-mail, treinos | estático |
 | `/regulamento/[slug]` | Regulamento do evento (link para `documento.url`) | depende de §15 |
@@ -615,5 +615,6 @@ Antes de cada commit: `lint`, `typecheck` e `build` passando. Commits no padrão
 - [ ] Haverá eventos virtuais além das corridas presenciais?
 - [ ] Fotos oficiais e textos institucionais do Vertex (história, missão, frase do hero, 4 selos de "Mais que corrida")
 - [ ] Lista de parceiros/apoiadores e de corridas parceiras com cupons
-- [ ] O Vertex tem treinos coletivos para divulgar (como os "encontros" da referência)?
+- [x] Treinos coletivos: são as Conexões, às quintas e sábados (também no bloco "Bora treinar junto?" de `/contato`)
+- [ ] Conexões: horário e ponto de encontro de quinta e de sábado
 - [ ] Loja: catálogo inicial, preços, estoque e locais/horários de retirada

@@ -3,7 +3,7 @@ import { CONNECTIONS_SECTIONS } from "@/lib/utils"
 
 import { ConnectionsVideos } from "./connections-videos"
 
-/** O que são as Conexões, pra quem são e como participar, e três vídeos de um sábado. */
+/** O que são as Conexões, pra quem são e como participar, e três vídeos dos treinos. */
 export function ConnectionsAbout() {
   return (
     <SectionBand tone="muted" aria-labelledby="conexoes-sobre-title">

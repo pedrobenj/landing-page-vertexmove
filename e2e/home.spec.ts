@@ -8,7 +8,7 @@ const SEED_OPEN_EVENTS = ["Corrida Vertex Beira-Mar 2026", "Night Run Vertex", "
 
 const SECTION_HEADINGS = [
   "Próximos topos",
-  "Todo sábado, um degrau juntos",
+  "Quinta e sábado, um degrau juntos",
   "Do primeiro passo ao pódio",
   "Quem sobe junto",
   "Vista a subida",
@@ -102,10 +102,10 @@ test.describe("Home", () => {
     await expect(community.getByRole("link", { name: "Conheça o Vertex" })).toHaveAttribute("href", "/sobre")
   })
 
-  test("Conexões: treinos de sábado com destaques e CTA para participar", async ({ page }) => {
-    const section = page.getByRole("region", { name: "Todo sábado, um degrau juntos" })
+  test("Conexões: treinos de quinta e sábado com destaques e CTA para participar", async ({ page }) => {
+    const section = page.getByRole("region", { name: "Quinta e sábado, um degrau juntos" })
     await expect(section.getByRole("list", { name: "Como são as Conexões" }).getByRole("listitem")).toHaveCount(3)
-    await expect(section.getByText("Todo sábado", { exact: true })).toBeVisible()
+    await expect(section.getByText("Quintas e sábados", { exact: true })).toBeVisible()
     await expect(section.getByRole("link", { name: "Quero participar" })).toHaveAttribute("href", /^(https:\/\/wa\.me\/|mailto:)/)
     await expect(section.getByRole("link", { name: "Conhecer as Conexões" })).toHaveAttribute("href", "/conexoes")
   })

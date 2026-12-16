@@ -5,15 +5,15 @@ import { getConnectionPagePhotos } from "@/server/content/connections"
 /** 1 destaque + 8: fecha as linhas no celular (2 colunas) e no desktop (4). */
 const PAGE_GALLERY_SIZE = 9
 
-/** Fotos dos sábados e os destaques (quando, como, pra quem), em navy como na home. */
+/** Fotos dos treinos e os destaques (quando, como, pra quem), em navy como na home. */
 export function ConnectionsMoments() {
   return (
     <SectionBand tone="dark" aria-labelledby="conexoes-fotos-title">
       <SectionHeading
         id="conexoes-fotos-title"
         tone="dark"
-        eyebrow="Sábados juntos"
-        title="Cada sábado, um degrau"
+        eyebrow="Quintas e sábados juntos"
+        title="Cada treino, um degrau"
         description="O próximo pode ser o seu primeiro."
         actions={<ConnectionsCta />}
       />

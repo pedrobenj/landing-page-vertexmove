@@ -126,7 +126,9 @@ test.describe("Páginas institucionais", () => {
       "href",
       "mailto:movimentovertex@gmail.com",
     )
-    await expect(page.getByRole("heading", { level: 2, name: "Bora treinar junto?" })).toBeVisible()
+    const training = page.getByRole("region", { name: "Bora treinar junto?" })
+    await expect(training.getByText("Conexões: quintas e sábados")).toBeVisible()
+    await expect(training.getByRole("link", { name: "Conhecer as Conexões" })).toHaveAttribute("href", "/conexoes")
   })
 
   test("corridas parceiras lista os 3 cards com cupom e link externo", MOCK_ONLY, async ({ page }) => {
