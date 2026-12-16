@@ -32,8 +32,9 @@ export const ABOUT_COORDINATOR_PHOTO: AboutPhoto = {
 
 /** Texto enviado pelo cliente. */
 export const ABOUT_COORDINATOR_PARAGRAPHS: readonly string[] = [
-  "Ultramaratonista, corredor e apaixonado pelo esporte, Eric Nascimento chega à coordenação do Vertex trazendo sua experiência, dedicação e espírito de equipe.",
-  "Ao lado de sua esposa, Telma, chega para somar, fortalecer nosso time e contribuir com essa história de crescimento e evolução.",
+  "Eric Nascimento, ultramaratonista, Ironman 70.3, sprint triathlon, corredor e coordenador do Vertex!",
+  "Mais do que sua experiência no esporte, Eric traz consigo a paixão pela corrida, a determinação de quem conhece o valor de cada conquista e o espírito de quem acredita na força de uma equipe.",
+  "E essa chegada tem um significado ainda mais especial: ao lado de sua esposa, Telma, ele chega para somar, fortalecer nossos laços e construir conosco novos capítulos dessa história.",
 ]
 
 /**
