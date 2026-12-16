@@ -13,7 +13,13 @@ const PARTNERS: Partner[] = [
     logoBackground: "#071f4a",
     url: "https://www.instagram.com/brabus_suplementos/",
   },
-  { nome: "Zurian Tattoo", logoUrl: "/logos/vertex-parceiro-zurian-logo.png", url: "https://www.instagram.com/zuriantattoo/" },
+  {
+    nome: "Zurian Tattoo",
+    logoUrl: "/logos/vertex-parceiro-zurian-logo.png",
+    // O azul claro faz parte da marca; o PNG é recortado para a cor preencher o cartão sem emenda.
+    logoBackground: "#07e5f9",
+    url: "https://www.instagram.com/zuriantattoo/",
+  },
   // O fundo é o azul do próprio arquivo, para não aparecer emenda.
   {
     nome: "GCNet",
