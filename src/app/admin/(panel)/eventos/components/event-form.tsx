@@ -7,7 +7,7 @@ import { useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
 import { createAdminEventAction, updateAdminEventAction } from "@/app/actions/admin-events"
-import { FormTextField } from "@/components/admin"
+import { FormTextField, ImageUploadField } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
 import { toAdminEventFormValues } from "@/lib/utils/admin-event-form-values"
@@ -15,7 +15,6 @@ import { queryKeys } from "@/lib/utils/query-keys"
 import { slugify } from "@/lib/utils/slugify"
 import { adminEventFormSchema, type AdminEventFormData, type AdminEventFormInput } from "@/lib/validations/admin-event.schema"
 
-import { CoverUploadField } from "./cover-upload-field"
 import { EventFormSection } from "./event-form-section"
 
 interface EventFormProps {
@@ -139,7 +138,12 @@ export function EventForm({ defaultValues, eventId, readOnly = false }: EventFor
         </EventFormSection>
 
         <EventFormSection legend="Imagens">
-          <CoverUploadField
+          <ImageUploadField
+            kind="corridas"
+            label="Foto de capa"
+            hint="Prefira uma foto deitada, com o assunto no centro."
+            emptyText="Sem foto: o site mostra a capa da marca."
+            className="md:col-span-2"
             value={coverUrl}
             onChange={(url) => form.setValue("imagemCapaUrl", url, { shouldDirty: true, shouldValidate: true })}
             onUploadingChange={setIsUploadingCover}

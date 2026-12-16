@@ -114,7 +114,7 @@ test.describe("Admin — cadastro e publicação de corridas", () => {
     await page.goto("/admin/eventos/novo")
     const cover = page.getByRole("group", { name: "Foto de capa" })
     const url = page.getByLabel("Ou cole o endereço da imagem (opcional)")
-    const input = cover.getByLabel("Escolher foto de capa")
+    const input = cover.getByLabel("Escolher arquivo: Foto de capa")
     await expect(cover.getByText("Sem foto: o site mostra a capa da marca.")).toBeVisible()
 
     await expect(cover.getByRole("button", { name: "Enviar foto" })).toBeEnabled({ timeout: 20_000 })
@@ -126,7 +126,7 @@ test.describe("Admin — cadastro e publicação de corridas", () => {
 
     await input.setInputFiles("public/connections/vertex-corrida-no-mar.jpeg")
     await expect(url).toHaveValue(/^https:\/\/uploads\.example\.com\/corridas\/[0-9a-f-]+\.jpg$/, { timeout: 20_000 })
-    const preview = cover.getByRole("img", { name: "Prévia da capa" })
+    const preview = cover.getByRole("img", { name: "Prévia: Foto de capa" })
     await expect(preview).toHaveAttribute("src", /^blob:/)
     await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1280)
     const uploaded = await url.inputValue()

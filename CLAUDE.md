@@ -123,7 +123,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 - **Datas:** date-fns com locale `ptBR`, fuso `America/Fortaleza`
 - **Toasts:** sonner
 - **Animações:** Motion (`motion/react`, sucessora do Framer Motion) — sutil, respeitando prefers-reduced-motion. Variants e constantes em `src/animations/`; componentes reutilizáveis (Reveal, StaggerGroup/StaggerItem, HeroTitle, ParallaxLayer, AnimatedCounter, ScrollProgressBar) em `src/components/motion/`. Só nas páginas públicas (nunca no admin).
-- **Imagens:** URLs vindas da API (`imagemCapaUrl`, `fotos[].url`); hosts liberados em `IMAGE_REMOTE_HOSTS`. A capa da corrida também pode ser enviada do aparelho no admin (`CoverUploadField`): o navegador reduz para até 1920 px em JPEG (sem metadados), a action `uploadEventCoverAction` confere os bytes e guarda no Vercel Blob (`src/server/storage/image-storage.ts`), e a URL pública vai no mesmo `imagemCapaUrl`. O host da loja é liberado sozinho a partir de `BLOB_READ_WRITE_TOKEN`/`BLOB_STORE_ID`; sem elas, a action avisa que o envio não foi ativado. No mock a URL é fictícia.
+- **Imagens:** URLs vindas da API (`imagemCapaUrl`, `fotos[].url`); hosts liberados em `IMAGE_REMOTE_HOSTS`. As capas (corrida e corrida parceira) e as fotos de kit e produto também podem ser enviadas do aparelho no admin (`ImageUploadField`): o navegador reduz para até 1920 px em JPEG (sem metadados), a action `uploadAdminImageAction` confere os bytes e guarda no Vercel Blob (`src/server/storage/image-storage.ts`), e a URL pública vai no campo de endereço do formulário. O host da loja é liberado sozinho a partir de `BLOB_READ_WRITE_TOKEN`/`BLOB_STORE_ID`; sem elas, a action avisa que o envio não foi ativado. No mock a URL é fictícia.
 - **Deploy:** Vercel
 
 ---

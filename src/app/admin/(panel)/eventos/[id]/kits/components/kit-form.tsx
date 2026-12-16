@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Plus } from "lucide-react"
+import { useState } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 
 import { createKitAction, updateKitAction } from "@/app/actions/admin-kits"
@@ -38,6 +39,9 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
     onSuccess: onSaved,
     onBusyChange,
   })
+  // Durante o envio a lista fica travada: mover ou remover linhas trocaria a foto de lugar.
+  const [isUploading, setIsUploading] = useState(false)
+  const isLocked = isBusy || isUploading
   const idPrefix = `kit-${kitId ?? "new"}`
   const photosError = form.formState.errors.fotos
   const currentPhotos = useWatch({ control: form.control, name: "fotos" })
@@ -57,7 +61,7 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
 
   return (
     <form method="post" onSubmit={onSubmit} noValidate aria-label="Kit" className="flex flex-col gap-4">
-      <fieldset disabled={isBusy} className="flex min-w-0 flex-col gap-4">
+      <fieldset disabled={isLocked} className="flex min-w-0 flex-col gap-4">
         <PhotoPresetPicker
           legend="Estilo do kit"
           description="Escolha o estilo para usar a foto pronta do Vertex. Outras fotos podem ser adicionadas abaixo."
@@ -80,7 +84,7 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
 
         <FieldSet>
           <FieldLegend>Fotos</FieldLegend>
-          <p className="text-sm text-muted-foreground">Informe a URL de cada foto (o envio de arquivos ainda não está disponível). A ordem da lista é a ordem no site.</p>
+          <p className="text-sm text-muted-foreground">Envie as fotos do aparelho ou cole o endereço. A ordem da lista é a ordem no site.</p>
           {photos.fields.length > 0 && (
             <ul className="flex flex-col gap-3">
               {photos.fields.map((photo, index) => (
@@ -92,6 +96,7 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
                   idPrefix={idPrefix}
                   onMoveUp={() => photos.move(index, index - 1)}
                   onMoveDown={() => photos.move(index, index + 1)}
+                  onUploadingChange={setIsUploading}
                   onRemove={() => photos.remove(index)}
                 />
               ))}
@@ -110,7 +115,7 @@ export function KitForm({ eventId, kitId, defaultValues, onSaved, onBusyChange }
           )}
         </FieldSet>
       </fieldset>
-      <Button type="submit" disabled={isBusy} className="w-full sm:w-fit">
+      <Button type="submit" disabled={isLocked} className="w-full sm:w-fit">
         {isBusy ? "Salvando..." : "Salvar kit"}
       </Button>
     </form>

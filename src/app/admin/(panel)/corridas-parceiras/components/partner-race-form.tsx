@@ -2,10 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 
 import { savePartnerRaceAction } from "@/app/actions/admin-partner-races"
-import { FormCheckboxField, FormTextField } from "@/components/admin"
+import { FormCheckboxField, FormTextField, ImageUploadField } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
@@ -26,6 +27,9 @@ export function PartnerRaceForm({ defaultValues, raceId, canManage = true }: Par
     resolver: zodResolver(partnerRaceFormSchema),
     defaultValues,
   })
+
+  const coverUrl = useWatch({ control: form.control, name: "imagemCapaUrl" })
+  const [isUploading, setIsUploading] = useState(false)
 
   const { onSubmit, isBusy } = useAdminFormSubmit(form, {
     submit: (values) => savePartnerRaceAction(values, raceId),
@@ -85,10 +89,20 @@ export function PartnerRaceForm({ defaultValues, raceId, canManage = true }: Par
           placeholder="https://"
           description="Página de inscrição da organizadora (https)."
         />
+        <ImageUploadField
+          kind="parceiras"
+          label="Foto de capa"
+          hint="Prefira uma foto deitada, com o assunto no centro."
+          emptyText="Sem foto: o site mostra a capa da marca."
+          value={coverUrl}
+          onChange={(url) => form.setValue("imagemCapaUrl", url, { shouldDirty: true, shouldValidate: true })}
+          onUploadingChange={setIsUploading}
+          disabled={!canManage || isBusy}
+        />
         <FormTextField
           control={form.control}
           name="imagemCapaUrl"
-          label="Imagem de capa (opcional)"
+          label="Ou cole o endereço da imagem (opcional)"
           type="url"
           inputMode="url"
           idPrefix={ID_PREFIX}
@@ -107,7 +121,7 @@ export function PartnerRaceForm({ defaultValues, raceId, canManage = true }: Par
       </FieldGroup>
 
       {canManage && (
-        <Button type="submit" size="xl" disabled={isBusy} className="w-fit">
+        <Button type="submit" size="xl" disabled={isBusy || isUploading} className="w-fit">
           {isBusy ? "Salvando..." : "Salvar corrida parceira"}
         </Button>
       )}

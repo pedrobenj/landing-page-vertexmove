@@ -5,25 +5,57 @@ import Image from "next/image"
 import { type ChangeEvent, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { uploadEventCoverAction } from "@/app/actions/admin-images"
+import { uploadAdminImageAction } from "@/app/actions/admin-images"
 import { Button } from "@/components/ui/button"
 import { useHydrated } from "@/hooks/use-hydrated"
+import { cn } from "@/lib/utils/cn"
+import type { ImageUploadKind } from "@/lib/utils/image-upload-kinds"
 import { UPLOAD_IMAGE_TYPES } from "@/lib/utils/detect-image-type"
 import { resizeImage } from "@/lib/utils/resize-image"
 
-interface CoverUploadFieldProps {
-  /** URL atual da capa no formulário ("" = sem capa). */
+interface ImageUploadFieldProps {
+  /** De que cadastro é a foto (vira a pasta no armazenamento). */
+  kind: ImageUploadKind
+  /** Rótulo do campo, também no nome acessível do seletor de arquivo e da prévia. */
+  label: string
+  optional?: boolean
+  /** Dica abaixo dos botões. */
+  hint?: string
+  /** O que o site mostra sem a foto. */
+  emptyText: string
+  /** `cover` corta como a capa do site; `contain` mostra a peça inteira, sobre branco. */
+  fit?: "cover" | "contain"
+  /** `false` quando a foto é removida por outro botão (linha de fotos do kit). */
+  removable?: boolean
+  className?: string
+  /** Endereço atual no formulário ("" = sem foto). */
   value: string
   onChange: (url: string) => void
-  /** Envio em andamento: o formulário não pode ser salvo com a capa antiga. */
+  /** Envio em andamento: o formulário não pode ser salvo com a foto antiga. */
   onUploadingChange: (uploading: boolean) => void
   disabled?: boolean
 }
 
 const UPLOAD_ERROR_TITLE = "Não foi possível enviar a foto"
 
-/** Capa da corrida: escolhe a foto do aparelho, reduz no navegador, envia e mostra a prévia no corte do site. */
-export function CoverUploadField({ value, onChange, onUploadingChange, disabled = false }: CoverUploadFieldProps) {
+/**
+ * Foto de um cadastro do admin: escolhe do aparelho, reduz no navegador, envia e mostra a prévia. Só troca o
+ * endereço no formulário; quem salva o cadastro é o próprio formulário.
+ */
+export function ImageUploadField({
+  kind,
+  label,
+  optional = true,
+  hint,
+  emptyText,
+  fit = "cover",
+  removable = true,
+  className,
+  value,
+  onChange,
+  onUploadingChange,
+  disabled = false,
+}: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
   // Foto recém-enviada: a prévia usa o arquivo local, sem baixar de novo.
@@ -37,7 +69,7 @@ export function CoverUploadField({ value, onChange, onUploadingChange, disabled 
     return () => URL.revokeObjectURL(local.preview)
   }, [local])
 
-  const preview = local?.url === value ? local.preview : /^https?:\/\/\S+$/.test(value) ? value : null
+  const preview = local?.url === value ? local.preview : /^(?:https?:\/\/|\/(?!\/))\S+$/.test(value) ? value : null
   const showPreview = preview !== null && preview !== brokenUrl
 
   function setUploading(uploading: boolean) {
@@ -60,14 +92,14 @@ export function CoverUploadField({ value, onChange, onUploadingChange, disabled 
       }
       const formData = new FormData()
       formData.set("foto", photo)
-      const response = await uploadEventCoverAction(formData)
+      const response = await uploadAdminImageAction(kind, formData)
       if (!response.data) {
         toast.error(response.title, { description: response.error })
         return
       }
       setLocal({ url: response.data.url, preview: URL.createObjectURL(photo) })
       onChange(response.data.url)
-      toast.success("Foto enviada", { description: "Salve a corrida para ela aparecer no site." })
+      toast.success("Foto enviada", { description: "Salve o cadastro para ela aparecer no site." })
     } catch {
       toast.error(UPLOAD_ERROR_TITLE, { description: "Verifique sua conexão e tente de novo." })
     } finally {
@@ -76,15 +108,30 @@ export function CoverUploadField({ value, onChange, onUploadingChange, disabled 
   }
 
   return (
-    <div role="group" aria-label="Foto de capa" aria-busy={isUploading} className="flex flex-col gap-3 md:col-span-2">
-      <p className="text-sm font-medium">Foto de capa (opcional)</p>
-      <div className="relative flex aspect-video w-full max-w-md items-center justify-center overflow-hidden rounded-xl border bg-muted">
+    <div role="group" aria-label={label} aria-busy={isUploading} className={cn("flex flex-col gap-3", className)}>
+      <p className="text-sm font-medium">
+        {label}
+        {optional && " (opcional)"}
+      </p>
+      <div
+        className={cn(
+          "relative flex aspect-video w-full max-w-md items-center justify-center overflow-hidden rounded-xl border",
+          showPreview && fit === "contain" ? "bg-white" : "bg-muted",
+        )}
+      >
         {showPreview ? (
           // `unoptimized`: prévia de qualquer endereço, inclusive do arquivo local e de sites ainda não liberados.
-          <Image src={preview} alt="Prévia da capa" fill unoptimized className="object-cover" onError={() => setBrokenUrl(preview)} />
+          <Image
+            src={preview}
+            alt={`Prévia: ${label}`}
+            fill
+            unoptimized
+            className={fit === "contain" ? "object-contain" : "object-cover"}
+            onError={() => setBrokenUrl(preview)}
+          />
         ) : (
           <p className="px-4 text-center text-sm text-muted-foreground">
-            {value && preview === brokenUrl ? "Não foi possível abrir esta imagem." : "Sem foto: o site mostra a capa da marca."}
+            {value && preview === brokenUrl ? "Não foi possível abrir esta imagem." : emptyText}
           </p>
         )}
       </div>
@@ -94,7 +141,7 @@ export function CoverUploadField({ value, onChange, onUploadingChange, disabled 
         accept={UPLOAD_IMAGE_TYPES.join(",")}
         onChange={handleFile}
         disabled={isLocked}
-        aria-label="Escolher foto de capa"
+        aria-label={`Escolher arquivo: ${label}`}
         className="hidden"
       />
       <div className="flex flex-wrap gap-2">
@@ -102,13 +149,13 @@ export function CoverUploadField({ value, onChange, onUploadingChange, disabled 
           {isUploading ? <Loader2 aria-hidden="true" className="animate-spin" /> : <ImagePlus aria-hidden="true" />}
           {isUploading ? "Enviando foto..." : value ? "Trocar foto" : "Enviar foto"}
         </Button>
-        {value && (
+        {value && removable && (
           <Button type="button" variant="ghost" disabled={isLocked} onClick={() => onChange("")}>
             <Trash2 aria-hidden="true" /> Remover foto
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">JPG, PNG ou WebP. Prefira uma foto deitada, com o assunto no centro.</p>
+      <p className="text-xs text-muted-foreground">JPG, PNG ou WebP.{hint && ` ${hint}`}</p>
     </div>
   )
 }

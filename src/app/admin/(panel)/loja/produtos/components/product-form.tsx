@@ -3,10 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 
 import { saveProductAction } from "@/app/actions/admin-products"
-import { PhotoPresetPicker } from "@/components/admin"
+import { ImageUploadField, PhotoPresetPicker } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -40,6 +41,8 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
   const variants = useFieldArray({ control: form.control, name: "variants" })
   const variantsError = form.formState.errors.variants
   const [type, imageUrl] = useWatch({ control: form.control, name: ["type", "imageUrl"] })
+
+  const [isUploading, setIsUploading] = useState(false)
 
   const selectShirtColor = (preset: ShirtPhotoPreset) => {
     const [name, slug, currentImage] = form.getValues(["name", "slug", "imageUrl"])
@@ -135,7 +138,7 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
         {canManage && type === PRODUCT_TYPE.SHIRT && (
           <PhotoPresetPicker
             legend="Cor da camisa"
-            description="Escolha a cor para usar a foto pronta do Vertex. Para outra foto, preencha o campo Foto."
+            description="Escolha a cor para usar a foto pronta do Vertex. Para outra, use Enviar foto."
             presets={SHIRT_PHOTO_PRESETS}
             isSelected={(preset) => isPresetPhoto(imageUrl ?? "", preset)}
             onSelect={selectShirtColor}
@@ -193,12 +196,22 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
             </Field>
           )}
         />
+        <ImageUploadField
+          kind="produtos"
+          label="Foto do produto"
+          emptyText="Sem foto: o site mostra o símbolo da marca."
+          fit="contain"
+          value={imageUrl ?? ""}
+          onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })}
+          onUploadingChange={setIsUploading}
+          disabled={!canManage || isBusy}
+        />
         <Controller
           name="imageUrl"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="product-image">Foto (opcional)</FieldLabel>
+              <FieldLabel htmlFor="product-image">Ou cole o endereço da foto (opcional)</FieldLabel>
               <Input
                 {...field}
                 id="product-image"
@@ -278,7 +291,7 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
       </FieldGroup>
 
       {canManage && (
-        <Button type="submit" size="xl" disabled={isBusy} className="w-fit">
+        <Button type="submit" size="xl" disabled={isBusy || isUploading} className="w-fit">
           {isBusy ? "Salvando..." : "Salvar produto"}
         </Button>
       )}

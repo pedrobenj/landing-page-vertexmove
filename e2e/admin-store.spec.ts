@@ -50,7 +50,7 @@ test.describe("Admin da loja", () => {
     await expect(colors.getByRole("button", { name: "Preta" })).toHaveAttribute("aria-pressed", "false")
     await expect(page.getByLabel("Nome")).toHaveValue("Camisa Vertex Laranja")
     await expect(page.getByLabel("Endereço (slug)")).toHaveValue("camisa-vertex-laranja")
-    await expect(page.getByLabel("Foto (opcional)")).toHaveValue("/store/vertex-camisa-laranja.jpeg")
+    await expect(page.getByLabel("Ou cole o endereço da foto (opcional)")).toHaveValue("/store/vertex-camisa-laranja.jpeg")
 
     // Nome e slug únicos: o catálogo mock é compartilhado pelo dev server.
     const name = `Camisa E2E Laranja ${suffix}`

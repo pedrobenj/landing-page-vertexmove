@@ -1,9 +1,9 @@
 "use client"
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react"
-import type { Control } from "react-hook-form"
+import { type Control, useController } from "react-hook-form"
 
-import { FormTextField } from "@/components/admin"
+import { FormTextField, ImageUploadField } from "@/components/admin"
 import { Button } from "@/components/ui/button"
 import type { KitFormData, KitFormInput } from "@/lib/validations/kit.schema"
 
@@ -15,10 +15,12 @@ interface KitPhotoFieldRowProps {
   onMoveUp: () => void
   onMoveDown: () => void
   onRemove: () => void
+  onUploadingChange: (uploading: boolean) => void
 }
 
-/** Uma foto do kit: URL e texto alternativo. A posição na lista é a ordem de exibição. */
-export function KitPhotoFieldRow({ control, index, total, idPrefix, onMoveUp, onMoveDown, onRemove }: KitPhotoFieldRowProps) {
+/** Uma foto do kit: envio do aparelho (ou URL) e texto alternativo. A posição na lista é a ordem de exibição. */
+export function KitPhotoFieldRow({ control, index, total, idPrefix, onMoveUp, onMoveDown, onRemove, onUploadingChange }: KitPhotoFieldRowProps) {
+  const { field: url } = useController({ control, name: `fotos.${index}.url` })
   const position = index + 1
   const isFirst = index === 0
   const isLast = index === total - 1
@@ -56,6 +58,17 @@ export function KitPhotoFieldRow({ control, index, total, idPrefix, onMoveUp, on
           </Button>
         </div>
       </div>
+      <ImageUploadField
+        kind="kits"
+        label={`Arquivo da foto ${position}`}
+        optional={false}
+        emptyText="Envie uma foto ou cole o endereço abaixo."
+        fit="contain"
+        removable={false}
+        value={url.value}
+        onChange={url.onChange}
+        onUploadingChange={onUploadingChange}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         <FormTextField
           idPrefix={idPrefix}
