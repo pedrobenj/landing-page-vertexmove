@@ -3,12 +3,14 @@ import "server-only"
 import { env } from "@/lib/env"
 import type { Partner } from "@/types/partner.interface"
 
-/** Parceiros reais do Vertex. Estático até haver endpoint (§16 do CLAUDE.md). */
-// TODO(cliente): logos e links (Instagram ou site) de cada parceiro.
+/** Parceiros reais do Vertex, com a logo em `public/logos/`. Estático até haver endpoint (§16 do CLAUDE.md). */
+// TODO(cliente): logos da Zurian Tattoo e da CRT cones, e links (Instagram ou site) de cada parceiro.
 const PARTNERS: Partner[] = [
-  { nome: "Brabus Suplementos", logoUrl: null },
+  // Letras brancas: precisam de fundo escuro.
+  { nome: "Brabus Suplementos", logoUrl: "/logos/vertex-parceiro-brabus-logo.png", logoBackground: "#071f4a" },
   { nome: "Zurian Tattoo", logoUrl: null },
-  { nome: "Gcnet", logoUrl: null },
+  // O fundo é o azul do próprio arquivo, para não aparecer emenda.
+  { nome: "GCNet", logoUrl: "/logos/vertex-parceiro-gcnet-logo.png", logoBackground: "#23274c" },
   { nome: "CRT cones", logoUrl: null },
 ]
 

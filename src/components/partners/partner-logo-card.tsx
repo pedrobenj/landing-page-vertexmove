@@ -8,7 +8,7 @@ interface PartnerLogoCardProps {
   className?: string
 }
 
-/** Caixa branca com a logo do parceiro; sem logo → monograma com o nome. Com `url`, vira link externo. */
+/** Caixa branca (ou na cor que a logo pede) com a logo do parceiro; sem logo → monograma com o nome. Com `url`, vira link externo. */
 export function PartnerLogoCard({ partner, className }: PartnerLogoCardProps) {
   const content = partner.logoUrl ? (
     <Image src={partner.logoUrl} alt={partner.nome} fill sizes="200px" className="object-contain p-5" />
@@ -28,12 +28,14 @@ export function PartnerLogoCard({ partner, className }: PartnerLogoCardProps) {
     "relative flex h-32 items-center justify-center overflow-hidden rounded-2xl border bg-white shadow-xs",
     className,
   )
+  const boxStyle = partner.logoBackground ? { backgroundColor: partner.logoBackground } : undefined
 
-  if (!partner.url) return <div className={boxClassName}>{content}</div>
+  if (!partner.url) return <div className={boxClassName} style={boxStyle}>{content}</div>
 
   return (
     <a
       href={partner.url}
+      style={boxStyle}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(boxClassName, "transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-green")}

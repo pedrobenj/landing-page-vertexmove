@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { VertexLogoPlate } from "@/components/brand"
+import { VertexLogo } from "@/components/brand"
 
 import { AdminNav, AdminNavGate, AdminUserBadge, AdminUserBadgeSkeleton, LogoutButton } from "./components"
 
@@ -21,7 +21,7 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
             aria-label="Painel do admin"
             className="flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
-            <VertexLogoPlate priority />
+            <VertexLogo variant="white" priority />
             <span className="hidden text-xs font-bold tracking-[0.2em] text-brand-green uppercase lg:inline">Admin</span>
           </Link>
 

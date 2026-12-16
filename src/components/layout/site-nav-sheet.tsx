@@ -3,7 +3,7 @@
 import { Menu, X } from "lucide-react"
 import { useState } from "react"
 
-import { VertexLogoPlate } from "@/components/brand"
+import { VertexLogo } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useCloseOnRouteChange } from "@/hooks/use-close-on-route-change"
@@ -37,7 +37,7 @@ export function SiteNavSheet() {
         <SheetHeader className="flex-row items-center justify-between border-b border-white/10 p-4">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Navegação do site Vertex Grupo de Corrida</SheetDescription>
-          <VertexLogoPlate />
+          <VertexLogo variant="white" />
           <SheetClose asChild>
             <Button
               variant="ghost"

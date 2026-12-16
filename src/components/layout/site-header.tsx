@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { VertexLogoPlate } from "@/components/brand"
+import { VertexLogo } from "@/components/brand"
 
 import { CartButton } from "./cart-button"
 import { SiteNavSheet } from "./site-nav-sheet"
@@ -14,13 +14,9 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="Vertex Grupo de Corrida — início"
-          className="group/brand flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+          className="flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
         >
-          <VertexLogoPlate priority />
-          {/* Sem o arquivo da logo, o fallback já mostra "Vertex": esconde o texto para não repetir. */}
-          <span aria-hidden="true" className="hidden font-heading text-lg font-extrabold sm:inline sm:group-has-data-logo-fallback/brand:hidden">
-            Vertex
-          </span>
+          <VertexLogo variant="white" priority />
         </Link>
 
         <div className="flex items-center gap-1">

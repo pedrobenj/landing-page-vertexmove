@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { Chevron, VertexLogoPlate } from "@/components/brand"
+import { Chevron, VertexLogo } from "@/components/brand"
 
 import { AdminLoginForm, SessionExpiredNotice } from "./components"
 
@@ -20,7 +20,7 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
           aria-label="Vertex Grupo de Corrida — início"
           className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
         >
-          <VertexLogoPlate className="h-24 text-lg" priority />
+          <VertexLogo variant="white" className="h-24" priority />
         </Link>
 
         <section

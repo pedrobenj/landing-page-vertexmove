@@ -74,8 +74,9 @@ Vertex vem de vértice: o topo. Os textos falam de **topo, subida, degrau, larga
 ## 3. Identidade visual
 
 ### Logo
-- Arquivo oficial: `public/brand/vertex-logo.svg` (quadrado 1:1, fundo branco; pico + corredor + "VERTEX" + "GRUPO DE CORRIDA"). Sobre fundo escuro, usar a `VertexLogoPlate` (placa branca quadrada).
-- Ainda faltam: `vertex-symbol` (só pico + corredor, para favicon/app icon) e `vertex-logo-white` (para fundos escuros). O SVG atual foi traçado de imagem: pedir ao cliente o vetorial original (AI/PDF), se houver.
+- Arquivos oficiais em `public/logos/`, vetoriais e com fundo transparente: `vertex-logo.svg` (colorida, fundo claro), `vertex-logo-white.svg` (fundo escuro: header, menu, rodapé e admin), `vertex-symbol.svg` e `vertex-symbol-white.svg` (só o pico com o corredor). Usar pelo `VertexLogo` (`variant`).
+- Ícones da aba e do iPhone: `src/app/favicon.ico`, `icon.svg` e `apple-icon.png` (convenção do Next).
+- Logos de parceiros também em `public/logos/` (`vertex-parceiro-*.png`), ligadas em `src/server/content/partners.ts`; logo com partes brancas pede `logoBackground`. O PDF da GCNet é o original do PNG.
 - Nunca distorcer, recolorir ou aplicar sombra na logo. Manter área de respiro mínima equivalente à altura do "E" de VERTEX.
 
 ### Cores (extraídas da logo — confirmar hex com o arquivo vetorial)
@@ -423,7 +424,7 @@ src/
 ├── stores/                     # Zustand (registration-form-store, admin-events-filters-store, cart-store...)
 └── animations/                 # Variants do Motion (motion/react)
 public/
-└── brand/
+└── logos/
 ```
 
 ---
