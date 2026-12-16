@@ -123,7 +123,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 - **Datas:** date-fns com locale `ptBR`, fuso `America/Fortaleza`
 - **Toasts:** sonner
 - **Animações:** Motion (`motion/react`, sucessora do Framer Motion) — sutil, respeitando prefers-reduced-motion. Variants e constantes em `src/animations/`; componentes reutilizáveis (Reveal, StaggerGroup/StaggerItem, HeroTitle, ParallaxLayer, AnimatedCounter, ScrollProgressBar) em `src/components/motion/`. Só nas páginas públicas (nunca no admin).
-- **Imagens:** URLs vindas da API (`imagemCapaUrl`, `fotos[].url`); configurar `images.remotePatterns` para o CDN.
+- **Imagens:** URLs vindas da API (`imagemCapaUrl`, `fotos[].url`); hosts liberados em `IMAGE_REMOTE_HOSTS`. A capa da corrida também pode ser enviada do aparelho no admin (`CoverUploadField`): o navegador reduz para até 1920 px em JPEG (sem metadados), a action `uploadEventCoverAction` confere os bytes e guarda no Vercel Blob (`src/server/storage/image-storage.ts`), e a URL pública vai no mesmo `imagemCapaUrl`. O host da loja é liberado sozinho a partir de `BLOB_READ_WRITE_TOKEN`/`BLOB_STORE_ID`; sem elas, a action avisa que o envio não foi ativado. No mock a URL é fictícia.
 - **Deploy:** Vercel
 
 ---
@@ -550,6 +550,7 @@ O rate limit do backend vale por IP. Como as chamadas saem do servidor do Next, 
 API_URL=http://localhost:3000        # Backend VertexMove (sem /api/v1)
 API_TIMEOUT_MS=10000
 BFF_SHARED_SECRET=                   # Opcional, mín. 32 chars, só servidor: vira o header X-BFF-Secret em toda chamada à API
+BLOB_READ_WRITE_TOKEN=               # Fotos enviadas pelo admin (Vercel Blob); criada pela Vercel ao conectar a loja. Exige novo build
 STORE_ENABLED=true                   # false mostra "Loja em breve" até o lançamento da loja
 NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_WHATSAPP_NUMBER=

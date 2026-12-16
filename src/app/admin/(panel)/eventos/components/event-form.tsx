@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
-import { useRef } from "react"
-import { useForm } from "react-hook-form"
+import { useRef, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 
 import { createAdminEventAction, updateAdminEventAction } from "@/app/actions/admin-events"
 import { FormTextField } from "@/components/admin"
@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/utils/query-keys"
 import { slugify } from "@/lib/utils/slugify"
 import { adminEventFormSchema, type AdminEventFormData, type AdminEventFormInput } from "@/lib/validations/admin-event.schema"
 
+import { CoverUploadField } from "./cover-upload-field"
 import { EventFormSection } from "./event-form-section"
 
 interface EventFormProps {
@@ -35,6 +36,9 @@ export function EventForm({ defaultValues, eventId, readOnly = false }: EventFor
     resolver: zodResolver(adminEventFormSchema),
     defaultValues,
   })
+
+  const coverUrl = useWatch({ control: form.control, name: "imagemCapaUrl" })
+  const [isUploadingCover, setIsUploadingCover] = useState(false)
 
   const { onSubmit, isBusy } = useAdminFormSubmit(form, {
     submit: (values) => (eventId === undefined ? createAdminEventAction(values) : updateAdminEventAction(eventId, values)),
@@ -135,11 +139,17 @@ export function EventForm({ defaultValues, eventId, readOnly = false }: EventFor
         </EventFormSection>
 
         <EventFormSection legend="Imagens">
+          <CoverUploadField
+            value={coverUrl}
+            onChange={(url) => form.setValue("imagemCapaUrl", url, { shouldDirty: true, shouldValidate: true })}
+            onUploadingChange={setIsUploadingCover}
+            disabled={readOnly || isBusy}
+          />
           <FormTextField
             idPrefix="event"
             control={form.control}
             name="imagemCapaUrl"
-            label="URL da imagem de capa (opcional)"
+            label="Ou cole o endereço da imagem (opcional)"
             type="url"
             inputMode="url"
             placeholder="https://"
@@ -157,7 +167,7 @@ export function EventForm({ defaultValues, eventId, readOnly = false }: EventFor
       </fieldset>
 
       {!readOnly && (
-        <Button type="submit" size="xl" disabled={isBusy} className="w-full sm:w-fit">
+        <Button type="submit" size="xl" disabled={isBusy || isUploadingCover} className="w-full sm:w-fit">
           {isBusy ? "Salvando..." : eventId === undefined ? "Cadastrar corrida" : "Salvar alterações"}
         </Button>
       )}

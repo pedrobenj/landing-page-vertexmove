@@ -26,6 +26,9 @@ const serverEnvSchema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(32, "Use pelo menos 32 caracteres.").optional(),
   ),
+  /** Fotos enviadas pelo admin (Vercel Blob): a Vercel cria uma ou as duas ao conectar a loja. Só servidor. */
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  BLOB_STORE_ID: z.string().optional(),
   IMAGE_REMOTE_HOSTS: z
     .string()
     .optional()
