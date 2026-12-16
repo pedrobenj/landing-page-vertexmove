@@ -1,14 +1,13 @@
 import { Eye, Pencil } from "lucide-react"
 import Link from "next/link"
 
+import { LinkPendingIndicator } from "@/components/admin"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { PRODUCT_TYPE_LABEL } from "@/enums/product-type.enum"
 import { formatCurrency, getTotalStock } from "@/lib/utils"
 import type { StoreProduct } from "@/types/store-product.interface"
-
-import { ProductLinkPendingIndicator } from "./product-link-pending-indicator"
 
 interface ProductsTableRowProps {
   product: StoreProduct
@@ -44,7 +43,7 @@ export function ProductsTableRow({ product, canManage }: ProductsTableRowProps) 
         <Button asChild variant="outline" size="sm">
           <Link href={`/admin/loja/produtos/${product.id}`} aria-label={`${actionLabel} ${product.name}`}>
             <Icon aria-hidden="true" /> {actionLabel}
-            <ProductLinkPendingIndicator />
+            <LinkPendingIndicator />
           </Link>
         </Button>
       </TableCell>

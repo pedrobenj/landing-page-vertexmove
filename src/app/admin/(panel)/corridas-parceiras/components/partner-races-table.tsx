@@ -51,11 +51,11 @@ export async function PartnerRacesTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>Corrida</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Cupom</TableHead>
-                <TableHead>Ordem</TableHead>
+                <TableHead className="hidden sm:table-cell">Data</TableHead>
+                <TableHead className="hidden sm:table-cell">Cupom</TableHead>
+                <TableHead className="hidden sm:table-cell">Ordem</TableHead>
                 <TableHead>Status</TableHead>
-                {canManage && <TableHead className="text-right">Ações</TableHead>}
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -16,7 +16,9 @@ test.describe("Admin — corridas parceiras", () => {
     await page.getByRole("navigation", { name: "Menu do admin" }).getByRole("link", { name: "Corridas parceiras" }).click()
     await expect(page).toHaveURL(LIST_URL, NAVIGATION)
     await expect(page.getByRole("heading", { level: 1, name: "Corridas parceiras" })).toBeVisible()
-    await expect(page.getByRole("link", { name: "Corrida da Lagoa de Messejana" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Editar Corrida da Lagoa de Messejana" })).toBeVisible()
+    // O botão cabe na tela também no celular, sem rolar a tabela de lado.
+    await expect(page.getByRole("link", { name: /^Editar / }).first()).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole("button", { name: "Desativar Corrida da Lagoa de Messejana" })).toBeVisible()
   })
 
@@ -42,7 +44,7 @@ test.describe("Admin — corridas parceiras", () => {
 
     await expect(page).toHaveURL(LIST_URL, { timeout: 30_000 })
     const row = page.getByRole("row").filter({ hasText: name })
-    await expect(row.getByText(`${coupon}`)).toBeVisible()
+    await expect(row.getByText(coupon).filter({ visible: true })).toBeVisible()
     await expect(row.getByText("Ativa", { exact: true })).toBeVisible()
 
     // A action invalida a tag `partner-races`: o site já mostra a corrida nova.
@@ -58,7 +60,7 @@ test.describe("Admin — corridas parceiras", () => {
     await page.getByLabel("Desconto (%)").fill("20")
     await page.getByRole("button", { name: "Salvar corrida parceira" }).click()
     await expect(page).toHaveURL(LIST_URL, { timeout: 30_000 })
-    await expect(row.getByText("20%")).toBeVisible()
+    await expect(row.getByText("20%").filter({ visible: true })).toBeVisible()
 
     // Desativar na lista: some do site.
     await row.getByRole("button", { name: `Desativar ${name}` }).click()
