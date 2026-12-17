@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import { expect, type Page, test } from "@playwright/test"
 
 import { loginAsAdmin } from "./helpers/admin-login"
+import { payInNewTab } from "./helpers/checkout"
 import { MOCK_ONLY } from "./helpers/mock-only"
 import { NAVIGATION_TIMEOUT, registerAthlete } from "./helpers/registration-flow"
 import { generateValidCpf, generateWhatsapp } from "./helpers/test-data"
@@ -78,9 +79,7 @@ test.describe("LGPD — solicitação do titular", () => {
     const name = `Titular Lgpd ${uniqueSuffix()}`
     // Inscrição paga: a anonimização é recusada com pagamento pendente.
     await registerAthlete(page, { name, birthDate: "10/05/1990", cpf, whatsapp: generateWhatsapp() })
-    await page.getByRole("button", { name: "Ir para o pagamento" }).click()
-    await page.getByRole("button", { name: /Aprovar pagamento/ }).click()
-    await expect(page.getByRole("heading", { name: "Pagamento confirmado!" })).toBeVisible({ timeout: 30_000 })
+    await payInNewTab(page, page.getByRole("button", { name: "Ir para o pagamento" }))
     const protocol = await submitRequest(page, { name, cpf: formatCpf(cpf), type: "Eliminação dos dados" })
 
     await loginAsAdmin(page)

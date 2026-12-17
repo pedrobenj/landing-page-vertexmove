@@ -15,6 +15,7 @@ import {
 import { MaskedTextField } from "@/app/(public)/corridas/[slug]/inscricao/components/masked-text-field"
 import { Button } from "@/components/ui/button"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
+import { useCheckoutTab, usePayingInOtherTab } from "@/hooks/use-checkout-tab"
 import { downloadBase64File, formatDateInput } from "@/lib/utils"
 import { receiptVerificationSchema, type ReceiptVerificationInput } from "@/lib/validations/receipt.schema"
 import type { RegistrationReceipt } from "@/types/api/registration-receipt.interface"
@@ -27,6 +28,8 @@ interface RegistrationReceiptPanelProps {
   onBusyChange: (busy: boolean) => void
 }
 
+/** Intervalo mínimo entre as buscas ao voltar para a aba. */
+const REFRESH_INTERVAL_MS = 15_000
 const NETWORK_ERROR = "Verifique sua conexão e tente de novo."
 
 /**
@@ -69,23 +72,29 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
     onError: () => toast.error("Não foi possível gerar o comprovante", { description: NETWORK_ERROR }),
   })
 
-  // Sucesso = sai para o Mercado Pago: o botão segue desabilitado até a navegação acontecer.
-  const [isRedirecting, setIsRedirecting] = useState(false)
-  const pay = useMutation({
-    mutationFn: startReceiptCheckoutAction,
-    gcTime: 0,
-    onSuccess: (response) => {
-      if (response.status === 201 && response.data) {
-        setIsRedirecting(true)
-        window.location.assign(response.data.checkoutUrl)
-        return
-      }
-      toast.error(response.title ?? "Não foi possível abrir o pagamento", { description: response.error })
-    },
-    onError: () => toast.error("Não foi possível abrir o pagamento", { description: NETWORK_ERROR }),
-  })
+  const { start, isOpening: isPaying } = useCheckoutTab()
+  const code = receipt?.codigo ?? ""
+  const payingInOtherTab = usePayingInOtherTab(code, receipt !== null && receipt.status !== REGISTRATION_STATUS.PENDING)
 
-  const isPaying = pay.isPending || isRedirecting
+  // Voltou para esta aba depois de pagar na outra: busca o status de novo. Sem polling: este aparelho pode não ter
+  // o acesso da inscrição, e a consulta por referência tem limite baixo de tentativas no backend.
+  useEffect(() => {
+    if (!payingInOtherTab) return
+    let lastCheck = 0
+    async function refresh() {
+      if (document.visibilityState !== "visible" || Date.now() - lastCheck < REFRESH_INTERVAL_MS) return
+      lastCheck = Date.now()
+      const response = await getRegistrationReceiptAction({ referencia, dataNascimento: birthDate }).catch(() => null)
+      if (response?.data) setReceipt(response.data)
+    }
+    window.addEventListener("focus", refresh)
+    document.addEventListener("visibilitychange", refresh)
+    return () => {
+      window.removeEventListener("focus", refresh)
+      document.removeEventListener("visibilitychange", refresh)
+    }
+  }, [payingInOtherTab, referencia, birthDate])
+
   const isBusy = verify.isPending || download.isPending || isPaying
   useEffect(() => onBusyChange(isBusy), [isBusy, onBusyChange])
 
@@ -93,6 +102,12 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
     return (
       <div className="flex flex-col gap-6">
         <RegistrationReceiptDetails receipt={receipt} />
+        {payingInOtherTab && (
+          <p role="status" className="rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
+            <strong className="block">Conclua o pagamento na outra aba</strong>
+            Depois de pagar, volte para cá: o status da inscrição é atualizado.
+          </p>
+        )}
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           {receipt.status === REGISTRATION_STATUS.PENDING && (
             <Button
@@ -101,10 +116,11 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
               size="lg"
               className="w-full sm:w-auto"
               disabled={isPaying}
-              onClick={() => pay.mutate({ referencia, dataNascimento: birthDate })}
+              onClick={() => void start({ code, request: () => startReceiptCheckoutAction({ referencia, dataNascimento: birthDate }) })}
             >
               <CreditCard aria-hidden="true" />
-              {isPaying ? "Abrindo pagamento..." : "Pagar agora"}
+              {isPaying ? "Abrindo pagamento..." : payingInOtherTab ? "Abrir o pagamento de novo" : "Pagar agora"}
+              {!isPaying && <span className="sr-only"> (abre em nova aba)</span>}
             </Button>
           )}
           <Button

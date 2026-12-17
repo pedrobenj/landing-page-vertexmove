@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test"
 
+import { payInNewTab } from "./checkout"
+
 const ORDER_URL = /\/pedido\/VTX-P-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/
 
 /** Coloca o produto no carrinho (tamanho opcional). */
@@ -28,9 +30,6 @@ export async function placeOrder(page: Page): Promise<string> {
 /** Pedido pago no checkout simulado; termina na página do pedido. */
 export async function createPaidOrder(page: Page): Promise<string> {
   const code = await placeOrder(page)
-  await page.getByRole("button", { name: "Pagar agora" }).click()
-  await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 20_000 })
-  await page.getByRole("button", { name: /Aprovar pagamento/ }).click()
-  await expect(page.getByRole("heading", { name: "Pagamento confirmado!" })).toBeVisible({ timeout: 30_000 })
+  await payInNewTab(page, page.getByRole("button", { name: "Pagar agora" }), code)
   return code
 }

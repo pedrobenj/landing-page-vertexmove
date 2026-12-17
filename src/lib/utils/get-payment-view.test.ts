@@ -34,6 +34,15 @@ describe("getPaymentView", () => {
     expect(getPaymentView({ details, awaitingConfirmation: true, pollingExpired: false })).toBe("awaiting-payment")
   })
 
+  it("com o Mercado Pago em outra aba, espera por ela até a inscrição se resolver", () => {
+    const rejected = { status: REGISTRATION_STATUS.PENDING, pagamento: { status: PAYMENT_STATUS.REJECTED } }
+    const confirmed = { status: REGISTRATION_STATUS.CONFIRMED, pagamento: { status: PAYMENT_STATUS.APPROVED } }
+    const input = { awaitingConfirmation: false, pollingExpired: false, payingInOtherTab: true }
+    expect(getPaymentView({ details: pending, ...input })).toBe("paying-in-other-tab")
+    expect(getPaymentView({ details: rejected, ...input })).toBe("paying-in-other-tab")
+    expect(getPaymentView({ details: confirmed, ...input })).toBe("confirmed")
+  })
+
   it("fora do retorno, pendente aguarda pagamento", () => {
     const details = { status: REGISTRATION_STATUS.PENDING, pagamento: { status: PAYMENT_STATUS.PENDING } }
     expect(getPaymentView({ details, awaitingConfirmation: false, pollingExpired: false })).toBe("awaiting-payment")

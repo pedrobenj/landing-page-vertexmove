@@ -5,6 +5,7 @@ import type { RegistrationDetails } from "@/types/api/registration-details.inter
 /** Tela de pagamento a mostrar para a inscrição (§7 do CLAUDE.md, "Retorno"). */
 export type PaymentView =
   | "confirmed" // inscrição paga
+  | "paying-in-other-tab" // o Mercado Pago está aberto em outra aba e esta espera
   | "confirming" // voltou do Checkout Pro e o webhook ainda não confirmou
   | "not-confirmed-yet" // o polling acabou sem confirmação
   | "awaiting-payment" // pendente: Pix gerado e não pago, ou ainda não foi ao checkout
@@ -17,6 +18,8 @@ interface PaymentViewInput {
   awaitingConfirmation: boolean
   /** A janela de polling acabou. */
   pollingExpired: boolean
+  /** O checkout foi aberto em outra aba por esta página. */
+  payingInOtherTab?: boolean
 }
 
 const FAILED_PAYMENT_STATUSES = new Set<string>([
@@ -25,9 +28,11 @@ const FAILED_PAYMENT_STATUSES = new Set<string>([
   PAYMENT_STATUS.EXPIRED,
 ])
 
-export function getPaymentView({ details, awaitingConfirmation, pollingExpired }: PaymentViewInput): PaymentView {
+export function getPaymentView({ details, awaitingConfirmation, pollingExpired, payingInOtherTab = false }: PaymentViewInput): PaymentView {
   if (details.status === REGISTRATION_STATUS.CONFIRMED) return "confirmed"
   if (details.status !== REGISTRATION_STATUS.PENDING) return "closed"
+  // Vale mesmo com a tentativa anterior recusada: a nova está em andamento na outra aba.
+  if (payingInOtherTab) return "paying-in-other-tab"
   if (details.pagamento && FAILED_PAYMENT_STATUSES.has(details.pagamento.status)) return "payment-failed"
   // Pix gerado e não pago: o webhook já disse "pendente".
   if (details.pagamento?.status === PAYMENT_STATUS.PENDING) return "awaiting-payment"

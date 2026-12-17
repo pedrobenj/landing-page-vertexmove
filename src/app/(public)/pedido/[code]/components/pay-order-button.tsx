@@ -1,45 +1,42 @@
 "use client"
 
 import { ArrowRight, Loader2 } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
 
 import { startStoreCheckoutAction } from "@/app/actions/store-payment"
 import { Button } from "@/components/ui/button"
+import { useCheckoutTab } from "@/hooks/use-checkout-tab"
 import { useHydrated } from "@/hooks/use-hydrated"
 
 interface PayOrderButtonProps {
   code: string
   label?: string
+  /** `false` na volta do Mercado Pago: tenta de novo na mesma aba. */
+  newTab?: boolean
 }
 
 /**
- * Pede ao backend o link do Checkout Pro do pedido e redireciona para o Mercado Pago. A action só devolve
+ * Pede ao backend o link do Checkout Pro do pedido e abre o Mercado Pago em outra aba. A action só devolve
  * links do Mercado Pago (validados no servidor); o front nunca monta a URL.
  */
-export function PayOrderButton({ code, label = "Pagar agora" }: PayOrderButtonProps) {
-  const [isRedirecting, setIsRedirecting] = useState(false)
+export function PayOrderButton({ code, label = "Pagar agora", newTab = true }: PayOrderButtonProps) {
+  const { start, isOpening } = useCheckoutTab()
   // A página do pedido chega pronta do servidor (às vezes por carregamento completo, na volta do
   // pagamento): sem esperar a hidratação, um clique rápido caía num botão ainda sem handler.
   const hydrated = useHydrated()
 
-  async function handleClick() {
-    setIsRedirecting(true)
-    const response = await startStoreCheckoutAction(code)
-    if (!response.data) {
-      toast.error(response.title, { description: response.error })
-      setIsRedirecting(false)
-      return
-    }
-    // Continua "carregando" até a página do Mercado Pago abrir.
-    window.location.assign(response.data.checkoutUrl)
-  }
-
   return (
-    <Button type="button" variant="cta" size="xl" className="w-full normal-case tracking-normal sm:w-auto" disabled={!hydrated || isRedirecting} onClick={handleClick}>
-      {isRedirecting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-      {isRedirecting ? "Abrindo o Mercado Pago…" : label}
-      {!isRedirecting && <ArrowRight aria-hidden="true" />}
+    <Button
+      type="button"
+      variant="cta"
+      size="xl"
+      className="w-full normal-case tracking-normal sm:w-auto"
+      disabled={!hydrated || isOpening}
+      onClick={() => void start({ code, newTab, request: () => startStoreCheckoutAction(code) })}
+    >
+      {isOpening ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
+      {isOpening ? "Abrindo o Mercado Pago…" : label}
+      {newTab && !isOpening && <span className="sr-only"> (abre em nova aba)</span>}
+      {!isOpening && <ArrowRight aria-hidden="true" />}
     </Button>
   )
 }

@@ -1,34 +1,29 @@
 "use client"
 
 import { ArrowRight, Loader2 } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
 
 import { startRegistrationCheckoutAction } from "@/app/actions/registration-payment"
 import { Button } from "@/components/ui/button"
+import { useCheckoutTab } from "@/hooks/use-checkout-tab"
 
 interface PayNowButtonProps {
   code: string
   label?: string
+  /** `false` na volta do Mercado Pago: tenta de novo na mesma aba. */
+  newTab?: boolean
+  /** O pagamento abriu em outra aba, e esta continua aqui. */
+  onOpened?: () => void
 }
 
 /**
- * Pede ao backend o link do Checkout Pro e redireciona para o Mercado Pago. A action só devolve links
+ * Pede ao backend o link do Checkout Pro e abre o Mercado Pago em outra aba. A action só devolve links
  * do Mercado Pago (validados no servidor); o front nunca monta a URL.
  */
-export function PayNowButton({ code, label = "Pagar agora" }: PayNowButtonProps) {
-  const [isRedirecting, setIsRedirecting] = useState(false)
+export function PayNowButton({ code, label = "Pagar agora", newTab = true, onOpened }: PayNowButtonProps) {
+  const { start, isOpening } = useCheckoutTab()
 
   async function handleClick() {
-    setIsRedirecting(true)
-    const response = await startRegistrationCheckoutAction(code)
-    if (!response.data) {
-      toast.error(response.title, { description: response.error })
-      setIsRedirecting(false)
-      return
-    }
-    // Continua "carregando" até a página do Mercado Pago abrir.
-    window.location.assign(response.data.checkoutUrl)
+    if (await start({ code, newTab, request: () => startRegistrationCheckoutAction(code) })) onOpened?.()
   }
 
   return (
@@ -37,12 +32,13 @@ export function PayNowButton({ code, label = "Pagar agora" }: PayNowButtonProps)
       variant="cta"
       size="xl"
       className="w-full normal-case tracking-normal sm:w-auto"
-      disabled={isRedirecting}
+      disabled={isOpening}
       onClick={handleClick}
     >
-      {isRedirecting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-      {isRedirecting ? "Abrindo o Mercado Pago…" : label}
-      {!isRedirecting && <ArrowRight aria-hidden="true" />}
+      {isOpening ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
+      {isOpening ? "Abrindo o Mercado Pago…" : label}
+      {newTab && !isOpening && <span className="sr-only"> (abre em nova aba)</span>}
+      {!isOpening && <ArrowRight aria-hidden="true" />}
     </Button>
   )
 }

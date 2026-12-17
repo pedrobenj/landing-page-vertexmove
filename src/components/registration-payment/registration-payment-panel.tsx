@@ -40,7 +40,7 @@ interface ViewContent {
   actions: ReactNode
 }
 
-function getViewContent(view: PaymentView, details: RegistrationDetails): ViewContent {
+function getViewContent(view: PaymentView, details: RegistrationDetails, newTab: boolean): ViewContent {
   const { codigo, evento } = details
   switch (view) {
     case "confirmed":
@@ -54,6 +54,16 @@ function getViewContent(view: PaymentView, details: RegistrationDetails): ViewCo
             <Link href={evento.slug ? `/corridas/${evento.slug}` : "/#corridas"}>Ver a corrida</Link>
           </Button>
         ),
+      }
+    case "paying-in-other-tab":
+      return {
+        icon: Loader2,
+        iconClassName: "animate-spin",
+        title: "Conclua o pagamento na outra aba",
+        description:
+          "O Mercado Pago abriu em uma nova aba. Assim que o pagamento for aprovado, esta página mostra a confirmação sozinha. Se fechou a aba ou o pagamento não passou, abra de novo.",
+        tone: "waiting",
+        actions: <PayNowButton code={codigo} label="Abrir o pagamento de novo" />,
       }
     case "confirming":
       return {
@@ -78,7 +88,7 @@ function getViewContent(view: PaymentView, details: RegistrationDetails): ViewCo
         title: "Aguardando pagamento",
         description: "Sua vaga está reservada. Pague com Pix ou cartão pelo Mercado Pago para garantir a inscrição.",
         tone: "waiting",
-        actions: <PayNowButton code={codigo} />,
+        actions: <PayNowButton code={codigo} newTab={newTab} />,
       }
     case "payment-failed":
       return {
@@ -86,7 +96,7 @@ function getViewContent(view: PaymentView, details: RegistrationDetails): ViewCo
         title: "Pagamento não aprovado",
         description: "O Mercado Pago não aprovou o pagamento. Você pode tentar de novo com Pix ou outro cartão.",
         tone: "warning",
-        actions: <PayNowButton code={codigo} label="Tentar novamente" />,
+        actions: <PayNowButton code={codigo} label="Tentar novamente" newTab={newTab} />,
       }
     case "closed":
       return {
@@ -101,7 +111,7 @@ function getViewContent(view: PaymentView, details: RegistrationDetails): ViewCo
 
 /** Status e pagamento (Checkout Pro) da inscrição: retorno do Mercado Pago e `/inscricao/[code]`. */
 export function RegistrationPaymentPanel({ code, awaitingConfirmation = false }: RegistrationPaymentPanelProps) {
-  const { data, error, isPending, refetch, isRefetching, pollingExpired } = useRegistrationPayment(code, awaitingConfirmation)
+  const { data, error, isPending, refetch, isRefetching, pollingExpired, payingInOtherTab } = useRegistrationPayment(code, awaitingConfirmation)
 
   const heading = (
     <SectionHeading as="h1" id="inscricao-title" eyebrow={`Inscrição ${code}`} title="Sua inscrição" />
@@ -150,8 +160,9 @@ export function RegistrationPaymentPanel({ code, awaitingConfirmation = false }:
     )
   }
 
-  const view = getPaymentView({ details: data, awaitingConfirmation, pollingExpired })
-  const content = getViewContent(view, data)
+  const view = getPaymentView({ details: data, awaitingConfirmation, pollingExpired, payingInOtherTab })
+  // Esta já é a aba que voltou do Mercado Pago: tentar de novo não abre mais uma.
+  const content = getViewContent(view, data, !awaitingConfirmation)
 
   return (
     <>

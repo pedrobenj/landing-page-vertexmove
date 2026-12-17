@@ -318,7 +318,7 @@ O backend é a autoridade. O front **valida para UX** e **nunca** calcula preço
    - `notification_url` → webhook **do backend**
    - meios: Pix e cartão; **excluir boleto** (compensação demora mais que a reserva da vaga)
    - `expires` / `date_of_expiration` alinhados ao prazo de reserva da inscrição pendente
-2. O front redireciona com `window.location.assign(checkoutUrl)` (validar que o host é `mercadopago.com.br`/`mercadopago.com` antes de redirecionar). Nunca montar a URL no front.
+2. O checkout abre em **outra aba** (`useCheckoutTab` + `src/lib/utils/checkout-tab.ts`): a aba é aberta no próprio clique, antes do `await`, e recebe a URL validada no servidor (`isAllowedCheckoutUrl`). A página de origem vai para `/inscricao/<codigo>` (ou fica no pedido), mostra "Conclua o pagamento na outra aba", consulta a cada 5 s e, quando o backend confirma, mostra "Pagamento confirmado!" e fecha a aba do Mercado Pago (no Pix ele nem sempre volta sozinho). Aba bloqueada (navegador do Instagram) → segue na mesma página. Na consulta por referência não há polling: atualiza ao voltar para a aba. Nunca montar a URL no front.
 3. **Retorno** (`/inscricao/retorno`): o Mercado Pago anexa `status`, `collection_status`, `payment_id` e `external_reference` na URL. **Não confiar nesses parâmetros**: exibir "Confirmando seu pagamento…" e consultar o status real no backend pelo código, com polling curto (ex.: a cada 3 s por até 1 min). Estados de tela:
    - `aprovado/pago` → sucesso, dados da prova e orientação de retirada de kit
    - `pendente` (Pix gerado e não pago) → "Aguardando pagamento" + botão "Pagar agora" (novo link)

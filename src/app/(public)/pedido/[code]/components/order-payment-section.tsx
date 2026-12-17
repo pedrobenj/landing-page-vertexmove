@@ -27,7 +27,7 @@ interface OrderPaymentSectionProps {
 /** Pagamento do pedido: "Pagar agora" (Checkout Pro), a confirmação na volta do Mercado Pago e o resultado. */
 export function OrderPaymentSection({ code, status: initialStatus, expiresAt, awaitingConfirmation, checkoutFailed }: OrderPaymentSectionProps) {
   const router = useRouter()
-  const { status, pollingExpired } = useStoreOrderStatus(code, initialStatus, awaitingConfirmation && !checkoutFailed)
+  const { status, pollingExpired, payingInOtherTab } = useStoreOrderStatus(code, initialStatus, awaitingConfirmation && !checkoutFailed)
 
   // Tira do histórico os parâmetros do Mercado Pago, sem navegar (§7, item 5).
   useEffect(() => {
@@ -39,7 +39,7 @@ export function OrderPaymentSection({ code, status: initialStatus, expiresAt, aw
     if (status !== initialStatus) router.refresh()
   }, [status, initialStatus, router])
 
-  const view = getOrderPaymentView({ status, awaitingConfirmation, pollingExpired, checkoutFailed })
+  const view = getOrderPaymentView({ status, awaitingConfirmation, pollingExpired, checkoutFailed, payingInOtherTab })
   const reservation = expiresAt ? `Os itens ficam reservados até ${formatDateTimeSafe(expiresAt)}.` : ""
 
   switch (view) {
@@ -47,6 +47,19 @@ export function OrderPaymentSection({ code, status: initialStatus, expiresAt, aw
       return (
         <PaymentStateCard icon={Clock} tone="waiting" title="Pague para garantir seus itens" description={`Pix ou cartão, pelo Mercado Pago. ${reservation}`.trim()}>
           <PayOrderButton code={code} />
+        </PaymentStateCard>
+      )
+    case "paying-in-other-tab":
+      return (
+        <PaymentStateCard
+          live
+          icon={Loader2}
+          iconClassName="animate-spin"
+          tone="waiting"
+          title="Conclua o pagamento na outra aba"
+          description="O Mercado Pago abriu em uma nova aba. Assim que o pagamento for aprovado, esta página mostra a confirmação sozinha. Se fechou a aba ou o pagamento não passou, abra de novo."
+        >
+          <PayOrderButton code={code} label="Abrir o pagamento de novo" />
         </PaymentStateCard>
       )
     case "confirming":
@@ -69,7 +82,7 @@ export function OrderPaymentSection({ code, status: initialStatus, expiresAt, aw
           title="Ainda não recebemos a confirmação"
           description={`Se você já pagou, a confirmação pode levar alguns minutos: atualize esta página em instantes. Se não concluiu o pagamento, tente de novo. ${reservation}`.trim()}
         >
-          <PayOrderButton code={code} label="Tentar novamente" />
+          <PayOrderButton code={code} label="Tentar novamente" newTab={false} />
         </PaymentStateCard>
       )
     case "payment-failed":
@@ -81,7 +94,7 @@ export function OrderPaymentSection({ code, status: initialStatus, expiresAt, aw
           title="Pagamento não aprovado"
           description={`O Mercado Pago não aprovou o pagamento. Tente de novo com outro meio. ${reservation}`.trim()}
         >
-          <PayOrderButton code={code} label="Tentar novamente" />
+          <PayOrderButton code={code} label="Tentar novamente" newTab={false} />
         </PaymentStateCard>
       )
     case "paid":

@@ -1,6 +1,6 @@
 import { ORDER_STATUS } from "@/enums/order-status.enum"
 
-export type OrderPaymentView = "awaiting-payment" | "confirming" | "not-confirmed-yet" | "payment-failed" | "paid" | "expired"
+export type OrderPaymentView = "awaiting-payment" | "paying-in-other-tab" | "confirming" | "not-confirmed-yet" | "payment-failed" | "paid" | "expired"
 
 interface OrderPaymentViewInput {
   status: ORDER_STATUS
@@ -10,6 +10,8 @@ interface OrderPaymentViewInput {
   pollingExpired: boolean
   /** O Mercado Pago voltou dizendo que o pagamento não foi aprovado (só para a UX: nada é confirmado por isso). */
   checkoutFailed?: boolean
+  /** O checkout foi aberto em outra aba por esta página. */
+  payingInOtherTab?: boolean
 }
 
 /** Bloco de pagamento da página do pedido. Os demais status (retirada, cancelado…) só mostram o selo. */
@@ -18,10 +20,12 @@ export function getOrderPaymentView({
   awaitingConfirmation,
   pollingExpired,
   checkoutFailed = false,
+  payingInOtherTab = false,
 }: OrderPaymentViewInput): OrderPaymentView | null {
   if (status === ORDER_STATUS.PAID) return "paid"
   if (status === ORDER_STATUS.EXPIRED) return "expired"
   if (status !== ORDER_STATUS.PENDING) return null
+  if (payingInOtherTab) return "paying-in-other-tab"
   if (!awaitingConfirmation) return "awaiting-payment"
   if (checkoutFailed) return "payment-failed"
   return pollingExpired ? "not-confirmed-yet" : "confirming"

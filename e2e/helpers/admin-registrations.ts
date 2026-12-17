@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test"
 
+import { payInNewTab } from "./checkout"
 import { NAVIGATION_TIMEOUT, registerAthlete } from "./registration-flow"
 import { generateValidCpf, generateWhatsapp } from "./test-data"
 
@@ -18,10 +19,7 @@ export async function createPaidRegistration(page: Page, { pcd = false }: { pcd?
     whatsapp: generateWhatsapp(),
     pcd,
   })
-  await page.getByRole("button", { name: "Ir para o pagamento" }).click()
-  await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: NAVIGATION_TIMEOUT })
-  await page.getByRole("button", { name: /Aprovar pagamento/ }).click()
-  await expect(page.getByRole("heading", { name: "Pagamento confirmado!" })).toBeVisible({ timeout: 30_000 })
+  await payInNewTab(page, page.getByRole("button", { name: "Ir para o pagamento" }), code.trim())
   return code.trim()
 }
 

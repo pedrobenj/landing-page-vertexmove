@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { openCheckout } from "./helpers/checkout"
 import { chooseOption, registerAthlete } from "./helpers/registration-flow"
 import { generateValidCpf, generateWhatsapp } from "./helpers/test-data"
 
@@ -69,8 +70,11 @@ test.describe("Consulta de inscrição", () => {
     const code = (await dialog.getByTestId("receipt-code").textContent())?.trim()
     expect(code).toMatch(/^VX-\d{4}-\d{8}$/)
 
-    await dialog.getByRole("button", { name: "Pagar agora" }).click()
-    await expect(other).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 15_000 })
+    // O checkout simulado exige o cookie da inscrição; aqui importa a aba nova e a espera nesta.
+    const checkout = await openCheckout(other, dialog.getByRole("button", { name: "Pagar agora" }), code)
+    await expect(dialog.getByText("Conclua o pagamento na outra aba")).toBeVisible()
+    await expect(dialog.getByRole("button", { name: "Abrir o pagamento de novo" })).toBeEnabled()
+    await checkout.close()
     await otherDevice.close()
   })
 

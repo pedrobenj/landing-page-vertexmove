@@ -2,6 +2,7 @@
 
 import { ArrowRight, CircleCheckBig, Clock, Search, TicketX } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 
 import { EmptyState } from "@/components/feedback"
@@ -21,6 +22,7 @@ import { CopyCodeButton } from "./copy-code-button"
  * página perde a confirmação — por isso o destaque para guardar o código e o link para a consulta.
  */
 export function RegistrationConfirmation() {
+  const router = useRouter()
   const confirmation = useRegistrationFormStore((state) => state.confirmation)
   const kitPickup = useRegistrationFormStore((state) => state.confirmationKitPickup)
   const reset = useRegistrationFormStore((state) => state.reset)
@@ -117,7 +119,7 @@ export function RegistrationConfirmation() {
           <p className="text-muted-foreground">
             Sua vaga está reservada. Pague com Pix ou cartão pelo Mercado Pago para garantir a inscrição.
           </p>
-          <PayNowButton code={codigo} label="Ir para o pagamento" />
+          <PayNowButton code={codigo} label="Ir para o pagamento" onOpened={() => router.push(`/inscricao/${codigo}`)} />
         </section>
       </div>
 

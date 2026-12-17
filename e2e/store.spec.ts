@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { openCheckout, payInNewTab } from "./helpers/checkout"
 import { addToCart, placeOrder } from "./helpers/store-order"
 
 // Produtos criados pelo e2e do admin (admin-store.spec.ts) entram no mesmo catálogo mock
@@ -84,12 +85,7 @@ test.describe("Loja", () => {
     test.slow()
     const code = await placeOrder(page)
     await expect(page.getByRole("heading", { name: "Pague para garantir seus itens" })).toBeVisible()
-    await page.getByRole("button", { name: "Pagar agora" }).click()
-    await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 20_000 })
-    await page.getByRole("button", { name: /Aprovar pagamento/ }).click()
-
-    // O webhook simulado demora ~4 s: a página mostra "Confirmando…" e o polling traz a confirmação.
-    await expect(page.getByRole("heading", { name: "Pagamento confirmado!" })).toBeVisible({ timeout: 30_000 })
+    await payInNewTab(page, page.getByRole("button", { name: "Pagar agora" }), code)
     await expect(page).toHaveURL(`/pedido/${code}`)
     await expect(page.getByText("Pago", { exact: true })).toBeVisible()
   })
@@ -97,13 +93,13 @@ test.describe("Loja", () => {
   test("pagamento recusado oferece nova tentativa", async ({ page }) => {
     test.slow()
     const code = await placeOrder(page)
-    await page.getByRole("button", { name: "Pagar agora" }).click()
-    await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 20_000 })
-    await page.getByRole("button", { name: /Recusar/ }).click()
+    const checkout = await openCheckout(page, page.getByRole("button", { name: "Pagar agora" }), code)
+    await expect(page.getByRole("heading", { name: "Conclua o pagamento na outra aba" })).toBeVisible()
+    await checkout.getByRole("button", { name: /Recusar/ }).click()
 
-    await expect(page.getByRole("heading", { name: "Pagamento não aprovado" })).toBeVisible({ timeout: 20_000 })
-    await page.getByRole("button", { name: "Tentar novamente" }).click()
-    await expect(page).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 20_000 })
+    await expect(checkout.getByRole("heading", { name: "Pagamento não aprovado" })).toBeVisible({ timeout: 20_000 })
+    await checkout.getByRole("button", { name: "Tentar novamente" }).click()
+    await expect(checkout).toHaveURL(`/dev/checkout-pro/${code}`, { timeout: 20_000 })
   })
 
   test("filtro por categoria: Todos + tipos", async ({ page }) => {
