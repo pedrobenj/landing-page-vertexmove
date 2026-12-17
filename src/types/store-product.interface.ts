@@ -4,6 +4,8 @@ export interface StoreVariant {
   id: string
   label: string
   stock: number
+  /** centavos; preço próprio do tamanho (ex.: XG1). Sem ele, vale o do produto (`getVariantPrice`). */
+  price?: number
 }
 
 export interface StoreProduct {

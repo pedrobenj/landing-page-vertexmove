@@ -52,7 +52,7 @@ const newProduct = (overrides: Partial<ProductFormData> = {}): ProductFormData =
   isActive: true,
   isFeatured: false,
   imageUrl: "",
-  variants: [{ label: "U", stock: 3 }],
+  variants: [{ label: "U", stock: 3, price: null }],
   ...overrides,
 })
 
@@ -140,7 +140,7 @@ describe("endpoints da loja", () => {
     const created = await store.saveAdminProduct(newProduct())
     expect(await store.getAdminProduct(created.id)).toMatchObject({ name: "Viseira Vertex", isActive: true })
     const edited = await store.saveAdminProduct(
-      newProduct({ name: "Viseira Nova", variants: [{ id: created.variants[0].id, label: "U", stock: 5, originalStock: 3 }] }),
+      newProduct({ name: "Viseira Nova", variants: [{ id: created.variants[0].id, label: "U", stock: 5, price: null, originalStock: 3 }] }),
       created.id,
     )
     expect(edited).toMatchObject({ name: "Viseira Nova", variants: [{ label: "U", stock: 5 }] })

@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { PRODUCT_TYPE, PRODUCT_TYPE_LABEL } from "@/enums/product-type.enum"
 import { useAdminFormSubmit } from "@/hooks/use-admin-form-submit"
 import { slugify } from "@/lib/utils"
+import { PLUS_SIZES } from "@/lib/utils/product-form-values"
 import { applyShirtPreset, isPresetPhoto, SHIRT_PHOTO_PRESETS, type ShirtPhotoPreset } from "@/lib/utils/photo-presets"
 import { productFormSchema, type ProductFormData, type ProductFormInput } from "@/lib/validations/product.schema"
 
@@ -40,7 +41,8 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
   })
   const variants = useFieldArray({ control: form.control, name: "variants" })
   const variantsError = form.formState.errors.variants
-  const [type, imageUrl] = useWatch({ control: form.control, name: ["type", "imageUrl"] })
+  const [type, imageUrl, currentVariants] = useWatch({ control: form.control, name: ["type", "imageUrl", "variants"] })
+  const missingPlusSizes = PLUS_SIZES.filter(({ label }) => !currentVariants.some((variant) => variant.label.trim().toUpperCase() === label))
 
   const [isUploading, setIsUploading] = useState(false)
 
@@ -230,7 +232,10 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
       </FieldGroup>
 
       <FieldSet>
-        <FieldLegend>Tamanhos e estoque</FieldLegend>
+        <FieldLegend>Tamanhos, estoque e preço</FieldLegend>
+        <FieldDescription>
+          Deixe o preço do tamanho em branco para usar o preço do produto. Preencha só nos que custam diferente, como XG1 e XG2.
+        </FieldDescription>
         <ul className="flex flex-col gap-3">
           {variants.fields.map((variant, index) => (
             <VariantFieldRow
@@ -244,9 +249,16 @@ export function ProductForm({ defaultValues, productId, canManage = true }: Prod
           ))}
         </ul>
         <FieldError errors={[variantsError?.root, variantsError]} />
-        <Button type="button" variant="outline" className="w-fit" onClick={() => variants.append({ label: "", stock: "0" })}>
-          <Plus /> Adicionar tamanho
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => variants.append({ label: "", stock: "0", price: "" })}>
+            <Plus /> Adicionar tamanho
+          </Button>
+          {type === PRODUCT_TYPE.SHIRT && missingPlusSizes.length > 0 && (
+            <Button type="button" variant="outline" onClick={() => variants.append(missingPlusSizes, { shouldFocus: false })}>
+              <Plus /> Adicionar {missingPlusSizes.map(({ label }) => label).join(" e ")}
+            </Button>
+          )}
+        </div>
       </FieldSet>
 
       <FieldGroup>

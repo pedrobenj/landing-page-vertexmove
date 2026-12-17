@@ -11,6 +11,7 @@ export * from "./query-keys"
 export * from "./currency-input"
 export * from "./slugify"
 export * from "./get-first-name"
+export * from "./product-price"
 export * from "./product-stock"
 // generate-code usa node:crypto — importar direto do arquivo, somente no servidor.
 export * from "./truncate-text"

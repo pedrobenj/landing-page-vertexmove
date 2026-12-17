@@ -41,6 +41,7 @@ export function priceCart(items: ApiCartItem[], products: MockStoreProduct[]): A
     }
     if (quantidade <= 0) continue
 
+    const unitPrice = match.variant.precoCentavos ?? match.product.precoCentavos
     linhas.push({
       varianteId: match.variant.id,
       produtoId: match.product.id,
@@ -49,9 +50,9 @@ export function priceCart(items: ApiCartItem[], products: MockStoreProduct[]): A
       produtoTipo: match.product.tipo,
       varianteRotulo: match.variant.rotulo,
       fotoUrl: [...match.product.fotos].sort((a, b) => a.ordem - b.ordem)[0]?.url ?? null,
-      precoUnitarioCentavos: match.product.precoCentavos,
+      precoUnitarioCentavos: unitPrice,
       quantidade,
-      totalCentavos: match.product.precoCentavos * quantidade,
+      totalCentavos: unitPrice * quantidade,
       retirada: match.product.retirada,
     })
   }

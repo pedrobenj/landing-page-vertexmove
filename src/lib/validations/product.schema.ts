@@ -10,6 +10,21 @@ const stockSchema = z
   .transform(Number)
   .pipe(z.number().max(MAX_VARIANT_STOCK, "Estoque máximo de 100.000 unidades"))
 
+/** Preço próprio do tamanho: vazio = preço do produto (`null`). */
+const variantPriceSchema = z
+  .string()
+  .trim()
+  .default("")
+  .transform((value, ctx) => {
+    if (value === "") return null
+    const cents = parseCurrencyInput(value)
+    if (cents === null || cents <= 0 || cents > MAX_PRODUCT_PRICE_CENTS) {
+      ctx.addIssue({ code: "custom", message: "Preço inválido, ex: 70,00" })
+      return z.NEVER
+    }
+    return cents
+  })
+
 const variantSchema = z.object({
   id: z.string().optional(),
   label: z
@@ -19,6 +34,7 @@ const variantSchema = z.object({
     .min(1, "Informe o tamanho")
     .max(MAX_VARIANT_LABEL_LENGTH, `Tamanho com no máximo ${MAX_VARIANT_LABEL_LENGTH} caracteres`),
   stock: stockSchema,
+  price: variantPriceSchema,
   /** Estoque quando o formulário foi aberto (só tamanhos já salvos). O servidor aplica a diferença. */
   originalStock: stockSchema.optional(),
 })

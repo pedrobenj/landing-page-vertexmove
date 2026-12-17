@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { PRODUCT_TYPE_LABEL } from "@/enums/product-type.enum"
-import { formatCurrency, getTotalStock } from "@/lib/utils"
+import { formatProductPrice, getTotalStock } from "@/lib/utils"
 import type { StoreProduct } from "@/types/store-product.interface"
 
 interface ProductsTableRowProps {
@@ -27,11 +27,11 @@ export function ProductsTableRow({ product, canManage }: ProductsTableRowProps) 
         <p className="text-xs break-words text-muted-foreground">/{product.slug}</p>
         {/* No celular, preço e estoque entram aqui no lugar das colunas escondidas: o botão cabe na tela. */}
         <p className="text-xs text-muted-foreground tabular-nums sm:hidden">
-          {formatCurrency(product.price)} · {totalStock === 0 ? "Esgotado" : `${totalStock} em estoque`}
+          {formatProductPrice(product)} · {totalStock === 0 ? "Esgotado" : `${totalStock} em estoque`}
         </p>
       </TableCell>
       <TableCell className="hidden sm:table-cell">{PRODUCT_TYPE_LABEL[product.type]}</TableCell>
-      <TableCell className="hidden tabular-nums sm:table-cell">{formatCurrency(product.price)}</TableCell>
+      <TableCell className="hidden tabular-nums sm:table-cell">{formatProductPrice(product)}</TableCell>
       <TableCell className="hidden tabular-nums sm:table-cell">{totalStock === 0 ? <Badge variant="secondary">Esgotado</Badge> : totalStock}</TableCell>
       <TableCell>
         <div className="flex flex-col items-start gap-1 sm:flex-row">

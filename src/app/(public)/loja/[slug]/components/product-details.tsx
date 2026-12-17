@@ -3,7 +3,7 @@ import { MapPin } from "lucide-react"
 import { Chevron } from "@/components/brand"
 import { ProductImage, SoldOutBadge } from "@/components/store"
 import { PRODUCT_TYPE_LABEL } from "@/enums/product-type.enum"
-import { formatCurrency, isProductSoldOut } from "@/lib/utils"
+import { formatProductPrice, isProductSoldOut } from "@/lib/utils"
 import type { StoreProduct } from "@/types/store-product.interface"
 
 import { ProductPurchaseForm } from "./product-purchase-form"
@@ -33,12 +33,12 @@ export function ProductDetails({ product }: ProductDetailsProps) {
             {product.name}
           </h1>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="font-heading text-2xl font-black text-brand-navy-deep tabular-nums">{formatCurrency(product.price)}</p>
+            <p className="font-heading text-2xl font-black text-brand-navy-deep tabular-nums">{formatProductPrice(product)}</p>
             {isProductSoldOut(product) && <SoldOutBadge />}
           </div>
         </div>
         <p className="leading-relaxed text-muted-foreground">{product.description}</p>
-        <ProductPurchaseForm variants={product.variants} />
+        <ProductPurchaseForm product={product} />
         <p className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm text-muted-foreground">
           <MapPin className="mt-0.5 size-4 shrink-0 text-brand-green-text" aria-hidden="true" />
           <span>

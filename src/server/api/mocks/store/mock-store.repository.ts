@@ -213,13 +213,13 @@ export function createMockStoreRepository(seed: MockStoreProduct[]): MockStoreRe
           const saved = variant.id ? savedById.get(variant.id) : undefined
           if (!saved) {
             const previous = omittedByLabel.get(variant.rotulo.toUpperCase())
-            if (!previous) return { id: String(newId++), rotulo: variant.rotulo, estoque: variant.estoque }
+            if (!previous) return { id: String(newId++), rotulo: variant.rotulo, estoque: variant.estoque, precoCentavos: variant.precoCentavos }
             reactivated.add(previous.id)
-            return { id: previous.id, rotulo: variant.rotulo, estoque: variant.estoque }
+            return { id: previous.id, rotulo: variant.rotulo, estoque: variant.estoque, precoCentavos: variant.precoCentavos }
           }
           const estoque = saved.estoque + variant.estoque - (variant.estoqueOriginal ?? variant.estoque)
           if (estoque < 0) throw new StockChangedError()
-          return { id: saved.id, rotulo: variant.rotulo, estoque }
+          return { id: saved.id, rotulo: variant.rotulo, estoque, precoCentavos: variant.precoCentavos }
         })
 
         Object.assign(existing, fields)
@@ -235,7 +235,7 @@ export function createMockStoreRepository(seed: MockStoreProduct[]): MockStoreRe
         id: nextNumericId(products.map((product) => product.id)),
         ordem: products.length + 1,
         fotos: nextPhotos ?? [],
-        variantes: variantes.map((variant) => ({ id: String(newId++), rotulo: variant.rotulo, estoque: variant.estoque })),
+        variantes: variantes.map((variant) => ({ id: String(newId++), rotulo: variant.rotulo, estoque: variant.estoque, precoCentavos: variant.precoCentavos })),
       }
       products.push(created)
       return clone(created)

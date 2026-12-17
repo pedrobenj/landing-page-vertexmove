@@ -60,7 +60,7 @@ describe("rotas da loja no mock (contrato do backend)", () => {
     expect(Object.keys(products[0]).sort()).toEqual(
       ["descricao", "destaque", "fotos", "id", "nome", "precoCentavos", "retirada", "slug", "tipo", "variantes"].sort(),
     )
-    expect(products[0].variantes[0]).toEqual({ id: expect.stringMatching(/^\d+$/), rotulo: expect.any(String), estoque: expect.any(Number) })
+    expect(products[0].variantes[0]).toEqual({ id: expect.stringMatching(/^\d+$/), rotulo: expect.any(String), estoque: expect.any(Number), precoCentavos: null })
   })
 
   it("GET /loja/produtos/:slug: inativo, inexistente ou fora do formato → 404", async () => {

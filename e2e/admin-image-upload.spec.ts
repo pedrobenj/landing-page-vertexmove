@@ -38,7 +38,7 @@ test.describe("Admin — envio de fotos do aparelho", MOCK_ONLY, () => {
 
     await page.getByLabel("Nome").fill(name)
     await page.getByLabel("Endereço (slug)").fill(`camisa-foto-${suffix}`)
-    await page.getByLabel("Preço (R$)").fill("49,90")
+    await page.getByLabel("Preço (R$)").first().fill("49,90")
     await page.getByLabel("Descrição").fill("Camisa criada pelo teste automatizado.")
     await page.getByLabel("Local e horário de retirada").fill("Retirada na sede")
     await page.getByRole("button", { name: "Salvar produto" }).click()

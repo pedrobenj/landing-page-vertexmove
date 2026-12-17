@@ -34,8 +34,8 @@ describe("productFormSchema", () => {
     const result = productFormSchema.parse(valid)
     expect(result.price).toBe(8990)
     expect(result.variants).toEqual([
-      { label: "P", stock: 10 },
-      { label: "M", stock: 0 },
+      { label: "P", stock: 10, price: null },
+      { label: "M", stock: 0, price: null },
     ])
   })
 
@@ -70,6 +70,13 @@ describe("productFormSchema", () => {
   it("exige pelo menos um tamanho", () => {
     const result = productFormSchema.safeParse({ ...valid, variants: [] })
     expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["variants"], message: "Adicione pelo menos um tamanho" })])
+  })
+
+  it("preço do tamanho: vazio usa o do produto; preenchido vira centavos; inválido acusa na linha", () => {
+    const parse = (price: string) => productFormSchema.safeParse({ ...valid, variants: [{ label: "XG1", stock: "1", price }] })
+    expect(parse("").data?.variants[0].price).toBeNull()
+    expect(parse("70,00").data?.variants[0].price).toBe(7000)
+    for (const price of ["0", "abc", "10.000,01"]) expect(parse(price).error?.issues[0].path).toEqual(["variants", 0, "price"])
   })
 
   it("normaliza o tamanho para maiúsculas", () => {
@@ -117,8 +124,8 @@ describe("productFormSchema", () => {
       ],
     })
     expect(result.variants).toEqual([
-      { id: "v1", label: "P", stock: 12, originalStock: 10 },
-      { label: "M", stock: 3 },
+      { id: "v1", label: "P", stock: 12, price: null, originalStock: 10 },
+      { label: "M", stock: 3, price: null },
     ])
     expect(
       productFormSchema.safeParse({ ...valid, variants: [{ id: "v1", label: "P", stock: "1", originalStock: "x" }] })

@@ -12,6 +12,8 @@ export interface ApiStoreVariant {
   id: string
   rotulo: string
   estoque: number
+  /** Preço próprio do tamanho; `null` = `precoCentavos` do produto. */
+  precoCentavos?: number | null
 }
 
 /** `GET /loja/produtos` e `GET /loja/produtos/:slug` (só produtos ativos). */
@@ -50,6 +52,8 @@ export interface ApiSaveStoreVariant {
   estoque: number
   /** Estoque quando o formulário abriu: o backend aplica só a diferença. */
   estoqueOriginal?: number
+  /** Preço próprio do tamanho; `null` = usa o do produto. */
+  precoCentavos?: number | null
 }
 
 /** Corpo de `POST /admin/loja/produtos` e `PATCH /admin/loja/produtos/:id`. */

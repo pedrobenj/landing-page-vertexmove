@@ -8,16 +8,19 @@ import { QuantityStepper } from "@/components/store"
 import { Button } from "@/components/ui/button"
 import { RadioGroup } from "@/components/ui/radio-group"
 import { MAX_QUANTITY_PER_ITEM } from "@/lib/utils/constants"
+import { formatCurrency } from "@/lib/utils/format-currency"
+import { getVariantPrice, hasPriceBySize } from "@/lib/utils/product-price"
 import { selectItemQuantity, useCartStore } from "@/stores/cart-store"
-import type { StoreVariant } from "@/types/store-product.interface"
+import type { StoreProduct } from "@/types/store-product.interface"
 
 import { SizeOption } from "./size-option"
 
 interface ProductPurchaseFormProps {
-  variants: StoreVariant[]
+  product: Pick<StoreProduct, "price" | "variants">
 }
 
-export function ProductPurchaseForm({ variants }: ProductPurchaseFormProps) {
+export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
+  const { variants } = product
   const router = useRouter()
   const addItem = useCartStore((state) => state.addItem)
   const sizeLabelId = useId()
@@ -75,6 +78,14 @@ export function ProductPurchaseForm({ variants }: ProductPurchaseFormProps) {
               <SizeOption key={variant.id} variant={variant} />
             ))}
           </RadioGroup>
+          {selected && hasPriceBySize(product) && (
+            <p aria-live="polite" className="pt-1 text-sm text-muted-foreground">
+              Tamanho {selected.label}:{" "}
+              <strong className="font-heading text-lg font-black text-brand-navy-deep tabular-nums">
+                {formatCurrency(getVariantPrice(product, selected))}
+              </strong>
+            </p>
+          )}
         </fieldset>
       )}
 

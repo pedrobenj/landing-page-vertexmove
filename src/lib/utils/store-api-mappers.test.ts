@@ -50,6 +50,17 @@ describe("toStoreProduct", () => {
     })
   })
 
+  it("preço próprio do tamanho só quando a API manda um (null = preço do produto)", () => {
+    const variantes = [
+      { id: "1", rotulo: "GG", estoque: 1, precoCentavos: null },
+      { id: "2", rotulo: "XG1", estoque: 1, precoCentavos: 7000 },
+    ]
+    expect(toStoreProduct({ ...apiProduct, variantes }).variants).toEqual([
+      { id: "1", label: "GG", stock: 1 },
+      { id: "2", label: "XG1", stock: 1, price: 7000 },
+    ])
+  })
+
   it("foto hospedada no próprio site vira caminho local (arquivo de public/)", () => {
     const product: ApiStoreProduct = {
       ...apiProduct,
@@ -190,7 +201,7 @@ describe("payloads", () => {
     isActive: true,
     isFeatured: false,
     imageUrl: "",
-    variants: [{ label: "P", stock: 2 }],
+    variants: [{ label: "P", stock: 2, price: null }],
   }
 
   it("foto sem mudança não vai no corpo (o PATCH mantém as fotos salvas)", () => {
@@ -227,8 +238,8 @@ describe("payloads", () => {
         isFeatured: false,
         imageUrl: "",
         variants: [
-          { id: "10", label: "U", stock: 5, originalStock: 3 },
-          { label: "P", stock: 2 },
+          { id: "10", label: "U", stock: 5, price: 7000, originalStock: 3 },
+          { label: "P", stock: 2, price: null },
         ],
       }),
     ).toEqual({
@@ -241,8 +252,8 @@ describe("payloads", () => {
       ativo: true,
       destaque: false,
       variantes: [
-        { id: "10", rotulo: "U", estoque: 5, estoqueOriginal: 3 },
-        { rotulo: "P", estoque: 2 },
+        { id: "10", rotulo: "U", estoque: 5, precoCentavos: 7000, estoqueOriginal: 3 },
+        { rotulo: "P", estoque: 2, precoCentavos: null },
       ],
     })
   })

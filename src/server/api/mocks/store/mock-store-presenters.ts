@@ -14,7 +14,7 @@ import type { MockStoreOrder, MockStoreProduct } from "./mock-store-types"
 function activeVariants(product: MockStoreProduct) {
   return product.variantes
     .filter((variant) => variant.ativo !== false)
-    .map(({ id, rotulo, estoque }) => ({ id, rotulo, estoque }))
+    .map(({ id, rotulo, estoque, precoCentavos }) => ({ id, rotulo, estoque, precoCentavos: precoCentavos ?? null }))
 }
 
 export function presentPublicProduct(product: MockStoreProduct): ApiStoreProduct {

@@ -19,14 +19,15 @@ interface VariantFieldRowProps {
 export function VariantFieldRow({ control, index, canRemove, onRemove }: VariantFieldRowProps) {
   const labelId = `variant-label-${index}`
   const stockId = `variant-stock-${index}`
+  const priceId = `variant-price-${index}`
 
   return (
-    <li className="flex items-start gap-3">
+    <li className="grid grid-cols-[minmax(0,1fr)_4rem_6.5rem_2.25rem] items-start gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_2.25rem] sm:gap-3">
       <Controller
         name={`variants.${index}.label`}
         control={control}
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid} className="flex-1">
+          <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={labelId}>Tamanho</FieldLabel>
             <Input
               {...field}
@@ -42,7 +43,7 @@ export function VariantFieldRow({ control, index, canRemove, onRemove }: Variant
         name={`variants.${index}.stock`}
         control={control}
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid} className="w-28">
+          <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={stockId}>Estoque</FieldLabel>
             <Input
               {...field}
@@ -52,6 +53,24 @@ export function VariantFieldRow({ control, index, canRemove, onRemove }: Variant
               aria-describedby={fieldState.invalid ? `${stockId}-error` : undefined}
             />
             <FieldError id={`${stockId}-error`} errors={[fieldState.error]} />
+          </Field>
+        )}
+      />
+      <Controller
+        name={`variants.${index}.price`}
+        control={control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={priceId}>Preço (R$)</FieldLabel>
+            <Input
+              {...field}
+              id={priceId}
+              inputMode="decimal"
+              placeholder="Padrão"
+              aria-invalid={fieldState.invalid}
+              aria-describedby={fieldState.invalid ? `${priceId}-error` : undefined}
+            />
+            <FieldError id={`${priceId}-error`} errors={[fieldState.error]} />
           </Field>
         )}
       />

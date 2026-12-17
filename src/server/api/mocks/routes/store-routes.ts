@@ -86,6 +86,7 @@ const saveProductSchema = z.strictObject({
         id: safeId.optional(),
         rotulo: z.string().trim().toUpperCase().min(1).max(MAX_VARIANT_LABEL_LENGTH),
         estoque: z.number().int().min(0).max(MAX_VARIANT_STOCK),
+        precoCentavos: z.number().int().min(1).max(MAX_PRODUCT_PRICE_CENTS).nullable().default(null),
         estoqueOriginal: z.number().int().min(0).max(MAX_VARIANT_STOCK).optional(),
       })
       .refine((variant) => variant.id === undefined || variant.estoqueOriginal !== undefined, "variante salva precisa de estoqueOriginal"),

@@ -36,7 +36,12 @@ export function toStoreProduct(product: ApiStoreProduct | ApiAdminStoreProduct):
     pickupInfo: product.retirada,
     isActive: isAdminProduct(product) ? product.ativo : true,
     isFeatured: product.destaque,
-    variants: product.variantes.map((variante) => ({ id: variante.id, label: variante.rotulo, stock: variante.estoque })),
+    variants: product.variantes.map(({ id, rotulo, estoque, precoCentavos }) => ({
+      id,
+      label: rotulo,
+      stock: estoque,
+      ...(typeof precoCentavos === "number" ? { price: precoCentavos } : {}),
+    })),
   }
 }
 
@@ -138,6 +143,7 @@ export function toApiSaveStoreProduct(data: ProductFormData): ApiSaveStoreProduc
       ...(variant.id ? { id: variant.id } : {}),
       rotulo: variant.label,
       estoque: variant.stock,
+      precoCentavos: variant.price,
       ...(variant.id && variant.originalStock !== undefined ? { estoqueOriginal: variant.originalStock } : {}),
     })),
   }
