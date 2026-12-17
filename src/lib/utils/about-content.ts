@@ -2,11 +2,12 @@ import type { AboutPerson } from "@/types/about-person.interface"
 import type { AboutPhoto } from "@/types/about-photo.interface"
 import type { ContentSection } from "@/types/content-section.interface"
 
-/** Foto da coordenação, ao lado dos blocos de "Quem somos". */
+/** Foto da equipe, ao lado dos blocos de "Quem somos". */
 export const ABOUT_TEAM_PHOTO: AboutPhoto = {
-  src: "/organization/coordenacao-vertex.jpeg",
-  alt: "Coordenação do Vertex Grupo de Corrida reunida à noite na orla, com as camisas do grupo, a tenda azul e os banners do Vertex ao fundo.",
-  caption: "A coordenação do Vertex.",
+  src: "/organization/vertex-equipe.jpeg",
+  alt: "Equipe do Vertex Grupo de Corrida lado a lado, oito pessoas com as camisas do grupo, diante do painel do Vertex e de um arco de balões azuis, brancos e verdes.",
+  caption: "A equipe Vertex.",
+  landscape: true,
 }
 
 /** Fábio e Ellen, à frente do Vertex: foto ao lado do texto na seção "Quem puxa a subida". */

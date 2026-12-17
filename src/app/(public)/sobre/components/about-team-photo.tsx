@@ -1,16 +1,22 @@
 import Image from "next/image"
 
+import { cn } from "@/lib/utils"
 import type { AboutPhoto } from "@/types/about-photo.interface"
 
 interface AboutTeamPhotoProps {
   photo: AboutPhoto
 }
 
-/** Foto vertical com legenda na página "O Vertex" (coordenação em "Quem somos", Fábio e Ellen em "Quem puxa a subida"). */
+/** Foto com legenda na página "O Vertex" (equipe em "Quem somos", Fábio e Ellen em "Quem puxa a subida"). */
 export function AboutTeamPhoto({ photo }: AboutTeamPhotoProps) {
   return (
     <figure className="flex flex-col gap-3">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border bg-muted shadow-sm">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-2xl border bg-muted shadow-sm",
+          photo.landscape ? "aspect-[4/3]" : "aspect-[3/4]",
+        )}
+      >
         <Image
           src={photo.src}
           alt={photo.alt}
