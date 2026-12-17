@@ -100,7 +100,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 ### Linguagem visual (adaptada da referência)
 - **Ritmo de seções:** poucas alternâncias. Hero e comunidade em navy (`brand-navy-deep`); o resto branco ou cinza-claro (`slate-50`), separado por borda fina. Sem faixa verde de números; o verde aparece em CTAs, no bloco da loja e nos números sobre o navy.
 - **Cabeçalho de seção:** eyebrow pequeno em caixa alta na cor de destaque (verde escurecido para passar AA sobre branco) → título **muito grande e pesado** (Montserrat 800/900, `text-4xl`–`text-6xl`) → linha de apoio em cinza; botões secundários ("Ver todas →") alinhados à direita no desktop.
-- **Cards:** cantos bem arredondados (`rounded-2xl`), borda clara e sombra suave; imagem de capa no topo; linhas de informação com ícones lucide na cor de destaque; preço em destaque e botão pequeno com seta.
+- **Cards:** cantos bem arredondados (`rounded-2xl`), borda clara e sombra suave; imagem de capa no topo; a capa da corrida aparece inteira, em moldura quadrada (`CoverImage` com `whole`: a arte de divulgação tem texto e não pode ser cortada), e os selos ficam fora dela; linhas de informação com ícones lucide na cor de destaque; preço em destaque e botão pequeno com seta.
 - **Botões:** primário na cor de destaque com seta (`ArrowRight`); secundário branco com borda.
 - **Mobile:** tudo empilhado, botões em largura total.
 

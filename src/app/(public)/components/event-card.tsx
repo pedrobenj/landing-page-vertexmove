@@ -16,13 +16,14 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md">
-      <div className="relative aspect-video overflow-hidden bg-brand-navy-deep">
-        <CoverImage src={event.imagemCapaUrl} alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" />
-        <PillBadge size="sm" className="absolute top-3 left-3">
-          Inscrições abertas
-        </PillBadge>
+      <div className="relative aspect-square overflow-hidden bg-brand-navy-deep">
+        <CoverImage src={event.imagemCapaUrl} alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" whole />
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
+        {/* Fora da capa: em cima dela, cobria a arte da prova. */}
+        <PillBadge size="sm" className="w-fit">
+          Inscrições abertas
+        </PillBadge>
         <h3 className="font-heading text-xl font-black text-brand-navy-deep">{event.nome}</h3>
         <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">

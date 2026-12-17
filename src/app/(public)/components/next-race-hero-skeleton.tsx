@@ -15,7 +15,7 @@ export function NextRaceHeroSkeleton() {
         <Skeleton className="h-6 w-64 bg-white/10" />
         <Skeleton className="h-12 w-full bg-white/10 sm:w-56" />
       </div>
-      <Skeleton className="mx-auto aspect-[4/3] w-full max-w-md -rotate-3 rounded-3xl bg-white/10 lg:max-w-none" />
+      <Skeleton className="mx-auto aspect-square w-full max-w-md -rotate-3 rounded-3xl bg-white/10 lg:max-w-none" />
     </HeroFrame>
   )
 }

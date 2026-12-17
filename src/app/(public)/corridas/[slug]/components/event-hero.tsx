@@ -37,22 +37,24 @@ export function EventHero({ event, lowestPrice, soldOut, registrationHref }: Eve
         <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <div className="relative mx-2 lg:order-last">
             <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 -rotate-2 rounded-3xl bg-brand-green" />
-            <div className="relative aspect-video -rotate-2 overflow-hidden rounded-3xl border-4 border-white/10 bg-brand-navy shadow-2xl lg:aspect-[4/3]">
-              <CoverImage src={event.imagemCapaUrl} alt={event.nome} sizes="(min-width: 1024px) 520px, 100vw" priority />
-              {lowestPrice !== null ? (
-                <PillBadge className="absolute top-4 left-4">Inscrições abertas</PillBadge>
-              ) : (
-                <PillBadge className="absolute top-4 left-4 bg-white">{soldOut ? "Esgotado" : "Em breve"}</PillBadge>
-              )}
+            <div className="relative aspect-square -rotate-2 overflow-hidden rounded-3xl border-4 border-white/10 bg-brand-navy shadow-2xl">
+              <CoverImage src={event.imagemCapaUrl} alt={event.nome} sizes="(min-width: 1024px) 520px, 100vw" priority whole />
             </div>
           </div>
 
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
-              <p className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-brand-green uppercase">
-                <Chevron className="h-2.5 w-4 shrink-0 text-current" />
-                Prova Vertex
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-brand-green uppercase">
+                  <Chevron className="h-2.5 w-4 shrink-0 text-current" />
+                  Prova Vertex
+                </p>
+                {lowestPrice !== null ? (
+                  <PillBadge>Inscrições abertas</PillBadge>
+                ) : (
+                  <PillBadge className="bg-white">{soldOut ? "Esgotado" : "Em breve"}</PillBadge>
+                )}
+              </div>
               <h1
                 id="event-title"
                 className="font-heading text-4xl leading-[1.02] font-black tracking-tight text-white sm:text-5xl lg:text-6xl"

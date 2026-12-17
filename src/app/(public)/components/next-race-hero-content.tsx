@@ -56,8 +56,8 @@ export function NextRaceHeroContent({ event }: NextRaceHeroContentProps) {
       </div>
       <Reveal trigger="mount" delay={HERO_CASCADE_DELAYS.subtitle} className="relative mx-auto w-full max-w-md lg:max-w-none">
         <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 -rotate-3 rounded-3xl bg-brand-green" />
-        <div className="relative aspect-[4/3] -rotate-3 overflow-hidden rounded-3xl border-4 border-white/10 bg-brand-navy shadow-2xl">
-          <CoverImage src={event.imagemCapaUrl} alt="" sizes="(min-width: 1024px) 480px, 90vw" priority />
+        <div className="relative aspect-square -rotate-3 overflow-hidden rounded-3xl border-4 border-white/10 bg-brand-navy shadow-2xl">
+          <CoverImage src={event.imagemCapaUrl} alt="" sizes="(min-width: 1024px) 480px, 90vw" priority whole />
         </div>
       </Reveal>
     </>
