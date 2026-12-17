@@ -36,3 +36,9 @@ export interface RegistrationReceiptFile {
   fileName: string
   base64: string
 }
+
+/** Comprovante para a tela da consulta. */
+export interface RegistrationReceiptView extends RegistrationReceipt {
+  /** Este aparelho tem o acesso da inscrição (cookie HttpOnly): `/inscricao/<codigo>` abre aqui. */
+  podeAbrirPagina: boolean
+}

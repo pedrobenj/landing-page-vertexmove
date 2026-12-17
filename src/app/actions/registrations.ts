@@ -17,11 +17,11 @@ import {
   getRegistrationReceipt,
   lookupRegistrations,
 } from "@/server/api/endpoints/registrations"
-import { saveRegistrationAccess } from "@/server/api/registration-access"
+import { getRegistrationAccessToken, saveRegistrationAccess } from "@/server/api/registration-access"
 import { buildRegistrationReceiptPdf, getReceiptFileName } from "@/server/pdf/registration-receipt-pdf"
 import type { CursorPage } from "@/types/api/cursor-page.interface"
 import type {
-  RegistrationReceipt,
+  RegistrationReceiptView,
   RegistrationReceiptFile,
   RegistrationReceiptInput,
 } from "@/types/api/registration-receipt.interface"
@@ -135,12 +135,13 @@ const INVALID_RECEIPT_REQUEST: HttpResponse<never> = {
 }
 
 /** Dados da inscrição para o atleta ver, liberados pela data de nascimento (`POST /inscricoes/comprovante`). */
-export async function getRegistrationReceiptAction(input: ReceiptRequestInput): Promise<HttpResponse<RegistrationReceipt>> {
+export async function getRegistrationReceiptAction(input: ReceiptRequestInput): Promise<HttpResponse<RegistrationReceiptView>> {
   const body = toReceiptRequest(input)
   if (!body) return INVALID_RECEIPT_REQUEST
   try {
     const data = await getRegistrationReceipt(body)
-    return { status: 200, data }
+    const podeAbrirPagina = (await getRegistrationAccessToken(data.codigo)) !== null
+    return { status: 200, data: { ...data, podeAbrirPagina } }
   } catch (error) {
     return toReceiptErrorResponse(error, "getRegistrationReceiptAction")
   }

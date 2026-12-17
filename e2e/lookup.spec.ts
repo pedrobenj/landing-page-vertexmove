@@ -48,6 +48,13 @@ test.describe("Consulta de inscrição", () => {
     await dialog.getByRole("button", { name: "Baixar comprovante (PDF)" }).click()
     const download = await downloadPromise
     expect(download.suggestedFilename()).toMatch(/^comprovante-VX-\d{4}-\d{8}\.pdf$/)
+
+    // Mesmo aparelho da inscrição: abre a página dela direto, sem copiar o link.
+    const code = (await dialog.getByTestId("receipt-code").textContent())?.trim()
+    await dialog.getByRole("link", { name: "Abrir página da inscrição" }).click()
+    await expect(page).toHaveURL(`/inscricao/${code}`, { timeout: 15_000 })
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole("heading", { name: "Aguardando pagamento" })).toBeVisible()
   })
 
   test("paga pela consulta em outro aparelho (sem o cookie da inscrição)", async ({ page, browser }) => {
@@ -69,6 +76,10 @@ test.describe("Consulta de inscrição", () => {
     await dialog.getByRole("button", { name: "Ver inscrição" }).click()
     const code = (await dialog.getByTestId("receipt-code").textContent())?.trim()
     expect(code).toMatch(/^VX-\d{4}-\d{8}$/)
+
+    // Sem o acesso neste aparelho, explica como conseguir em vez de levar a uma página fechada.
+    await expect(dialog.getByRole("link", { name: "Abrir página da inscrição" })).toHaveCount(0)
+    await expect(dialog.getByText(/Receber link de acesso por e-mail/)).toBeVisible()
 
     // O checkout simulado exige o cookie da inscrição; aqui importa a aba nova e a espera nesta.
     const checkout = await openCheckout(other, dialog.getByRole("button", { name: "Pagar agora" }), code)

@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
-import { CreditCard, Download } from "lucide-react"
+import { CreditCard, Download, ExternalLink } from "lucide-react"
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
@@ -18,7 +19,7 @@ import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { useCheckoutTab, usePayingInOtherTab } from "@/hooks/use-checkout-tab"
 import { downloadBase64File, formatDateInput } from "@/lib/utils"
 import { receiptVerificationSchema, type ReceiptVerificationInput } from "@/lib/validations/receipt.schema"
-import type { RegistrationReceipt } from "@/types/api/registration-receipt.interface"
+import type { RegistrationReceiptView } from "@/types/api/registration-receipt.interface"
 
 import { RegistrationReceiptDetails } from "./registration-receipt-details"
 
@@ -37,7 +38,7 @@ const NETWORK_ERROR = "Verifique sua conexão e tente de novo."
  * O nascimento fica só no estado deste painel (nunca em URL ou storage) e some ao fechar o diálogo.
  */
 export function RegistrationReceiptPanel({ referencia, onBusyChange }: RegistrationReceiptPanelProps) {
-  const [receipt, setReceipt] = useState<RegistrationReceipt | null>(null)
+  const [receipt, setReceipt] = useState<RegistrationReceiptView | null>(null)
   const [birthDate, setBirthDate] = useState("")
   const form = useForm<ReceiptVerificationInput>({
     resolver: zodResolver(receiptVerificationSchema),
@@ -108,7 +109,7 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
             Depois de pagar, volte para cá: o status da inscrição é atualizado.
           </p>
         )}
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
           {receipt.status === REGISTRATION_STATUS.PENDING && (
             <Button
               type="button"
@@ -123,6 +124,14 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
               {!isPaying && <span className="sr-only"> (abre em nova aba)</span>}
             </Button>
           )}
+          {receipt.podeAbrirPagina && (
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+              <Link href={`/inscricao/${receipt.codigo}`}>
+                <ExternalLink aria-hidden="true" />
+                Abrir página da inscrição
+              </Link>
+            </Button>
+          )}
           <Button
             type="button"
             variant={receipt.status === REGISTRATION_STATUS.PENDING ? "outline" : "cta"}
@@ -135,6 +144,12 @@ export function RegistrationReceiptPanel({ referencia, onBusyChange }: Registrat
             {download.isPending ? "Gerando PDF..." : "Baixar comprovante (PDF)"}
           </Button>
         </div>
+        {!receipt.podeAbrirPagina && (
+          <p className="border-t pt-4 text-sm text-muted-foreground">
+            Para abrir a página da inscrição neste aparelho, onde também se pede o estorno, feche esta janela e use
+            <strong className="text-foreground"> Receber link de acesso por e-mail</strong>.
+          </p>
+        )}
       </div>
     )
   }

@@ -9,7 +9,8 @@ const mockEnv = vi.hoisted(() => ({ NODE_ENV: "test", API_URL: "http://api.test"
 vi.mock("@/lib/env", () => ({ env: mockEnv }))
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
 const saveRegistrationAccess = vi.hoisted(() => vi.fn(async () => undefined))
-vi.mock("@/server/api/registration-access", () => ({ saveRegistrationAccess }))
+const getRegistrationAccessToken = vi.hoisted(() => vi.fn<() => Promise<string | null>>(async () => null))
+vi.mock("@/server/api/registration-access", () => ({ saveRegistrationAccess, getRegistrationAccessToken }))
 
 const {
   createRegistrationAction,
@@ -128,6 +129,16 @@ describe("lookupRegistrationsAction", () => {
       const response = await getRegistrationReceiptAction({ referencia, dataNascimento: "06/12/1990" })
       expect(response.status).toBe(200)
       expect(response.data).toMatchObject({ nomeCompleto: "Maria da Silva", kit: "Kit Camisa + Medalha", valorTotalCentavos: 13990 })
+    })
+
+    it("diz se este aparelho abre a página da inscrição, sem expor o token", async () => {
+      const referencia = await lookupReference()
+      const input = { referencia, dataNascimento: "06/12/1990" }
+      expect((await getRegistrationReceiptAction(input)).data?.podeAbrirPagina).toBe(false)
+      getRegistrationAccessToken.mockResolvedValueOnce("token-secreto")
+      const response = await getRegistrationReceiptAction(input)
+      expect(response.data?.podeAbrirPagina).toBe(true)
+      expect(JSON.stringify(response)).not.toContain("token-secreto")
     })
 
     it("nascimento errado → 404 com mensagem própria", async () => {
