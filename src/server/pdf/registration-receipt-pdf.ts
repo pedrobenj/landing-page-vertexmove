@@ -1,6 +1,6 @@
 import "server-only"
 
-import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from "pdf-lib"
+import { PDFDocument, type PDFPage, StandardFonts } from "pdf-lib"
 
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { formatApiDateLong } from "@/lib/utils/format-api-date"
@@ -9,28 +9,29 @@ import { formatDateTime } from "@/lib/utils/format-date"
 import { getRegistrationStatusLabel } from "@/lib/utils/status-labels"
 import type { RegistrationReceipt } from "@/types/api/registration-receipt.interface"
 
-const NAVY = rgb(11 / 255, 50 / 255, 117 / 255)
-const NAVY_DEEP = rgb(7 / 255, 31 / 255, 74 / 255)
-const GREEN = rgb(122 / 255, 194 / 255, 30 / 255)
-const GREEN_TEXT = rgb(63 / 255, 107 / 255, 12 / 255)
-const GREEN_SOFT = rgb(240 / 255, 248 / 255, 229 / 255)
-const SLATE = rgb(100 / 255, 116 / 255, 139 / 255)
-const BORDER = rgb(226 / 255, 232 / 255, 240 / 255)
-const WHITE = rgb(1, 1, 1)
+import {
+  BORDER,
+  drawHeader,
+  GREEN,
+  GREEN_SOFT,
+  GREEN_TEXT,
+  MARGIN,
+  NAVY,
+  NAVY_DEEP,
+  PAGE_HEIGHT,
+  PAGE_WIDTH,
+  type PdfFonts,
+  SLATE,
+  toPdfText,
+  WHITE,
+  wrapText,
+} from "./pdf-kit"
 
-const PAGE_WIDTH = 595.28 // A4
-const PAGE_HEIGHT = 841.89
-const MARGIN = 48
 const LABEL_WIDTH = 150
 const VALUE_X = MARGIN + LABEL_WIDTH
 const VALUE_WIDTH = PAGE_WIDTH - MARGIN - VALUE_X
 const ROW_SIZE = 11
 const ROW_LINE_HEIGHT = 15
-
-interface Fonts {
-  regular: PDFFont
-  bold: PDFFont
-}
 
 interface ReceiptRow {
   label: string
@@ -38,49 +39,7 @@ interface ReceiptRow {
   bold?: boolean
 }
 
-/**
- * Helvetica (fonte padrão do PDF) só cobre o WinAnsi: espaços especiais viram espaço comum e caracteres fora do
- * conjunto (ex.: emoji num nome) viram "?", em vez de derrubar a geração.
- */
-function toPdfText(text: string, font: PDFFont): string {
-  const supported = new Set(font.getCharacterSet())
-  return Array.from(text.normalize("NFC").replace(/[   ]/g, " "))
-    .map((char) => (supported.has(char.codePointAt(0) ?? 0) ? char : "?"))
-    .join("")
-}
-
-/** Quebra o texto em linhas que cabem em `maxWidth`. */
-function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
-  const lines: string[] = []
-  let current = ""
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const candidate = current ? `${current} ${word}` : word
-    if (current && font.widthOfTextAtSize(candidate, size) > maxWidth) {
-      lines.push(current)
-      current = word
-    } else {
-      current = candidate
-    }
-  }
-  if (current) lines.push(current)
-  return lines.length > 0 ? lines : [""]
-}
-
-function drawHeader(page: PDFPage, fonts: Fonts): void {
-  const height = 96
-  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - height, width: PAGE_WIDTH, height, color: NAVY_DEEP })
-  // Pico/chevron verde: o motivo gráfico da marca.
-  page.drawSvgPath("M 0 22 L 22 0 L 44 22", {
-    x: MARGIN,
-    y: PAGE_HEIGHT - 30,
-    borderColor: GREEN,
-    borderWidth: 6,
-  })
-  page.drawText("VERTEX", { x: MARGIN + 58, y: PAGE_HEIGHT - 52, size: 26, font: fonts.bold, color: WHITE })
-  page.drawText("GRUPO DE CORRIDA", { x: MARGIN + 60, y: PAGE_HEIGHT - 70, size: 9, font: fonts.bold, color: GREEN })
-}
-
-function drawSectionTitle(page: PDFPage, fonts: Fonts, title: string, y: number): number {
+function drawSectionTitle(page: PDFPage, fonts: PdfFonts, title: string, y: number): number {
   page.drawText(toPdfText(title.toUpperCase(), fonts.bold), { x: MARGIN, y, size: 10, font: fonts.bold, color: GREEN_TEXT })
   page.drawLine({
     start: { x: MARGIN, y: y - 6 },
@@ -91,7 +50,7 @@ function drawSectionTitle(page: PDFPage, fonts: Fonts, title: string, y: number)
   return y - 24
 }
 
-function drawRows(page: PDFPage, fonts: Fonts, rows: ReceiptRow[], startY: number): number {
+function drawRows(page: PDFPage, fonts: PdfFonts, rows: ReceiptRow[], startY: number): number {
   let y = startY
   for (const row of rows) {
     const valueFont = row.bold ? fonts.bold : fonts.regular
@@ -127,7 +86,7 @@ export async function buildRegistrationReceiptPdf(receipt: RegistrationReceipt, 
   pdf.setAuthor("Vertex Grupo de Corrida")
   pdf.setCreationDate(issuedAt)
   const page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT])
-  const fonts: Fonts = {
+  const fonts: PdfFonts = {
     regular: await pdf.embedFont(StandardFonts.Helvetica),
     bold: await pdf.embedFont(StandardFonts.HelveticaBold),
   }

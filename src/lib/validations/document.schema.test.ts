@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { DOCUMENT_SOURCE } from "@/enums/document-source.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 
 import { documentFormSchema, type DocumentFormInput } from "./document.schema"
@@ -37,5 +38,15 @@ describe("documentFormSchema", () => {
     expect(errorPaths({ ...valid, tipo: "contrato" })).toEqual(["tipo"])
     expect(errorPaths({ ...valid, url: "" })).toEqual(["url"])
     expect(errorPaths({ ...valid, vigenteEm: "" })).toEqual(["vigenteEm"])
+  })
+
+  it("texto escrito dispensa URL e hash, mas não o texto", () => {
+    const written = { ...valid, fonte: DOCUMENT_SOURCE.TEXT, url: "", hashSha256: "", texto: "O atleta declara que leu e concorda." }
+    expect(errorPaths(written)).toEqual([])
+    expect(errorPaths({ ...written, texto: "   " })).toEqual(["texto"])
+  })
+
+  it("acusa tudo o que falta de uma vez", () => {
+    expect(errorPaths({ ...valid, versao: "", url: "", hashSha256: "" }).sort()).toEqual(["hashSha256", "url", "versao"])
   })
 })

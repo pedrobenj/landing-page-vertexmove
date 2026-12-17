@@ -4,6 +4,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { DOCUMENT_SOURCE } from "@/enums/document-source.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 
 import { applyStandardDocument, getPublishedStandardTypes, getStandardDocumentUrl, STANDARD_DOCUMENTS } from "./standard-documents"
@@ -34,6 +35,7 @@ describe("applyStandardDocument", () => {
     const form = { tipo: DOCUMENT_TYPE.LIABILITY_TERM, versao: "x", titulo: "", url: "", hashSha256: "", vigenteEm: "2026-12-20T00:00" }
     expect(applyStandardDocument(form, "https://vertex.example")).toEqual({
       tipo: DOCUMENT_TYPE.LIABILITY_TERM,
+      fonte: DOCUMENT_SOURCE.FILE,
       versao: "1.2",
       titulo: "Termo de Responsabilidade",
       url: "https://vertex.example/documentos/termo-de-responsabilidade-vertex-v1.2.pdf",

@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto"
+
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ADMIN_ROLE } from "@/enums/admin-role.enum"
+import { DOCUMENT_SOURCE } from "@/enums/document-source.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import type { DocumentFormInput } from "@/lib/validations/document.schema"
 
@@ -9,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   getAdminEvent: vi.fn(),
   createDocument: vi.fn(),
   deleteDocument: vi.fn(),
+  isFileStorageConfigured: vi.fn(),
+  saveDocumentPdf: vi.fn(),
+  discardFile: vi.fn(),
   createShirtSize: vi.fn(),
   updateShirtSize: vi.fn(),
   updateTag: vi.fn(),
@@ -19,12 +25,17 @@ vi.mock("next/cache", () => ({ updateTag: mocks.updateTag }))
 vi.mock("@/server/api/require-admin-session", () => ({ requireAdminSession: mocks.requireAdminSession }))
 vi.mock("@/server/api/endpoints/admin-events", () => ({ getAdminEvent: mocks.getAdminEvent }))
 vi.mock("@/server/api/endpoints/documents", () => ({ createDocument: mocks.createDocument, deleteDocument: mocks.deleteDocument }))
+vi.mock("@/server/storage/file-storage", () => ({
+  isFileStorageConfigured: mocks.isFileStorageConfigured,
+  saveDocumentPdf: mocks.saveDocumentPdf,
+  discardFile: mocks.discardFile,
+}))
 vi.mock("@/server/api/endpoints/shirt-sizes", () => ({
   createShirtSize: mocks.createShirtSize,
   updateShirtSize: mocks.updateShirtSize,
 }))
 
-const { createDocumentAction, deleteDocumentAction } = await import("./admin-documents")
+const { createDocumentAction, deleteDocumentAction, previewDocumentAction } = await import("./admin-documents")
 const { createShirtSizeAction, updateShirtSizeAction } = await import("./admin-shirt-sizes")
 
 const document: DocumentFormInput = {
@@ -59,6 +70,52 @@ describe("documentos e tamanhos de camisa", () => {
     const response = await createDocumentAction(4, { ...document, hashSha256: "123" })
     expect(response).toMatchObject({ status: 422, field: "hashSha256" })
     expect(mocks.createDocument).not.toHaveBeenCalled()
+  })
+
+  describe("texto escrito no admin", () => {
+    const PDF_URL = "https://loja.public.blob.vercel-storage.com/documentos/a.pdf"
+    const written = { ...document, fonte: DOCUMENT_SOURCE.TEXT, url: "", hashSha256: "", texto: "1. DA PROVA\nO atleta declara que leu." }
+
+    beforeEach(() => {
+      mocks.isFileStorageConfigured.mockReturnValue(true)
+      mocks.saveDocumentPdf.mockResolvedValue(PDF_URL)
+      mocks.createDocument.mockResolvedValue({ id: 51 })
+    })
+
+    it("guarda o PDF e publica com a URL e o hash dos mesmos bytes, sem mandar o texto à API", async () => {
+      expect((await createDocumentAction(4, written)).status).toBe(201)
+      const pdf = mocks.saveDocumentPdf.mock.calls[0][0] as Uint8Array
+      const body = mocks.createDocument.mock.calls[0][0]
+      expect(body).toMatchObject({ eventoId: 4, url: PDF_URL, hashSha256: createHash("sha256").update(pdf).digest("hex") })
+      expect(body).not.toHaveProperty("texto")
+      expect(body).not.toHaveProperty("fonte")
+      expect(mocks.discardFile).not.toHaveBeenCalled()
+    })
+
+    it("API recusou (ex.: versão repetida): apaga o PDF que ficaria sem uso", async () => {
+      const { ApiError } = await import("@/server/api/api-error")
+      mocks.createDocument.mockRejectedValue(new ApiError(409, "CONFLITO_DE_ESTADO", "repetida"))
+      expect((await createDocumentAction(4, written)).status).toBe(409)
+      expect(mocks.discardFile).toHaveBeenCalledWith(PDF_URL)
+    })
+
+    it("sem espaço de arquivos avisa; emoji é recusado no campo; nada é guardado", async () => {
+      mocks.isFileStorageConfigured.mockReturnValue(false)
+      expect(await createDocumentAction(4, written)).toMatchObject({ status: 503 })
+      mocks.isFileStorageConfigured.mockReturnValue(true)
+      expect(await createDocumentAction(4, { ...written, texto: `${written.texto} 🏃` })).toMatchObject({ status: 422, field: "texto" })
+      expect(await createDocumentAction(4, { ...written, titulo: "Termo 🏃" })).toMatchObject({ status: 422, field: "titulo" })
+      expect(mocks.saveDocumentPdf).not.toHaveBeenCalled()
+    })
+
+    it("a prévia devolve o PDF sem guardar nem publicar; operador não gera", async () => {
+      const response = await previewDocumentAction(written)
+      expect(Buffer.from(response.data!.pdfBase64, "base64").subarray(0, 5).toString()).toBe("%PDF-")
+      expect(mocks.saveDocumentPdf).not.toHaveBeenCalled()
+      expect(mocks.createDocument).not.toHaveBeenCalled()
+      mocks.requireAdminSession.mockResolvedValue({ id: 2, papel: ADMIN_ROLE.OPERATOR })
+      expect((await previewDocumentAction(written)).status).toBe(403)
+    })
   })
 
   it("exclui a versão sem aceite e revalida a página da corrida", async () => {

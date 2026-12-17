@@ -19,6 +19,8 @@ interface FormTextFieldProps<TValues extends FieldValues, TOutput> {
   description?: string
   maxLength?: number
   multiline?: boolean
+  /** Altura fixa do campo de várias linhas (com rolagem); sem ela, o campo cresce com o texto. */
+  rows?: number
   className?: string
   /** Chamado com o novo valor depois de atualizar o campo (ex.: gerar o slug a partir do nome). */
   onValueChange?: (value: string) => void
@@ -36,6 +38,7 @@ export function FormTextField<TValues extends FieldValues, TOutput>({
   description,
   maxLength,
   multiline = false,
+  rows,
   className,
   onValueChange,
 }: FormTextFieldProps<TValues, TOutput>) {
@@ -67,7 +70,11 @@ export function FormTextField<TValues extends FieldValues, TOutput>({
         return (
           <Field data-invalid={fieldState.invalid} className={className}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            {multiline ? <Textarea {...commonProps} rows={4} /> : <Input {...commonProps} type={type} inputMode={inputMode} />}
+            {multiline ? (
+              <Textarea {...commonProps} rows={rows ?? 4} className={rows ? "field-sizing-fixed" : undefined} />
+            ) : (
+              <Input {...commonProps} type={type} inputMode={inputMode} />
+            )}
             {description && <FieldDescription id={descriptionId}>{description}</FieldDescription>}
             <FieldError id={errorId} errors={[fieldState.error]} />
           </Field>

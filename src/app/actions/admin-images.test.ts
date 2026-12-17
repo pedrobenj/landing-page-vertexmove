@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ADMIN_ROLE } from "@/enums/admin-role.enum"
 
-const mocks = vi.hoisted(() => ({ requireAdminSession: vi.fn(), isImageStorageConfigured: vi.fn(), saveImage: vi.fn() }))
+const mocks = vi.hoisted(() => ({ requireAdminSession: vi.fn(), isFileStorageConfigured: vi.fn(), saveImage: vi.fn() }))
 
 vi.mock("next/navigation", () => ({ unstable_rethrow: () => {} }))
 vi.mock("@/server/api/require-admin-session", () => ({ requireAdminSession: mocks.requireAdminSession }))
-vi.mock("@/server/storage/image-storage", () => ({
-  isImageStorageConfigured: mocks.isImageStorageConfigured,
+vi.mock("@/server/storage/file-storage", () => ({
+  isFileStorageConfigured: mocks.isFileStorageConfigured,
   saveImage: mocks.saveImage,
 }))
 
@@ -25,7 +25,7 @@ describe("uploadAdminImageAction", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.requireAdminSession.mockResolvedValue({ id: 1, papel: ADMIN_ROLE.ADMIN })
-    mocks.isImageStorageConfigured.mockReturnValue(true)
+    mocks.isFileStorageConfigured.mockReturnValue(true)
     mocks.saveImage.mockResolvedValue("https://loja.public.blob.vercel-storage.com/corridas/a.jpg")
   })
 
@@ -55,9 +55,9 @@ describe("uploadAdminImageAction", () => {
   })
 
   it("sem armazenamento configurado avisa, e falha do armazenamento não vaza detalhe", async () => {
-    mocks.isImageStorageConfigured.mockReturnValue(false)
+    mocks.isFileStorageConfigured.mockReturnValue(false)
     expect(await uploadAdminImageAction("produtos", form(JPEG))).toMatchObject({ status: 503 })
-    mocks.isImageStorageConfigured.mockReturnValue(true)
+    mocks.isFileStorageConfigured.mockReturnValue(true)
     mocks.saveImage.mockRejectedValue(new Error("token vercel_blob_rw_x"))
     const failed = await uploadAdminImageAction("produtos", form(JPEG))
     expect(failed.status).toBe(500)

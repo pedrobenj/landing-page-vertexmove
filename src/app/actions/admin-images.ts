@@ -7,7 +7,7 @@ import { IMAGE_UPLOAD_KINDS, type ImageUploadKind } from "@/lib/utils/image-uplo
 import { invalidInputResponse } from "@/lib/utils/invalid-input-response"
 import { ensureCanManageEvents } from "@/server/api/ensure-can-manage-events"
 import { toErrorResponse } from "@/server/api/to-error-response"
-import { isImageStorageConfigured, saveImage } from "@/server/storage/image-storage"
+import { isFileStorageConfigured, saveImage } from "@/server/storage/file-storage"
 import type { HttpResponse } from "@/types/http-response.interface"
 
 const UPLOAD_ERROR_TITLE = "Não foi possível enviar a foto"
@@ -33,7 +33,7 @@ export async function uploadAdminImageAction(kind: ImageUploadKind, formData: Fo
   const file = formData.get("foto")
   if (!(file instanceof File) || file.size === 0) return refused(422, "Escolha uma foto.")
   if (file.size > MAX_IMAGE_BYTES) return refused(413, "A foto é grande demais. Escolha uma menor.")
-  if (!isImageStorageConfigured()) {
+  if (!isFileStorageConfigured()) {
     return refused(503, "O envio de fotos ainda não foi ativado no site. Por enquanto, use o endereço da imagem.")
   }
 

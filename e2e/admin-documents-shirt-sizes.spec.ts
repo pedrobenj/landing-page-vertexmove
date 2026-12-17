@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { loginAsAdmin, OPERATOR_EMAIL } from "./helpers/admin-login"
+import { MOCK_ONLY } from "./helpers/mock-only"
 import { uniqueSuffix } from "./helpers/unique-suffix"
 
 test.describe("Admin — tamanhos de camisa", () => {
@@ -56,6 +57,7 @@ test.describe("Admin — documentos", () => {
     await dialog.getByLabel("Versão", { exact: true }).fill("9.9")
     await dialog.getByLabel("Vale a partir de").fill("2026-01-01T00:00")
     await dialog.getByLabel("Título").fill(titulo)
+    await dialog.getByRole("radio", { name: "Usar um PDF pronto" }).click()
     await dialog.getByLabel("URL do arquivo (PDF)").fill("https://cdn.example.com/regulamento-e2e.pdf")
     await dialog.getByLabel("Hash SHA-256 do arquivo").fill("123")
     await dialog.getByRole("button", { name: "Publicar nova versão" }).click()
@@ -69,6 +71,40 @@ test.describe("Admin — documentos", () => {
     await expect(item).toBeVisible({ timeout: 20_000 })
     await expect(item.getByText("v9.9", { exact: true })).toBeVisible()
     await expect(item.getByText(`SHA-256 ${"ab".repeat(32)}`)).toBeVisible()
+  })
+
+  test("escreve o texto no admin: prévia em PDF e publicação com hash gerado", MOCK_ONLY, async ({ page }) => {
+    test.slow()
+    const titulo = `Regulamento escrito ${uniqueSuffix()}`
+    await loginAsAdmin(page)
+    await page.goto("/admin/eventos/4/documentos")
+    await page.getByRole("button", { name: "Nova versão: Regulamento" }).click()
+    const dialog = page.getByRole("dialog", { name: "Nova versão do documento" })
+    await expect(dialog.getByRole("radio", { name: "Escrever o texto" })).toBeChecked()
+    await expect(dialog.getByLabel("URL do arquivo (PDF)")).toHaveCount(0)
+
+    await dialog.getByLabel("Versão", { exact: true }).fill("7.7")
+    await dialog.getByLabel("Vale a partir de").fill("2026-01-01T00:00")
+    await dialog.getByLabel("Título").fill(titulo)
+    await dialog.getByRole("button", { name: "Publicar nova versão" }).click()
+    await expect(dialog.getByText("Escreva o texto do documento")).toBeVisible()
+
+    // Emoji não existe na fonte do PDF: avisa em vez de trocar.
+    const text = dialog.getByLabel("Texto do documento")
+    await text.fill("1. DA INSCRIÇÃO\nBoa prova a todos os atletas 🏃")
+    await dialog.getByRole("button", { name: "Baixar prévia" }).click()
+    await expect(dialog.getByText("Tire estes caracteres, que não existem no PDF: 🏃")).toBeVisible({ timeout: 20_000 })
+
+    await text.fill("1. DA INSCRIÇÃO\nA inscrição é pessoal.\n\n- Leve documento com foto\n- Chegue cedo")
+    const [preview] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Baixar prévia" }).click()])
+    expect(preview.suggestedFilename()).toBe("previa-documento.pdf")
+    await expect(dialog).toBeVisible()
+
+    await dialog.getByRole("button", { name: "Publicar nova versão" }).click()
+    await expect(dialog).toBeHidden({ timeout: 20_000 })
+    const item = page.getByRole("region", { name: "Regulamento" }).getByRole("listitem").filter({ hasText: titulo })
+    await expect(item.getByText("v7.7", { exact: true })).toBeVisible()
+    await expect(item.getByText(/SHA-256 [0-9a-f]{64}/)).toBeVisible()
   })
 
   test("publica o termo padrão do Vertex sem digitar URL nem hash", async ({ page }) => {
@@ -111,6 +147,7 @@ test.describe("Admin — documentos", () => {
     await dialog.getByLabel("Versão", { exact: true }).fill(`engano-${uniqueSuffix()}`)
     await dialog.getByLabel("Vale a partir de").fill("2026-01-01T00:00")
     await dialog.getByLabel("Título").fill(titulo)
+    await dialog.getByRole("radio", { name: "Usar um PDF pronto" }).click()
     await dialog.getByLabel("URL do arquivo (PDF)").fill("https://cdn.example.com/engano.pdf")
     await dialog.getByLabel("Hash SHA-256 do arquivo").fill("cd".repeat(32))
     await dialog.getByRole("button", { name: "Publicar nova versão" }).click()

@@ -1,3 +1,4 @@
+import { DOCUMENT_SOURCE } from "@/enums/document-source.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import { publicEnv } from "@/lib/public-env"
 import type { DocumentFormInput } from "@/lib/validations/document.schema"
@@ -44,6 +45,7 @@ export function applyStandardDocument(form: DocumentFormInput, siteUrl?: string)
   const standard = STANDARD_DOCUMENTS[form.tipo]
   return {
     ...form,
+    fonte: DOCUMENT_SOURCE.FILE,
     versao: standard.versao,
     titulo: standard.titulo,
     url: getStandardDocumentUrl(standard, siteUrl),

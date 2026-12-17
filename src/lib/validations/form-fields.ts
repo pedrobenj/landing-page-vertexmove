@@ -7,9 +7,9 @@ import { isFortalezaLocalInput, toFortalezaIso } from "@/lib/utils/fortaleza-dat
  * Campos reutilizáveis dos formulários do admin. Os inputs são texto; a saída já vem no formato da API.
  */
 
-const isHttpUrl = (value: string) => z.url({ protocol: /^https?$/ }).safeParse(value).success
+export const isHttpUrl = (value: string) => z.url({ protocol: /^https?$/ }).safeParse(value).success
 export const HH_MM_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
-const URL_MESSAGE = "Informe uma URL válida, começando com https://"
+export const URL_MESSAGE = "Informe uma URL válida, começando com https://"
 
 /** Texto opcional: vazio vira `null`. */
 export const optionalTextField = z

@@ -20,7 +20,7 @@ export function DocumentFormDialog({ eventId, typeLabel, defaultValues, publishe
   return (
     <FormDialog
       title="Nova versão do documento"
-      description="A versão publicada não pode ser editada nem excluída."
+      description="A versão publicada não pode ser editada. Dá para excluir só enquanto nenhum atleta aceitou."
       size="sm"
       triggerAriaLabel={`Nova versão: ${typeLabel}`}
       triggerLabel={
