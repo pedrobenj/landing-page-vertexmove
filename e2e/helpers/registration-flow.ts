@@ -11,7 +11,7 @@ export interface AthleteData {
   cpf?: string
   whatsapp?: string
   email?: string
-  /** Marca "Sou pessoa com deficiência (PCD)" (desconto de 50% na inscrição) e anexa um laudo. */
+  /** Marca "Sou pessoa com deficiência (PCD)" (desconto de 50% no total) e anexa um laudo. */
   pcd?: boolean
 }
 

@@ -1,4 +1,4 @@
-/** `descontoTipo` da inscrição (backend, migrations 0026 e 0027): 50% sobre o lote. */
+/** `descontoTipo` da inscrição (backend, migrations 0026, 0027 e 0033): 50% sobre lote + kit. */
 export enum DISCOUNT_TYPE {
   SENIOR = "idoso",
   PCD = "pcd",

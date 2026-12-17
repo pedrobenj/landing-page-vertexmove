@@ -32,7 +32,7 @@ describe("registration-discount", () => {
     expect(getRegistrationDiscount(adult, EVENT_DATE, pcdSoldOut).soldOut).toBe(false)
   })
 
-  it("50% do lote, meio centavo para cima", () => {
+  it("50% do total, meio centavo para cima", () => {
     expect(getDiscountCents(10000)).toBe(5000)
     expect(getDiscountCents(8001)).toBe(4001)
   })

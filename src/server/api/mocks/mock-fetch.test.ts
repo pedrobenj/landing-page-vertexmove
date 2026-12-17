@@ -277,8 +277,8 @@ describe("mockFetch", () => {
       const res = await call("POST", "/inscricoes", { body: await registrationBody({ dataNascimento: "1960-01-01" }) })
       const body = (await res.json()) as CreatedRegistration
 
-      expect(body.valorDescontoCentavos).toBe(4495)
-      expect(body.valorTotalCentavos).toBe(9495)
+      expect(body.valorDescontoCentavos).toBe(6995)
+      expect(body.valorTotalCentavos).toBe(6995)
     })
 
     it("soma o preço do kit ao lote", async () => {
@@ -289,21 +289,21 @@ describe("mockFetch", () => {
       expect(body).toMatchObject({ valorBaseCentavos: 13990, valorDescontoCentavos: 0, valorTotalCentavos: 13990 })
     })
 
-    it("o desconto 60+ vale só sobre o lote, não sobre o kit", async () => {
+    it("o desconto 60+ vale sobre o total (lote + kit)", async () => {
       const detail = await getDetail()
       const res = await call("POST", "/inscricoes", {
         body: await registrationBody({ kitId: detail.kits![1].id, dataNascimento: "1960-01-01" }),
       })
       const body = (await res.json()) as CreatedRegistration
 
-      expect(body).toMatchObject({ valorBaseCentavos: 11990, valorDescontoCentavos: 4495, valorTotalCentavos: 7495 })
+      expect(body).toMatchObject({ valorBaseCentavos: 11990, valorDescontoCentavos: 5995, valorTotalCentavos: 5995 })
     })
 
-    it("dá 50% sobre o lote para PCD declarado e devolve o tipo do desconto", async () => {
+    it("dá 50% sobre o total para PCD declarado e devolve o tipo do desconto", async () => {
       const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT }) })
       const body = (await res.json()) as CreatedRegistration
 
-      expect(body).toMatchObject({ valorDescontoCentavos: 4495, valorTotalCentavos: 9495, descontoTipo: "pcd" })
+      expect(body).toMatchObject({ valorDescontoCentavos: 6995, valorTotalCentavos: 6995, descontoTipo: "pcd" })
     })
 
     it("PCD sem laudo ou com arquivo inválido é recusado; o admin abre o laudo", async () => {
@@ -325,7 +325,7 @@ describe("mockFetch", () => {
       const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT, dataNascimento: "1950-01-01" }) })
       const body = (await res.json()) as CreatedRegistration
 
-      expect(body).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "idoso" })
+      expect(body).toMatchObject({ valorDescontoCentavos: 6995, descontoTipo: "idoso" })
     })
 
     it("vagas com desconto esgotadas: recusa até o aceite do valor integral", async () => {
@@ -365,7 +365,7 @@ describe("mockFetch", () => {
 
       const ok = await companion("+5585988880002", "1990-05-10")
       expect(ok.status).toBe(201)
-      expect(await ok.json()).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "acompanhante_pcd" })
+      expect(await ok.json()).toMatchObject({ valorDescontoCentavos: 6995, descontoTipo: "acompanhante_pcd" })
 
       const second = await companion("+5585988880003", "1990-05-10")
       expect(second.status).toBe(409)

@@ -13,7 +13,7 @@ export interface CreateRegistrationInput {
   whatsapp?: string // E.164
   email?: string
   documentosAceitos: number[]
-  /** Autodeclaração de pessoa com deficiência (50% sobre o lote). Idoso (60+) o backend detecta pela idade. */
+  /** Autodeclaração de pessoa com deficiência (50% sobre lote + kit). Idoso (60+) o backend detecta pela idade. */
   pcd?: boolean
   /** O atleta viu que as vagas com desconto acabaram: sem isso a API recusa (`VAGAS_DESCONTO_ESGOTADAS`). */
   aceitaValorIntegral?: boolean
@@ -28,7 +28,7 @@ export interface CreatedRegistration {
   valorBaseCentavos: number
   valorDescontoCentavos: number
   valorTotalCentavos: number
-  /** Desconto aplicado (50% sobre o lote): `idoso`, `pcd`, `acompanhante_pcd` ou `null`. Ausente em respostas antigas. */
+  /** Desconto aplicado (50% sobre lote + kit): `idoso`, `pcd`, `acompanhante_pcd` ou `null`. Ausente em respostas antigas. */
   descontoTipo?: DISCOUNT_TYPE | null
   kitId?: number | null
   tamanhoCamisaId?: number | null

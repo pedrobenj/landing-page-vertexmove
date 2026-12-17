@@ -113,7 +113,7 @@ export function createAthleteStepSchema(eventDate: string) {
         .toLowerCase()
         .refine((value) => value === "" || isEmail(value), "E-mail inválido"),
       responsavelLegal: z.boolean().optional(),
-      /** Autodeclaração de PCD (50% sobre o lote; documento conferido na retirada do kit). */
+      /** Autodeclaração de PCD (50% sobre lote + kit; documento conferido na retirada do kit). */
       pcd: z.boolean().optional(),
     })
     .refine((value) => onlyDigits(value.cpf) !== "" || onlyDigits(value.whatsapp) !== "", {

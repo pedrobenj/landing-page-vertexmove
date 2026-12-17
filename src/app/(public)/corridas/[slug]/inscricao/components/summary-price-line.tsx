@@ -8,7 +8,7 @@ export function SummaryPriceLine({ label, value }: SummaryPriceLineProps) {
   return (
     <div className="flex items-baseline justify-between gap-4 text-sm">
       <dt className="text-white/75">{label}</dt>
-      <dd className="font-semibold tabular-nums">{value}</dd>
+      <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }

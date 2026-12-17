@@ -188,8 +188,8 @@ export const registrationRoutes: MockRoute[] = [
       }
 
       const id = nextId(db.registrations)
-      // Base = lote + kit. O desconto (idoso 60+, PCD declarado ou acompanhante de PCD) vale só sobre o lote,
-      // não sobre o kit, e não acumula: idoso, depois PCD, depois acompanhante (backend, migrations 0026/0027).
+      // Base = lote + kit. O desconto (idoso 60+, PCD declarado ou acompanhante de PCD) vale sobre o total
+      // e não acumula: idoso, depois PCD, depois acompanhante (backend, migrations 0026, 0027 e 0033).
       const valorBaseCentavos = tier.precoCentavos + (kit?.precoCentavos ?? 0)
       const entitled = [
         ...(ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE ? [DISCOUNT_TYPE.SENIOR] : []),
@@ -232,7 +232,7 @@ export const registrationRoutes: MockRoute[] = [
         }
         acompanhaInscricaoId = pcd.id
       }
-      const valorDescontoCentavos = descontoTipo ? Math.round((tier.precoCentavos * SENIOR_DISCOUNT_PERCENT) / 100) : 0
+      const valorDescontoCentavos = descontoTipo ? Math.round((valorBaseCentavos * SENIOR_DISCOUNT_PERCENT) / 100) : 0
       const registration: MockRegistration = {
         id,
         codigo: `VX-${todayInFortaleza().slice(0, 4)}-${String(id).padStart(8, "0")}`,

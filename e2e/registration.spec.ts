@@ -48,22 +48,22 @@ test.describe("Inscrição em etapas", () => {
     await expect(page.getByRole("region", { name: "Retirada do kit" }).getByText("Loja Vertex — Aldeota")).toBeVisible()
   })
 
-  // Desconto de 50% só sobre o lote (R$ 89,90 → − R$ 44,95); o kit de R$ 50,00 é cobrado inteiro.
-  test("PCD declarado tem 50% de desconto na inscrição e é avisado do documento", async ({ page }) => {
+  // Desconto de 50% sobre o total: lote de R$ 89,90 + kit de R$ 50,00 = R$ 139,90 → R$ 69,95.
+  test("PCD declarado tem 50% de desconto no total e é avisado do documento", async ({ page }) => {
     await page.goto(REGISTRATION_URL)
     await fillDistanceStep(page)
     await fillAthleteStep(page, { name: "Paula Ramos", birthDate: "10/03/1988", whatsapp: generateWhatsapp(), pcd: true })
     await fillTermsStep(page)
 
     await expect(page.getByText("Pessoa com deficiência (PCD)")).toBeVisible()
-    await expect(page.getByText("− R$ 44,95")).toBeVisible()
-    await expect(page.getByTestId("summary-total")).toHaveText(/R\$\s94,95/)
+    await expect(page.getByText("− R$ 69,95")).toBeVisible()
+    await expect(page.getByTestId("summary-total")).toHaveText(/R\$\s69,95/)
 
     await page.getByRole("button", { name: "Confirmar inscrição" }).click()
     await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
     await expect(page.getByText("Desconto (Pessoa com deficiência (PCD))")).toBeVisible()
     await expect(page.getByText(/apresente laudo médico, carteira PcD/)).toBeVisible()
-    await expect(page.getByText("R$ 94,95").first()).toBeVisible()
+    await expect(page.getByText("R$ 69,95").first()).toBeVisible()
   })
 
   test("PCD: exige o laudo, recusa arquivo inválido, pede de novo ao recarregar e o admin abre o arquivo", MOCK_ONLY, async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe("Inscrição em etapas", () => {
     await expect(page.getByRole("heading", { name: "Seus dados" })).toBeVisible()
     await page.getByLabel("Data de nascimento").fill("01/01/1950")
 
-    await expect(page.getByText(/50% de desconto na inscrição \(pessoa idosa, 60\+\)/)).toBeVisible()
+    await expect(page.getByText(/50% de desconto no valor total \(pessoa idosa, 60\+\)/)).toBeVisible()
     await expect(page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ })).toHaveCount(0)
   })
 

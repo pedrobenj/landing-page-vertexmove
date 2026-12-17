@@ -6,7 +6,7 @@ import type { DiscountSoldOut } from "@/types/api/event-availability.interface"
 import { calcAgeOnDate } from "./calc-age-on-date"
 
 /**
- * Desconto de 50% sobre o lote (nunca sobre o kit) para pessoa idosa (60+ na data da prova) e pessoa com
+ * Desconto de 50% sobre o total (lote + kit; decisão de 2026-12-17) para pessoa idosa (60+ na data da prova) e pessoa com
  * deficiência (autodeclarada; documento conferido na retirada do kit). Não acumula: idoso, depois PCD.
  * O backend calcula o valor cobrado; aqui é só a prévia do resumo e os textos. `PCD_COMPANION` saiu do
  * formulário (2026-12-17) e só aparece no admin, em inscrições antigas.
@@ -43,9 +43,9 @@ export function getRegistrationDiscount(
   return { type, soldOut: entitled.length > 0 && type === null }
 }
 
-/** 50% do lote, arredondado como o backend (meio centavo para cima). */
-export function getDiscountCents(tierCents: number): number {
-  return Math.round((tierCents * DISCOUNT_PERCENT) / 100)
+/** 50% do total (lote + kit), arredondado como o backend (meio centavo para cima). */
+export function getDiscountCents(baseCents: number): number {
+  return Math.round((baseCents * DISCOUNT_PERCENT) / 100)
 }
 
 const DISCOUNT_LABELS: Record<DISCOUNT_TYPE, string> = {

@@ -79,7 +79,8 @@ export function SummaryStep({
       event.dataEvento,
       discountRefused ? ALL_DISCOUNTS_SOLD_OUT : selectedDistance?.descontoEsgotado,
     )
-    const discountCents = discountType !== null && tierCents !== undefined ? getDiscountCents(tierCents) : 0
+    const baseCents = tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0)
+    const discountCents = discountType !== null && baseCents !== undefined ? getDiscountCents(baseCents) : 0
     return {
       distance: selectedDistance,
       kit,
@@ -88,7 +89,7 @@ export function SummaryStep({
       discountType,
       isDiscountSoldOut,
       discountCents,
-      totalCents: tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0) - discountCents,
+      totalCents: baseCents === undefined ? undefined : baseCents - discountCents,
     }
   }, [event, distance, athlete, discountRefused])
 
@@ -215,7 +216,7 @@ export function SummaryStep({
             )}
             {selection.discountType && selection.discountCents > 0 && (
               <SummaryPriceLine
-                label={`Desconto de ${DISCOUNT_PERCENT}% na inscrição (${getDiscountShortLabel(selection.discountType)})`}
+                label={`Desconto de ${DISCOUNT_PERCENT}% no total (${getDiscountShortLabel(selection.discountType)})`}
                 value={`− ${formatCurrency(selection.discountCents)}`}
               />
             )}
@@ -232,7 +233,7 @@ export function SummaryStep({
               ? "As vagas com desconto desta distância acabaram. Ao confirmar, você se inscreve pelo valor integral mostrado acima."
               : selection.discountType
                 ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
-                : "O valor final é confirmado após o envio. Há 50% de desconto na inscrição para pessoas idosas (60+) e com deficiência, enquanto houver vagas com desconto."}
+                : "O valor final é confirmado após o envio. Há 50% de desconto no valor total (inscrição e kit) para pessoas idosas (60+) e com deficiência, enquanto houver vagas com desconto."}
           </p>
         </section>
       </div>
