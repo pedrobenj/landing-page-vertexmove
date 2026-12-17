@@ -136,7 +136,7 @@ Mapear no tema do shadcn/ui (CSS variables em `globals.css`):
 |---|---|---|
 | `/` | Hero "próximo topo", próximos topos, Conexões (treinos de quinta e sábado), como funciona em degraus, comunidade, loja, topos conquistados, provas parceiras, parceiros (ver §2) | `GET /eventos` |
 | `/corridas/encerradas` | "Corridas que já vivemos": edições passadas (encerradas e publicadas com data passada, mais recente primeiro); 24 por página com "Carregar mais" (cursor) | `GET /eventos/encerrados` |
-| `/corridas/[slug]` | Página do evento: capa, data/largada, local (mapa por `latitude`/`longitude`), distâncias e preço do lote vigente, kits (fotos), percurso, regulamento, FAQ, CTA fixo "Inscrever-se" no mobile | `GET /eventos/:slug` |
+| `/corridas/[slug]` | Página do evento: capa, descrição (curta no topo; longa ou com várias linhas vai para "Sobre a prova", com MAIÚSCULAS/`#` como título e `-` como lista, `event-description.ts`), data/largada, local (mapa por `latitude`/`longitude`), distâncias e preço do lote vigente, kits (fotos), percurso, regulamento, FAQ, CTA fixo "Inscrever-se" no mobile | `GET /eventos/:slug` |
 | `/corridas/[slug]/inscricao` | Formulário em etapas (ver §7) | `POST /inscricoes` |
 | `/inscricao/confirmada` | Confirmação pós-criação com código e valores (dados vindos da resposta do `POST /inscricoes`, guardados em memória no store) | — |
 | `/inscricao/retorno` | Página de volta do Checkout Pro (`back_urls`): lê `external_reference` e consulta o status real no backend | **pendente** (status por código) |

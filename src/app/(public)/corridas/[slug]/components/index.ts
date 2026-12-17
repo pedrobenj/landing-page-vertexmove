@@ -1,4 +1,5 @@
 export * from "./event-hero"
+export * from "./event-description"
 export * from "./event-info-list"
 export * from "./event-info-item"
 export * from "./event-location-map"

@@ -17,7 +17,7 @@ export function KitOption({ value, name, description, priceCents, inputRef }: Ki
   return (
     <OptionCard id={`kit-${value}`} value={value} inputRef={inputRef}>
       <span className="pr-6 font-heading text-lg font-black text-brand-navy-deep">{name}</span>
-      {description && <span className="text-sm text-muted-foreground">{description}</span>}
+      {description && <span className="text-sm whitespace-pre-line text-muted-foreground">{description}</span>}
       <span className="mt-auto font-heading text-lg font-black text-brand-navy-deep tabular-nums">
         {priceCents === 0 ? "Incluso na inscrição" : `+ ${formatCurrency(priceCents)}`}
       </span>

@@ -6,6 +6,7 @@ import { KitPickupCard } from "@/components/kit-pickup"
 import { SectionBand, SectionHeading } from "@/components/sections"
 import { publicEnv } from "@/lib/public-env"
 import { buildEventJsonLd, getLowestPrice, isSoldOut, serializeJsonLd, truncateText } from "@/lib/utils"
+import { isShortDescription } from "@/lib/utils/event-description"
 import { isApiError } from "@/server/api/api-error"
 import { getPublicEventWithAvailability } from "@/server/api/endpoints/availability"
 import { getPublicEvent } from "@/server/api/endpoints/events"
@@ -14,6 +15,7 @@ import type { PublicEventDetail } from "@/types/api/public-event-detail.interfac
 import {
   DistanceList,
   EventCtaBand,
+  EventDescription,
   EventDocuments,
   EventFaq,
   EventHero,
@@ -76,6 +78,8 @@ export default async function EventPage({ params }: PageProps<"/corridas/[slug]"
 
   const lowestPrice = getLowestPrice(event.distancias)
   const soldOut = isSoldOut(event.distancias)
+  // O normal é um kit por prova: aí não há o que escolher, só conhecer.
+  const hasKitChoice = (event.kits?.length ?? 0) > 1
   // Absoluto: "./inscricao" a partir de /corridas/[slug] (sem barra final) resolveria para /corridas/inscricao.
   const registrationHref = `/corridas/${event.slug}/inscricao`
   const jsonLd = buildEventJsonLd(event, { siteUrl: publicEnv.siteUrl, lowestPrice })
@@ -85,6 +89,8 @@ export default async function EventPage({ params }: PageProps<"/corridas/[slug]"
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <EventHero event={event} lowestPrice={lowestPrice} soldOut={soldOut} registrationHref={registrationHref} />
+
+      {event.descricao && !isShortDescription(event.descricao) && <EventDescription text={event.descricao} />}
 
       <SectionBand tone="muted" id="distancias" aria-labelledby="distancias-title">
         <SectionHeading
@@ -100,8 +106,10 @@ export default async function EventPage({ params }: PageProps<"/corridas/[slug]"
         <SectionHeading
           id="kits-title"
           eyebrow="Kit do atleta"
-          title="Escolha seu kit"
-          description="Você escolhe o kit e o tamanho da camisa na inscrição."
+          title={hasKitChoice ? "Escolha seu kit" : "Visualize o kit"}
+          description={
+            hasKitChoice ? "Você escolhe o kit e o tamanho da camisa na inscrição." : "Você escolhe o tamanho da camisa na inscrição."
+          }
         />
         <KitList kits={event.kits} />
         <ShirtSizeList sizes={event.tamanhosCamisa} />

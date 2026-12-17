@@ -141,7 +141,9 @@ function seedEvents(now: Date): MockEvent[] {
       {
         slug: "night-run-vertex-aterro",
         nome: "Night Run Vertex",
-        descricao: "Corrida noturna com percurso iluminado pelo Aterro e pela Praia de Iracema. Traga sua lanterna!",
+        // Com várias linhas, como uma legenda do Instagram: testa a seção "Sobre a prova".
+        descricao:
+          "A NOITE É NOSSA!\n\nCorrida noturna com percurso iluminado pelo Aterro e pela Praia de Iracema. Traga sua lanterna!\n\nO QUE TEM NA PROVA:\n\n- Percurso iluminado;\n- Música na chegada;\n- Medalha que brilha no escuro\n\nVEM CORRER COM A GENTE!",
         dataEvento: day("nightRun"),
         horarioLargada: "19:00",
       },
@@ -311,7 +313,8 @@ function seedKits(events: MockEvent[]): Kit[] {
       nome: "Kit Camisa",
       descricao: "Camisa oficial e número de peito.",
       precoCentavos: 3000,
-      ativo: true,
+      // A Night Run tem um kit só (o normal nas provas reais).
+      ativo: event.slug !== "night-run-vertex-aterro",
       fotos: [],
     },
   ])

@@ -33,6 +33,25 @@ test.describe("Página da corrida", () => {
     )
   })
 
+  test("descrição longa vira a seção \"Sobre a prova\", com subtítulos e lista; a curta fica no topo", async ({ page }) => {
+    await page.goto("/corridas/night-run-vertex-aterro")
+    const about = page.getByRole("region", { name: "Sobre a prova" })
+    await expect(about.getByRole("heading", { level: 3 })).toHaveText(["A NOITE É NOSSA!", "O QUE TEM NA PROVA:", "VEM CORRER COM A GENTE!"])
+    await expect(about.getByRole("listitem")).toHaveText(["Percurso iluminado", "Música na chegada", "Medalha que brilha no escuro"])
+    await expect(page.getByText(/Corrida noturna com percurso iluminado/)).toHaveCount(1)
+
+    await page.goto(EVENT_URL)
+    await expect(page.getByText(/A corrida mais tradicional do Vertex/)).toBeVisible()
+    await expect(page.getByRole("region", { name: "Sobre a prova" })).toHaveCount(0)
+  })
+
+  test("com um kit só, o título convida a ver o kit, não a escolher", async ({ page }) => {
+    await page.goto("/corridas/night-run-vertex-aterro")
+    const kit = page.getByRole("region", { name: "Visualize o kit" })
+    await expect(kit.getByRole("article")).toHaveCount(1)
+    await expect(kit.getByText("Você escolhe o tamanho da camisa na inscrição.")).toBeVisible()
+  })
+
   test("FAQ abre a resposta ao clicar na pergunta", async ({ page }) => {
     await page.goto(EVENT_URL)
     const question = page.getByRole("button", { name: "Quais são as formas de pagamento?" })

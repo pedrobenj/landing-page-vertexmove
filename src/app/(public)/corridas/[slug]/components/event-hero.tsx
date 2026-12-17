@@ -5,6 +5,7 @@ import { Chevron } from "@/components/brand"
 import { CoverImage, PillBadge } from "@/components/sections"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
+import { isShortDescription } from "@/lib/utils/event-description"
 import type { PublicEventDetail } from "@/types/api/public-event-detail.interface"
 
 import { EventInfoList } from "./event-info-list"
@@ -61,7 +62,7 @@ export function EventHero({ event, lowestPrice, soldOut, registrationHref }: Eve
               >
                 {event.nome}
               </h1>
-              {event.descricao && <p className="max-w-xl text-base text-white/80 sm:text-lg">{event.descricao}</p>}
+              {event.descricao && isShortDescription(event.descricao) && <p className="max-w-xl text-base text-white/80 sm:text-lg">{event.descricao}</p>}
             </div>
 
             <EventInfoList event={event} />

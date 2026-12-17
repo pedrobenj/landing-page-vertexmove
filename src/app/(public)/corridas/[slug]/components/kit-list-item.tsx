@@ -4,6 +4,7 @@ import { CoverImage } from "@/components/sections"
 import { cn, formatCurrency } from "@/lib/utils"
 import type { PublicKit } from "@/types/api/public-event-detail.interface"
 
+import { KitDescription } from "./kit-description"
 import { KitPhotoThumbnail } from "./kit-photo-thumbnail"
 
 interface KitListItemProps {
@@ -34,7 +35,7 @@ export function KitListItem({ kit }: KitListItemProps) {
               </>
             )}
           </p>
-          {kit.descricao && <p className="text-muted-foreground">{kit.descricao}</p>}
+          {kit.descricao && <KitDescription text={kit.descricao} />}
           {extraPhotos.length > 0 && (
             <ul aria-label={`Mais fotos do ${kit.nome}`} className="mt-auto flex flex-wrap gap-2 pt-2">
               {extraPhotos.map((photo) => (
