@@ -5,6 +5,7 @@ import { env } from "@/lib/env"
 import { getApiErrorMessage } from "@/lib/utils/api-errors"
 import { isAllowedCheckoutUrl } from "@/lib/utils/checkout-url"
 import { toApiDate } from "@/lib/utils/format-api-date"
+import { detectPcdReportType, MAX_PCD_REPORT_BYTES } from "@/lib/utils/pcd-report"
 import { toLookupBody } from "@/lib/utils/to-lookup-body"
 import { lookupSchema, type LookupInput } from "@/lib/validations/lookup.schema"
 import { receiptRequestSchema, type ReceiptRequestInput } from "@/lib/validations/receipt.schema"
@@ -50,10 +51,12 @@ function toErrorResponse(error: unknown, title: string, context: string): HttpRe
 
 /**
  * `POST /inscricoes`. O preço e o desconto são calculados pela API — o front só exibe o que volta.
+ * `report`: laudo ou carteira PcD, repassado em base64 (o backend cifra e guarda; nada fica no Next).
  * O IP/User-Agent do atleta seguem para o rate limit do backend (`apiFetch`).
  */
 export async function createRegistrationAction(
   input: CreateRegistrationInput,
+  report?: File,
 ): Promise<HttpResponse<CreatedRegistration>> {
   const parsed = createRegistrationInputSchema.safeParse(input)
   if (!parsed.success) {
@@ -65,9 +68,23 @@ export async function createRegistrationAction(
     }
   }
 
+  let laudoPcd: string | undefined
+  if (report !== undefined) {
+    const bytes = report instanceof File && report.size <= MAX_PCD_REPORT_BYTES ? Buffer.from(await report.arrayBuffer()) : null
+    if (!bytes || !detectPcdReportType(bytes)) {
+      return {
+        status: 422,
+        code: API_ERROR_CODE.PCD_REPORT_INVALID,
+        error: getApiErrorMessage(API_ERROR_CODE.PCD_REPORT_INVALID),
+        title: CREATE_ERROR_TITLE,
+      }
+    }
+    laudoPcd = bytes.toString("base64")
+  }
+
   try {
     // O token fica só no cookie HttpOnly do Next: a resposta ao navegador sai sem ele.
-    const { accessToken, ...data } = await createRegistration(parsed.data)
+    const { accessToken, ...data } = await createRegistration({ ...parsed.data, ...(laudoPcd !== undefined && { laudoPcd }) })
     if (accessToken) await saveRegistrationAccess(data.codigo, accessToken)
     return { status: 201, data, title: "Inscrição realizada!" }
   } catch (error) {

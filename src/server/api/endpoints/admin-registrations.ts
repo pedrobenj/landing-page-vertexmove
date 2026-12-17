@@ -73,3 +73,8 @@ export async function streamAdminRegistrationsCsv(
     query: { status: filters.status, distanciaId: filters.distanciaId },
   })
 }
+
+/** `GET /admin/inscricoes/:id/laudo` — arquivo do laudo PCD (o backend registra cada acesso). 404 sem laudo. */
+export async function getAdminRegistrationReport(id: number): Promise<Response> {
+  return adminFetchStream(`/admin/inscricoes/${id}/laudo`, { accept: "*/*" })
+}

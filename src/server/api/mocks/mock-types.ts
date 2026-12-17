@@ -1,3 +1,4 @@
+import type { PcdReportType } from "@/lib/utils/pcd-report"
 import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
 import type { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import "server-only"
@@ -76,6 +77,8 @@ export interface MockRegistration {
   descontoTipo?: DISCOUNT_TYPE | null
   /** Acompanhante de PCD: id da inscrição PCD acompanhada. */
   acompanhaInscricaoId?: number | null
+  /** Laudo PCD anexado (base64 só em memória). */
+  laudo?: { tipo: PcdReportType; base64: string } | null
   /** Conferência do desconto na retirada do kit. */
   descontoConferencia?: DISCOUNT_CHECK | null
   inscritoEm: string

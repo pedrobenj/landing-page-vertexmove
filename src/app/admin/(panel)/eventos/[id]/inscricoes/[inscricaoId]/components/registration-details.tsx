@@ -1,4 +1,5 @@
 import { AdminInfoRow } from "@/components/admin"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { getReasonLabel } from "@/lib/utils/admin-registration-labels"
 import { formatApiDate } from "@/lib/utils/format-api-date"
@@ -11,6 +12,7 @@ import type { ApiAdminRegistrationDetails } from "@/types/api/admin-registration
 import { RegistrationAcceptanceItem } from "./registration-acceptance-item"
 import { RegistrationHistoryItem } from "./registration-history-item"
 import { RegistrationPaymentItem } from "./registration-payment-item"
+import { RegistrationReportRow } from "./registration-report-row"
 
 interface RegistrationDetailsProps {
   registration: ApiAdminRegistrationDetails
@@ -77,6 +79,7 @@ export function RegistrationDetails({ registration }: RegistrationDetailsProps) 
           {registration.encerradaEm && <AdminInfoRow label="Encerrada em" value={formatDateTimeSafe(registration.encerradaEm)} />}
           {registration.motivoEncerramento && <AdminInfoRow label="Motivo" value={getReasonLabel(registration.motivoEncerramento)} />}
           <AdminInfoRow label="Kit retirado em" value={registration.kitRetiradoEm ? formatDateTimeSafe(registration.kitRetiradoEm) : "—"} />
+          {registration.descontoTipo === DISCOUNT_TYPE.PCD && <RegistrationReportRow registration={registration} />}
           {registration.descontoTipo && (
             <AdminInfoRow
               label="Conferência do desconto"

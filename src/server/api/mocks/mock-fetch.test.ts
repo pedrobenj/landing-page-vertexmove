@@ -35,6 +35,8 @@ async function errorCode(res: Response): Promise<string> {
 }
 
 const VALID_CPF = "52998224725"
+/** Começo de um PDF, em base64. */
+const REPORT = btoa("%PDF-1.7 laudo")
 const OTHER_CPF = "11144477735"
 const SLUG = "corrida-vertex-beira-mar-2026"
 
@@ -297,14 +299,29 @@ describe("mockFetch", () => {
     })
 
     it("dá 50% sobre o lote para PCD declarado e devolve o tipo do desconto", async () => {
-      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true }) })
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT }) })
       const body = (await res.json()) as CreatedRegistration
 
       expect(body).toMatchObject({ valorDescontoCentavos: 4495, valorTotalCentavos: 4495, descontoTipo: "pcd" })
     })
 
+    it("PCD sem laudo ou com arquivo inválido é recusado; o admin abre o laudo", async () => {
+      const missing = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true }) })
+      expect(await errorCode(missing)).toBe("LAUDO_PCD_OBRIGATORIO")
+      const invalid = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: btoa("<html>") }) })
+      expect(await errorCode(invalid)).toBe("LAUDO_PCD_INVALIDO")
+
+      await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT }) })
+      const id = getMockDb().registrations.at(-1)!.id
+      const headers = await bearer()
+      const file = await call("GET", `/admin/inscricoes/${id}/laudo`, { headers })
+      expect(file.headers.get("Content-Type")).toBe("application/pdf")
+      expect(await file.text()).toBe("%PDF-1.7 laudo")
+      expect((await call("GET", `/admin/inscricoes/${id}/laudo`)).status).toBe(401)
+    })
+
     it("não acumula: idoso que se declara PCD fica com um desconto, como idoso", async () => {
-      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, dataNascimento: "1950-01-01" }) })
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT, dataNascimento: "1950-01-01" }) })
       const body = (await res.json()) as CreatedRegistration
 
       expect(body).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "idoso" })
@@ -328,7 +345,7 @@ describe("mockFetch", () => {
 
     it("acompanhante de PCD: 50% com código e nascimento da inscrição PCD, um por inscrição", async () => {
       const pcdRes = await call("POST", "/inscricoes", {
-        body: await registrationBody({ pcd: true, cpf: undefined, whatsapp: "+5585988880001", nomeCompleto: "Pessoa Pcd" }),
+        body: await registrationBody({ pcd: true, laudoPcd: REPORT, cpf: undefined, whatsapp: "+5585988880001", nomeCompleto: "Pessoa Pcd" }),
       })
       const pcd = (await pcdRes.json()) as CreatedRegistration
       const companion = async (whatsapp: string, dataNascimento: string) =>

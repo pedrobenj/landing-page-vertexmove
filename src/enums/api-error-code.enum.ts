@@ -18,6 +18,10 @@ export enum API_ERROR_CODE {
   PCD_COMPANION_INVALID = "ACOMPANHANTE_PCD_INVALIDO",
   /** A inscrição PCD informada já tem acompanhante. */
   PCD_COMPANION_TAKEN = "ACOMPANHANTE_PCD_JA_VINCULADO",
+  /** Desconto PCD sem o laudo ou a carteira PcD. */
+  PCD_REPORT_REQUIRED = "LAUDO_PCD_OBRIGATORIO",
+  /** Laudo que não é PDF/JPG/PNG ou passa de 2,5 MB. */
+  PCD_REPORT_INVALID = "LAUDO_PCD_INVALIDO",
   /** Acabaram as vagas com desconto (PCD ou idoso) e o atleta ainda não aceitou o valor integral. */
   DISCOUNT_SOLD_OUT = "VAGAS_DESCONTO_ESGOTADAS",
   SOLD_OUT = "VAGA_ESGOTADA",

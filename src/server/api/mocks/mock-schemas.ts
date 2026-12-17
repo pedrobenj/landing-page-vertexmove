@@ -56,6 +56,7 @@ export const createRegistrationSchema = z
     documentosAceitos: z.array(z.number().int()).default([]),
     pcd: z.boolean().optional(),
     aceitaValorIntegral: z.boolean().optional(),
+    laudoPcd: z.base64().optional(),
     acompanhantePcd: z
       .strictObject({ codigo: z.string().regex(/^VX-\d{4}-\d{8}$/), dataNascimento: z.iso.date() })
       .optional(),

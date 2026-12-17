@@ -93,6 +93,8 @@ export interface ApiAdminRegistrationDetails extends Omit<ApiAdminRegistration, 
   kitRetiradoPor: number | null
   /** Como o desconto foi validado na retirada (`null` sem desconto ou sem retirada). */
   descontoConferencia: DISCOUNT_CHECK | null
+  /** Laudo PCD anexado (o arquivo vem de `GET /admin/inscricoes/:id/laudo`); `null` = não anexado ou já apagado. */
+  laudo?: { tipo: string; tamanhoBytes: number; enviadoEm: string } | null
   /** Na inscrição PCD: o acompanhante ativo, se houver. Ausente em respostas antigas. */
   acompanhante?: ApiAdminPcdLink | null
   anonimizado: boolean

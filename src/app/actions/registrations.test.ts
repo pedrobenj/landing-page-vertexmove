@@ -55,6 +55,17 @@ describe("createRegistrationAction", () => {
     expect(saveRegistrationAccess).toHaveBeenCalledWith(response.data?.codigo, expect.any(String))
   })
 
+  it("repassa o laudo PCD à API e recusa arquivo que não é PDF nem foto", async () => {
+    const report = new File(["%PDF-1.7 laudo"], "laudo.pdf", { type: "application/pdf" })
+    const response = await createRegistrationAction({ ...input, pcd: true }, report)
+    expect(response.status).toBe(201)
+    expect(response.data).toMatchObject({ descontoTipo: "pcd" })
+    expect(JSON.stringify(response)).not.toContain("laudo")
+
+    const fake = new File(["<script>"], "laudo.pdf", { type: "application/pdf" })
+    expect(await createRegistrationAction({ ...input, pcd: true }, fake)).toMatchObject({ status: 422, code: "LAUDO_PCD_INVALIDO" })
+  })
+
   it("409 INSCRICAO_DUPLICADA → status, código e mensagem amigável", async () => {
     await createRegistrationAction(input)
     const response = await createRegistrationAction(input)

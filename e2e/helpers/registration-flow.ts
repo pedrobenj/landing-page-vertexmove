@@ -11,7 +11,7 @@ export interface AthleteData {
   cpf?: string
   whatsapp?: string
   email?: string
-  /** Marca "Sou pessoa com deficiência (PCD)" (desconto de 50% na inscrição). */
+  /** Marca "Sou pessoa com deficiência (PCD)" (desconto de 50% na inscrição) e anexa um laudo. */
   pcd?: boolean
 }
 
@@ -28,6 +28,13 @@ export async function fillDistanceStep(page: Page) {
   await page.getByRole("button", { name: "Continuar" }).click()
 }
 
+/** Laudo PCD fictício (PDF), obrigatório para o desconto. */
+export async function attachPcdReport(page: Page) {
+  const file = { name: "laudo.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 laudo de teste") }
+  await page.getByLabel("Escolher o laudo ou a carteira PcD").setInputFiles(file)
+  await expect(page.getByText("PDF anexado")).toBeVisible()
+}
+
 export async function fillAthleteStep(page: Page, athlete: AthleteData) {
   await expect(page.getByRole("heading", { name: "Seus dados" })).toBeVisible()
   await page.getByLabel("Nome completo").fill(athlete.name)
@@ -35,7 +42,10 @@ export async function fillAthleteStep(page: Page, athlete: AthleteData) {
   if (athlete.cpf) await page.getByLabel("CPF").fill(athlete.cpf)
   if (athlete.whatsapp) await page.getByLabel("WhatsApp").fill(athlete.whatsapp)
   if (athlete.email) await page.getByLabel("E-mail").fill(athlete.email)
-  if (athlete.pcd) await page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ }).check()
+  if (athlete.pcd) {
+    await page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ }).check()
+    await attachPcdReport(page)
+  }
   await page.getByRole("button", { name: "Continuar" }).click()
 }
 

@@ -9,6 +9,7 @@ import { PAYMENT_STATUS } from "@/enums/payment-status.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { MOCK_CHECKOUT_PATH } from "@/lib/utils/checkout-url"
 import { maskCpf } from "@/lib/utils/masks"
+import { detectPcdReportType } from "@/lib/utils/pcd-report"
 import type { ApiCheckout, ApiRegistrationStatus } from "@/types/api/registration-details.interface"
 import type { RegistrationReceipt } from "@/types/api/registration-receipt.interface"
 import type { CreatedRegistration, RegistrationLookupItem } from "@/types/api/registration.interface"
@@ -198,6 +199,13 @@ export const registrationRoutes: MockRoute[] = [
       if (entitled.length > 0 && !descontoTipo && input.aceitaValorIntegral !== true) {
         return apiError(409, API_ERROR_CODE.DISCOUNT_SOLD_OUT, "As vagas com desconto desta distância acabaram.")
       }
+      let laudo: MockRegistration["laudo"] = null
+      if (descontoTipo === DISCOUNT_TYPE.PCD) {
+        if (!input.laudoPcd) return apiError(422, API_ERROR_CODE.PCD_REPORT_REQUIRED, "Anexe o laudo médico ou a carteira PcD.")
+        const tipo = detectPcdReportType(Buffer.from(input.laudoPcd, "base64"))
+        if (!tipo) return apiError(422, API_ERROR_CODE.PCD_REPORT_INVALID, "O laudo precisa ser um PDF ou uma foto.")
+        laudo = { tipo, base64: input.laudoPcd }
+      }
       let acompanhaInscricaoId: number | null = null
       if (descontoTipo === DISCOUNT_TYPE.PCD_COMPANION && input.acompanhantePcd) {
         const { codigo, dataNascimento } = input.acompanhantePcd
@@ -243,6 +251,7 @@ export const registrationRoutes: MockRoute[] = [
         valorTotalCentavos: valorBaseCentavos - valorDescontoCentavos,
         descontoTipo,
         acompanhaInscricaoId,
+        laudo,
         inscritoEm: toFortalezaIso(new Date()),
         pagamentoStatus: null,
         aprovacaoEm: null,

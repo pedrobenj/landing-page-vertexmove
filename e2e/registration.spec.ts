@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 
+import { loginAsAdmin } from "./helpers/admin-login"
 import { MOCK_ONLY } from "./helpers/mock-only"
 import {
+  attachPcdReport,
   chooseOption,
   fillAthleteStep,
   fillDistanceStep,
@@ -62,6 +64,46 @@ test.describe("Inscrição em etapas", () => {
     await expect(page.getByText("Desconto (Pessoa com deficiência (PCD))")).toBeVisible()
     await expect(page.getByText(/apresente laudo médico, carteira PcD/)).toBeVisible()
     await expect(page.getByText("R$ 94,95").first()).toBeVisible()
+  })
+
+  test("PCD: exige o laudo, recusa arquivo inválido, pede de novo ao recarregar e o admin abre o arquivo", MOCK_ONLY, async ({ page }) => {
+    await page.goto(REGISTRATION_URL)
+    await fillDistanceStep(page)
+    await expect(page.getByRole("heading", { name: "Seus dados" })).toBeVisible()
+    await page.getByLabel("Nome completo").fill("Carla Laudo Reis")
+    await page.getByLabel("Data de nascimento").fill("10/03/1988")
+    await page.getByLabel("WhatsApp").fill(generateWhatsapp())
+    await page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ }).check()
+    await page.getByRole("button", { name: "Continuar" }).click()
+    await expect(page.getByText("Anexe o laudo ou a carteira PcD para ter o desconto")).toBeVisible()
+
+    const input = page.getByLabel("Escolher o laudo ou a carteira PcD")
+    await input.setInputFiles({ name: "laudo.pdf", mimeType: "application/pdf", buffer: Buffer.from("<html>") })
+    await expect(page.getByText("Use um PDF ou uma foto (JPG ou PNG) de até 2,5 MB.")).toBeVisible()
+    await attachPcdReport(page)
+    await page.getByRole("button", { name: "Continuar" }).click()
+    await expect(page.getByRole("heading", { name: "Termos" })).toBeVisible()
+
+    // O laudo não fica salvo no navegador: recarregar volta à etapa do atleta e pede de novo.
+    await page.reload()
+    await expect(page.getByRole("heading", { name: "Seus dados" })).toBeVisible()
+    await attachPcdReport(page)
+    await page.getByRole("button", { name: "Continuar" }).click()
+    await fillTermsStep(page)
+    await expect(page.getByText("Laudo ou carteira PcD")).toBeVisible()
+    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
+    await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
+    const code = (await page.getByTestId("registration-code").textContent()) ?? ""
+
+    await loginAsAdmin(page)
+    await page.goto(`/admin/inscricoes/${Number(code.slice(-8))}`)
+    const link = page.getByRole("link", { name: "Abrir laudo" })
+    await expect(link).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+    const file = await page.request.get((await link.getAttribute("href")) ?? "")
+    expect(file.status()).toBe(200)
+    expect(file.headers()["content-type"]).toBe("application/pdf")
+    expect(file.headers()["cache-control"]).toContain("no-store")
+    expect(await file.text()).toBe("%PDF-1.7 laudo de teste")
   })
 
   test("pessoa com 60 anos ou mais na data da prova vê o desconto automático, sem a opção PCD", async ({ page }) => {

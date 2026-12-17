@@ -17,6 +17,8 @@ export interface CreateRegistrationInput {
   pcd?: boolean
   /** O atleta viu que as vagas com desconto acabaram: sem isso a API recusa (`VAGAS_DESCONTO_ESGOTADAS`). */
   aceitaValorIntegral?: boolean
+  /** Laudo ou carteira PcD em base64, obrigatório com o desconto PCD. Só a server action preenche. */
+  laudoPcd?: string
 }
 
 /** Resposta 201 de `POST /inscricoes` (sem PII). */

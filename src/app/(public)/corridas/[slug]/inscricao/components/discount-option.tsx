@@ -1,7 +1,7 @@
 "use client"
 
 import { BadgePercent } from "lucide-react"
-import type { Control } from "react-hook-form"
+import { type Control, useWatch } from "react-hook-form"
 
 import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { DISCOUNT_PERCENT, getDiscountDocument, SENIOR_AGE_YEARS } from "@/lib/utils/registration-discount"
@@ -9,6 +9,7 @@ import type { AthleteStepData, AthleteStepValues } from "@/lib/validations/regis
 import type { DiscountSoldOut } from "@/types/api/event-availability.interface"
 
 import { DiscountSoldOutNotice } from "./discount-sold-out-notice"
+import { PcdReportField } from "./pcd-report-field"
 import { TermsCheckboxField } from "./terms-checkbox-field"
 
 interface DiscountOptionProps {
@@ -16,14 +17,20 @@ interface DiscountOptionProps {
   /** 60+ na data da prova: o desconto de idoso é automático (o backend confere pela data de nascimento). */
   isSenior: boolean
   soldOut: DiscountSoldOut
+  /** Laudo ou carteira PcD: obrigatório com a opção PCD marcada. */
+  report: File | null
+  onReportChange: (report: File | null) => void
+  isReportMissing: boolean
 }
 
 /**
  * Desconto de 50% sobre a inscrição (não sobre o kit). Idoso: aviso automático. Demais: opção de se declarar
- * pessoa com deficiência. O documento é conferido na retirada do kit; sem ele, paga-se a diferença. Com as vagas
+ * pessoa com deficiência, com o laudo anexado. O documento é conferido na retirada do kit; sem ele, paga-se a diferença. Com as vagas
  * com desconto esgotadas, só o aviso do valor integral. Acompanhante de PCD paga o valor integral.
  */
-export function DiscountOption({ control, isSenior, soldOut }: DiscountOptionProps) {
+export function DiscountOption({ control, isSenior, soldOut, report, onReportChange, isReportMissing }: DiscountOptionProps) {
+  const isPcd = useWatch({ control, name: "pcd" }) === true
+
   if (isSenior && !soldOut.idoso) {
     return (
       <p role="status" className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
@@ -49,12 +56,13 @@ export function DiscountOption({ control, isSenior, soldOut }: DiscountOptionPro
           <span className="flex flex-col gap-1">
             <strong>Sou pessoa com deficiência (PCD): {DISCOUNT_PERCENT}% de desconto na inscrição</strong>
             <span className="text-muted-foreground">
-              Na retirada do kit, apresente {getDiscountDocument(DISCOUNT_TYPE.PCD)}. Sem o documento, o kit só é entregue
-              com o pagamento da diferença. O desconto não vale para o kit.
+              Anexe o laudo ou a carteira PcD e leve o documento original na retirada do kit. Sem ele, o kit só é
+              entregue com o pagamento da diferença. O desconto não vale para o kit.
             </span>
           </span>
         </TermsCheckboxField>
       )}
+      {!soldOut.pcd && isPcd && <PcdReportField report={report} onChange={onReportChange} isMissing={isReportMissing} />}
     </div>
   )
 }

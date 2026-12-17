@@ -187,6 +187,13 @@ function toDetails(registration: MockRegistration): ApiAdminRegistrationDetails 
     motivoEncerramento: registration.motivoEncerramento ?? null,
     kitRetiradoPor: registration.kitRetiradoPor ?? null,
     descontoConferencia: registration.descontoConferencia ?? null,
+    laudo: registration.laudo
+      ? {
+          tipo: registration.laudo.tipo,
+          tamanhoBytes: Buffer.from(registration.laudo.base64, "base64").length,
+          enviadoEm: utc(registration.inscritoEm),
+        }
+      : null,
     acompanhante: pcdLink(
       db.registrations.find(
         (item) => item.acompanhaInscricaoId === registration.id && isActiveRegistrationStatus(effectiveStatus(item)),
@@ -341,6 +348,21 @@ export const adminRegistrationRoutes: MockRoute[] = [
     handler: withRegistration((registration, admin) => {
       recordAudit(admin, { acao: "visualizar_pii", entidade: "inscricao", entidadeId: registration.id })
       return json(200, toDetails(registration))
+    }),
+  },
+  {
+    method: "GET",
+    path: "/admin/inscricoes/:id/laudo",
+    handler: withRegistration((registration, admin) => {
+      if (!registration.laudo) return apiError(404, API_ERROR_CODE.NOT_FOUND, "Recurso não encontrado.")
+      recordAudit(admin, { acao: "visualizar_pii", entidade: "inscricao", entidadeId: registration.id })
+      const { tipo, base64 } = registration.laudo
+      return new Response(new Uint8Array(Buffer.from(base64, "base64")), {
+        headers: {
+          "Content-Type": tipo,
+          "Content-Disposition": `${tipo === "application/pdf" ? "attachment" : "inline"}; filename="laudo-inscricao-${registration.id}"`,
+        },
+      })
     }),
   },
   {

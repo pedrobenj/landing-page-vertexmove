@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
 
 import { REGISTRATION_STEP } from "@/enums/registration-step.enum"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { useRegistrationFormHydrated } from "@/hooks/use-registration-form-hydrated"
+import { getRegistrationDiscount } from "@/lib/utils/registration-discount"
 import { createAthleteStepSchema, createDistanceStepSchema } from "@/lib/validations/registration.schema"
 import { rehydrateRegistrationForm, useRegistrationFormStore } from "@/stores/registration-form-store"
 import type { PublicDocument, PublicEventDetail } from "@/types/api/public-event-detail.interface"
@@ -32,6 +34,8 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
   const containerRef = useRef<HTMLDivElement>(null)
   const previousStepRef = useRef<REGISTRATION_STEP | null>(null)
   const [identityConflict, setIdentityConflict] = useState(false)
+  // Só em memória (dado de saúde): nunca vai para o sessionStorage; recarregar a página pede o laudo de novo.
+  const [report, setReport] = useState<File | null>(null)
 
   const draft = useRegistrationFormStore(
     useShallow((state) => ({
@@ -68,13 +72,25 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
     [event.dataEvento, draft.athlete],
   )
 
+  const discountSoldOut = event.distancias?.find((item) => item.id === draft.distance?.distanciaId)?.descontoEsgotado
+  const isReportMissing =
+    !report &&
+    savedAthlete?.success === true &&
+    getRegistrationDiscount(savedAthlete.data, event.dataEvento, discountSoldOut).type === DISCOUNT_TYPE.PCD
+
   // Etapa efetiva: não deixa pular para uma etapa cujo passo anterior está faltando ou ficou inválido.
   const step = useMemo(() => {
     if (draft.step > REGISTRATION_STEP.DISTANCE && !savedDistance?.success) return REGISTRATION_STEP.DISTANCE
-    if (draft.step > REGISTRATION_STEP.ATHLETE && !savedAthlete?.success) return REGISTRATION_STEP.ATHLETE
+    if (draft.step > REGISTRATION_STEP.ATHLETE && (!savedAthlete?.success || isReportMissing)) return REGISTRATION_STEP.ATHLETE
     if (draft.step > REGISTRATION_STEP.TERMS && !draft.terms) return REGISTRATION_STEP.TERMS
     return draft.step
-  }, [draft.step, draft.terms, savedDistance, savedAthlete])
+  }, [draft.step, draft.terms, savedDistance, savedAthlete, isReportMissing])
+
+  // Sem o laudo (página recarregada), volta de fato à etapa do atleta: senão, ao anexar, o formulário pularia
+  // sozinho para a etapa salva.
+  useEffect(() => {
+    if (isReady && isReportMissing && draft.step > REGISTRATION_STEP.ATHLETE) goToStep(REGISTRATION_STEP.ATHLETE)
+  }, [isReady, isReportMissing, draft.step, goToStep])
 
   // Troca de etapa: rola até o topo do formulário e leva o foco ao título (leitores de tela anunciam a etapa).
   // Com conflito de identidade, a etapa do atleta foca o CPF em vez do título.
@@ -91,7 +107,6 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
 
   if (!isReady) return <RegistrationWizardSkeleton />
 
-  const savedDiscountSoldOut = event.distancias?.find((item) => item.id === draft.distance?.distanciaId)?.descontoEsgotado
   const documentIds = [regulation.id, liabilityTerm.id]
 
   return (
@@ -104,9 +119,11 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
         {step === REGISTRATION_STEP.ATHLETE && (
           <AthleteStep
             eventDate={event.dataEvento}
-            discountSoldOut={savedDiscountSoldOut}
+            discountSoldOut={discountSoldOut}
             defaultValues={draft.athlete}
             identityConflict={identityConflict}
+            report={report}
+            onReportChange={setReport}
             onBack={() => goToStep(REGISTRATION_STEP.DISTANCE)}
             onSubmit={(data) => {
               setIdentityConflict(false)
@@ -129,6 +146,7 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
             distance={savedDistance.data}
             athlete={savedAthlete.data}
             documentIds={documentIds}
+            report={report}
             onEdit={goToStep}
             onDocumentsOutdated={clearTerms}
             onIdentityConflict={() => {

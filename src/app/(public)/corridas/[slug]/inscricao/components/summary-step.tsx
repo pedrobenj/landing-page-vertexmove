@@ -7,6 +7,7 @@ import { toast } from "sonner"
 
 import { createRegistrationAction } from "@/app/actions/registrations"
 import { Button } from "@/components/ui/button"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
 import { REGISTRATION_STEP } from "@/enums/registration-step.enum"
 import { formatCurrency, maskCpf, maskEmail, maskPhone, toCreateRegistrationInput } from "@/lib/utils"
@@ -32,6 +33,8 @@ interface SummaryStepProps {
   distance: DistanceStepData
   athlete: AthleteStepData
   documentIds: number[]
+  /** Laudo PCD: só é enviado quando o desconto aplicado é o de PCD. */
+  report: File | null
   onEdit: (step: REGISTRATION_STEP) => void
   /** A API respondeu `DOCUMENTO_ACEITE_OBRIGATORIO`: limpa os aceites e volta para os termos. */
   onDocumentsOutdated: () => void
@@ -51,6 +54,7 @@ export function SummaryStep({
   distance,
   athlete,
   documentIds,
+  report,
   onEdit,
   onDocumentsOutdated,
   onIdentityConflict,
@@ -107,7 +111,7 @@ export function SummaryStep({
     startTransition(async () => {
       let response: Awaited<ReturnType<typeof createRegistrationAction>>
       try {
-        response = await createRegistrationAction(input)
+        response = await createRegistrationAction(input, selection.discountType === DISCOUNT_TYPE.PCD ? (report ?? undefined) : undefined)
       } catch {
         submittingRef.current = false
         toast.error("Não foi possível enviar a inscrição", { description: "Verifique sua conexão e tente de novo." })
@@ -141,6 +145,11 @@ export function SummaryStep({
           toast.error(title, { description: response.error })
           router.refresh()
           onDocumentsOutdated()
+          return
+        case API_ERROR_CODE.PCD_REPORT_REQUIRED:
+        case API_ERROR_CODE.PCD_REPORT_INVALID:
+          toast.error(title, { description: response.error })
+          onEdit(REGISTRATION_STEP.ATHLETE)
           return
         case API_ERROR_CODE.DISCOUNT_SOLD_OUT:
           toast.error("As vagas com desconto acabaram", {
@@ -185,6 +194,7 @@ export function SummaryStep({
           {athlete.whatsapp && <SummaryRow label="WhatsApp">{maskPhone(athlete.whatsapp)}</SummaryRow>}
           {athlete.email && <SummaryRow label="E-mail">{maskEmail(athlete.email)}</SummaryRow>}
           {selection.discountType && <SummaryRow label="Desconto">{getDiscountLabel(selection.discountType)}</SummaryRow>}
+          {selection.discountType === DISCOUNT_TYPE.PCD && report && <SummaryRow label="Laudo ou carteira PcD">Anexado</SummaryRow>}
         </SummarySection>
 
         <section ref={priceRef} aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">
