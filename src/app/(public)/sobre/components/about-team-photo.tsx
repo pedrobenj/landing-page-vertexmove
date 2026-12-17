@@ -14,18 +14,22 @@ export function AboutTeamPhoto({ photo }: AboutTeamPhotoProps) {
       <div
         className={cn(
           "relative overflow-hidden rounded-2xl border bg-muted shadow-sm",
-          photo.landscape ? "aspect-[4/3]" : "aspect-[3/4]",
+          photo.landscape ? "aspect-[4/3] lg:aspect-[16/9]" : "aspect-[3/4]",
         )}
       >
         <Image
           src={photo.src}
           alt={photo.alt}
           fill
-          sizes="(min-width: 1024px) 40vw, (min-width: 640px) 70vw, 100vw"
-          className="object-cover"
+          sizes={photo.landscape ? "(min-width: 1280px) 1120px, 100vw" : "(min-width: 1024px) 40vw, (min-width: 640px) 70vw, 100vw"}
+          className={cn("object-cover", photo.landscape && "object-[50%_85%]")}
         />
       </div>
-      <figcaption className="text-sm text-muted-foreground">{photo.caption}</figcaption>
+      <figcaption
+        className={photo.landscape ? "text-center font-heading text-lg font-bold text-brand-navy sm:text-xl" : "text-sm text-muted-foreground"}
+      >
+        {photo.caption}
+      </figcaption>
     </figure>
   )
 }

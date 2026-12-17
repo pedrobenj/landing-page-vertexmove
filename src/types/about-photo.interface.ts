@@ -3,6 +3,6 @@ export interface AboutPhoto {
   src: string
   alt: string
   caption: string
-  /** Foto horizontal (4:3), ex.: grupo lado a lado. Padrão: vertical (3:4). */
+  /** Foto horizontal em destaque, na largura da seção. Padrão: vertical (3:4), ao lado do texto. */
   landscape?: boolean
 }

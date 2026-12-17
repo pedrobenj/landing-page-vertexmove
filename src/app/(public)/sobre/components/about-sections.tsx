@@ -3,6 +3,7 @@ import { ABOUT_SECTIONS, ABOUT_TEAM_PHOTO } from "@/lib/utils"
 
 import { AboutTeamPhoto } from "./about-team-photo"
 
+/** "Quem somos": a foto da equipe em destaque, na largura da seção, e os textos abaixo dela. */
 export function AboutSections() {
   return (
     <SectionBand tone="muted" aria-labelledby="quem-somos-title">
@@ -12,16 +13,12 @@ export function AboutSections() {
         title="Um grupo que sobe junto"
         description="Gente de todos os ritmos, cada um no seu degrau, rumo ao próximo topo."
       />
-      <div className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:items-start">
-        <div className="mx-auto w-full max-w-md lg:sticky lg:top-24 lg:max-w-none">
-          <AboutTeamPhoto photo={ABOUT_TEAM_PHOTO} />
-        </div>
-        <ul className="grid gap-6">
-          {ABOUT_SECTIONS.map((section) => (
-            <ContentSectionCard key={section.id} section={section} />
-          ))}
-        </ul>
-      </div>
+      <AboutTeamPhoto photo={ABOUT_TEAM_PHOTO} />
+      <ul className="grid gap-6 lg:grid-cols-3">
+        {ABOUT_SECTIONS.map((section) => (
+          <ContentSectionCard key={section.id} section={section} />
+        ))}
+      </ul>
     </SectionBand>
   )
 }
