@@ -2,6 +2,7 @@ import { Suspense } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { toDistanceFormValues } from "@/lib/utils/distance-form-values"
+import { formatDiscountSpots } from "@/lib/utils/format-discount-spots"
 import { formatDistance } from "@/lib/utils/format-distance"
 import type { Distance } from "@/types/api/distance.interface"
 
@@ -30,6 +31,9 @@ export function DistanceCard({ eventId, distance, canManage }: DistanceCardProps
             <p className="text-sm text-muted-foreground">
               {formatDistance(distance.distanciaMetros)} · {distance.capacidadeTotal} vagas
               {distance.horarioLargada && ` · largada ${distance.horarioLargada}`} · ordem {distance.ordem}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Com 50% de desconto: PCD {formatDiscountSpots(distance.vagasPcd)} · idosos (60+) {formatDiscountSpots(distance.vagasIdoso)}
             </p>
             {distance.descricao && <p className="text-sm text-foreground">{distance.descricao}</p>}
           </div>

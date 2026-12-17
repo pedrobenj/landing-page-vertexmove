@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 
-import { getDiscountCents, getRegistrationDiscountType, isSeniorOnDate } from "./registration-discount"
+import { getDiscountCents, getRegistrationDiscount, isSeniorOnDate } from "./registration-discount"
 
 describe("registration-discount", () => {
   it("considera a idade na data da prova", () => {
@@ -11,16 +11,25 @@ describe("registration-discount", () => {
     expect(isSeniorOnDate("", "2026-12-06")).toBe(false)
   })
 
-  it("idoso tem precedência sobre PCD e não acumula", () => {
-    expect(getRegistrationDiscountType("01/01/1950", "2026-12-06", true)).toBe(DISCOUNT_TYPE.SENIOR)
-    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", true)).toBe(DISCOUNT_TYPE.PCD)
-    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", false)).toBeNull()
+  const EVENT_DATE = "2026-12-06"
+  const senior = { dataNascimento: "01/01/1950" }
+  const adult = { dataNascimento: "01/01/1990" }
+
+  it("não acumula: idoso, depois PCD", () => {
+    expect(getRegistrationDiscount({ ...senior, pcd: true }, EVENT_DATE).type).toBe(DISCOUNT_TYPE.SENIOR)
+    expect(getRegistrationDiscount({ ...adult, pcd: true }, EVENT_DATE).type).toBe(DISCOUNT_TYPE.PCD)
+    expect(getRegistrationDiscount(adult, EVENT_DATE)).toEqual({ type: null, soldOut: false })
   })
 
-  it("acompanhante de PCD só sem desconto de idoso ou PCD", () => {
-    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", false, true)).toBe(DISCOUNT_TYPE.PCD_COMPANION)
-    expect(getRegistrationDiscountType("01/01/1990", "2026-12-06", true, true)).toBe(DISCOUNT_TYPE.PCD)
-    expect(getRegistrationDiscountType("01/01/1950", "2026-12-06", false, true)).toBe(DISCOUNT_TYPE.SENIOR)
+  it("vagas com desconto esgotadas: valor integral, com cada grupo no seu limite", () => {
+    const pcdSoldOut = { pcd: true, idoso: false }
+    const seniorSoldOut = { pcd: false, idoso: true }
+    expect(getRegistrationDiscount({ ...adult, pcd: true }, EVENT_DATE, pcdSoldOut)).toEqual({ type: null, soldOut: true })
+    expect(getRegistrationDiscount(senior, EVENT_DATE, pcdSoldOut).type).toBe(DISCOUNT_TYPE.SENIOR)
+    expect(getRegistrationDiscount(senior, EVENT_DATE, seniorSoldOut)).toEqual({ type: null, soldOut: true })
+    expect(getRegistrationDiscount({ ...senior, pcd: true }, EVENT_DATE, seniorSoldOut).type).toBe(DISCOUNT_TYPE.PCD)
+    // Sem direito a desconto, o esgotamento não interessa.
+    expect(getRegistrationDiscount(adult, EVENT_DATE, pcdSoldOut).soldOut).toBe(false)
   })
 
   it("50% do lote, meio centavo para cima", () => {

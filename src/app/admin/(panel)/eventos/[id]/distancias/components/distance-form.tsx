@@ -49,6 +49,22 @@ export function DistanceForm({ eventId, distanceId, defaultValues, onSaved, onBu
         />
         <FormTextField idPrefix={idPrefix} control={form.control} name="capacidadeTotal" label="Vagas" inputMode="numeric" />
         <FormTextField idPrefix={idPrefix} control={form.control} name="horarioLargada" label="Largada (opcional)" type="time" description="Se diferente da largada geral." />
+        <FormTextField
+          idPrefix={idPrefix}
+          control={form.control}
+          name="vagasPcd"
+          label="Vagas com 50% para PCD"
+          inputMode="numeric"
+          description="Depois delas, valor integral. Em branco: sem limite."
+        />
+        <FormTextField
+          idPrefix={idPrefix}
+          control={form.control}
+          name="vagasIdoso"
+          label="Vagas com 50% para idosos (60+)"
+          inputMode="numeric"
+          description="Depois delas, valor integral. Em branco: sem limite."
+        />
         <FormTextField idPrefix={idPrefix} control={form.control} name="percursoUrl" label="URL do percurso (opcional)" type="url" inputMode="url" placeholder="https://" />
         <FormTextField idPrefix={idPrefix} control={form.control} name="ordem" label="Ordem de exibição" inputMode="numeric" />
         <FormTextField idPrefix={idPrefix} control={form.control} name="descricao" label="Descrição (opcional)" multiline className="sm:col-span-2" />

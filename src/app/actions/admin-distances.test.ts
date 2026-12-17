@@ -44,6 +44,8 @@ const distance: DistanceFormInput = {
   descricao: "",
   distanciaMetros: "5000",
   capacidadeTotal: "400",
+  vagasPcd: "5",
+  vagasIdoso: "",
   horarioLargada: "",
   percursoUrl: "",
   ordem: "1",

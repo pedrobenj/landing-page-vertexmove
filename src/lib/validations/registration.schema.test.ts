@@ -141,48 +141,6 @@ describe("athleteStepSchema", () => {
   })
 })
 
-describe("athleteStepSchema: acompanhante de PCD", () => {
-  const valid = {
-    nomeCompleto: "Maria da Silva",
-    dataNascimento: "06/12/1990",
-    cpf: "",
-    whatsapp: "(85) 99999-0000",
-    email: "",
-    acompanhantePcd: true,
-    acompanhaCodigo: "vx-2026-00000042",
-    acompanhaNascimento: "20/03/1985",
-  }
-
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 10, 9, 12))
-  })
-  afterEach(() => vi.useRealTimers())
-
-  it("aceita código e nascimento da pessoa acompanhada (código em maiúsculas)", () => {
-    expect(athleteStepSchema.parse(valid)).toMatchObject({ acompanhantePcd: true, acompanhaCodigo: "VX-2026-00000042" })
-  })
-
-  it("exige código válido e nascimento no passado", () => {
-    const result = athleteStepSchema.safeParse({ ...valid, acompanhaCodigo: "VX-2026", acompanhaNascimento: "" })
-    expect(messagesOf(result)).toEqual([
-      "acompanhaCodigo: Informe o código da inscrição da pessoa com deficiência (VX-AAAA-NNNNNNNN)",
-      "acompanhaNascimento: Informe a data de nascimento da pessoa com deficiência",
-    ])
-  })
-
-  it("descarta o acompanhante quando o atleta é PCD ou idoso (só vale um desconto)", () => {
-    expect(athleteStepSchema.parse({ ...valid, pcd: true, acompanhaCodigo: "" })).toMatchObject({
-      pcd: true,
-      acompanhantePcd: false,
-      acompanhaCodigo: "",
-    })
-    expect(athleteStepSchema.parse({ ...valid, dataNascimento: "01/01/1950", acompanhaNascimento: "" })).toMatchObject(
-      { acompanhantePcd: false },
-    )
-  })
-})
-
 describe("termsStepSchema", () => {
   it("exige os três aceites com mensagens em português", () => {
     const result = termsStepSchema.safeParse({ aceitaRegulamento: false, aceitaTermo: false, aceitaPrivacidade: false })

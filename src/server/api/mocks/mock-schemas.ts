@@ -55,6 +55,7 @@ export const createRegistrationSchema = z
     email: z.email().nullish(),
     documentosAceitos: z.array(z.number().int()).default([]),
     pcd: z.boolean().optional(),
+    aceitaValorIntegral: z.boolean().optional(),
     acompanhantePcd: z
       .strictObject({ codigo: z.string().regex(/^VX-\d{4}-\d{8}$/), dataNascimento: z.iso.date() })
       .optional(),
@@ -122,6 +123,8 @@ export const distanceSchema = z.object({
   descricao: nullableText.default(null),
   distanciaMetros: z.number().int().positive(),
   capacidadeTotal: z.number().int().positive(),
+  vagasPcd: z.number().int().positive().nullable().default(null),
+  vagasIdoso: z.number().int().positive().nullable().default(null),
   horarioLargada: hhmm.nullable().default(null),
   percursoUrl: z.url().nullable().default(null),
   ordem: z.number().int().min(0).default(0),

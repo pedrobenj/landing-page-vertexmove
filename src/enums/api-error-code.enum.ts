@@ -18,6 +18,8 @@ export enum API_ERROR_CODE {
   PCD_COMPANION_INVALID = "ACOMPANHANTE_PCD_INVALIDO",
   /** A inscrição PCD informada já tem acompanhante. */
   PCD_COMPANION_TAKEN = "ACOMPANHANTE_PCD_JA_VINCULADO",
+  /** Acabaram as vagas com desconto (PCD ou idoso) e o atleta ainda não aceitou o valor integral. */
+  DISCOUNT_SOLD_OUT = "VAGAS_DESCONTO_ESGOTADAS",
   SOLD_OUT = "VAGA_ESGOTADA",
   EVENT_UNAVAILABLE = "EVENTO_NAO_DISPONIVEL",
   TIER_UNAVAILABLE = "LOTE_INDISPONIVEL",

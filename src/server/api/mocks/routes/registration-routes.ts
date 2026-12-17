@@ -18,6 +18,7 @@ import { apiError, created, json, noContent, type MockRoute } from "../mock-http
 import {
   findCurrentDocuments,
   findCurrentTier,
+  getDiscountSoldOut,
   isActiveRegistrationStatus,
   isSoldOut,
   maskName,
@@ -186,14 +187,17 @@ export const registrationRoutes: MockRoute[] = [
       // Base = lote + kit. O desconto (idoso 60+, PCD declarado ou acompanhante de PCD) vale só sobre o lote,
       // não sobre o kit, e não acumula: idoso, depois PCD, depois acompanhante (backend, migrations 0026/0027).
       const valorBaseCentavos = tier.precoCentavos + (kit?.precoCentavos ?? 0)
+      const entitled = [
+        ...(ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE ? [DISCOUNT_TYPE.SENIOR] : []),
+        ...(input.pcd === true ? [DISCOUNT_TYPE.PCD] : []),
+        ...(input.acompanhantePcd ? [DISCOUNT_TYPE.PCD_COMPANION] : []),
+      ]
+      const discountSoldOut = getDiscountSoldOut(distance)
       const descontoTipo =
-        ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE
-          ? DISCOUNT_TYPE.SENIOR
-          : input.pcd === true
-            ? DISCOUNT_TYPE.PCD
-            : input.acompanhantePcd
-              ? DISCOUNT_TYPE.PCD_COMPANION
-              : null
+        entitled.find((type) => !(type === DISCOUNT_TYPE.SENIOR ? discountSoldOut.idoso : discountSoldOut.pcd)) ?? null
+      if (entitled.length > 0 && !descontoTipo && input.aceitaValorIntegral !== true) {
+        return apiError(409, API_ERROR_CODE.DISCOUNT_SOLD_OUT, "As vagas com desconto desta distância acabaram.")
+      }
       let acompanhaInscricaoId: number | null = null
       if (descontoTipo === DISCOUNT_TYPE.PCD_COMPANION && input.acompanhantePcd) {
         const { codigo, dataNascimento } = input.acompanhantePcd

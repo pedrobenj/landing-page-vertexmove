@@ -32,6 +32,8 @@ export interface MockEvent extends Omit<AdminEventInput, KitPickupField> {
 export interface MockDistance extends Distance {
   /** Vagas já ocupadas no seed (simula inscrições anteriores, para testar "Esgotado"). */
   vagasOcupadasSeed: number
+  /** Vagas com desconto já usadas no seed (para testar o valor integral). */
+  descontosUsadosSeed?: { pcd: number; idoso: number }
 }
 
 export interface MockAdmin {

@@ -8,8 +8,9 @@ import { useForm, useWatch } from "react-hook-form"
 import { FieldGroup } from "@/components/ui/field"
 import { formatCpfInput, formatDateInput, formatPhoneInput } from "@/lib/utils"
 import { isMinorOnDate } from "@/lib/utils/is-minor-on-date"
-import { isSeniorOnDate } from "@/lib/utils/registration-discount"
+import { isSeniorOnDate, NO_DISCOUNT_SOLD_OUT } from "@/lib/utils/registration-discount"
 import { createAthleteStepSchema, type AthleteStepData, type AthleteStepValues } from "@/lib/validations/registration.schema"
+import type { DiscountSoldOut } from "@/types/api/event-availability.interface"
 
 import { DiscountOption } from "./discount-option"
 import { LegalGuardianConsent } from "./legal-guardian-consent"
@@ -20,6 +21,8 @@ import { StepHeading } from "./step-heading"
 interface AthleteStepProps {
   /** `dataEvento` (`YYYY-MM-DD`): a idade (e a exigência do responsável legal) é calculada nessa data. */
   eventDate: string
+  /** Vagas com desconto da distância escolhida que já acabaram. */
+  discountSoldOut?: DiscountSoldOut
   defaultValues: AthleteStepValues | null
   /** A API respondeu `IDENTIDADES_CONFLITANTES`: marca CPF e WhatsApp ao abrir a etapa. */
   identityConflict: boolean
@@ -35,22 +38,27 @@ const EMPTY_ATHLETE: AthleteStepValues = {
   email: "",
   responsavelLegal: false,
   pcd: false,
-  acompanhantePcd: false,
-  acompanhaCodigo: "",
-  acompanhaNascimento: "",
 }
 const CONFLICT_MESSAGE = "CPF e WhatsApp pertencem a cadastros diferentes. Confira os dois."
 
 /**
  * Etapa 2: dados do atleta, com máscaras. CPF e WhatsApp são opcionais, mas um dos dois é obrigatório.
  * Menor de 18 na data da prova → confirmação do responsável legal (só no formulário, não vai à API).
- * 60+ na data da prova → aviso do desconto de idoso; senão, a opção de se declarar PCD (`pcd`) ou acompanhante de PCD.
+ * 60+ na data da prova → aviso do desconto de idoso; senão, a opção de se declarar PCD (`pcd`).
  */
-export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack, onSubmit }: AthleteStepProps) {
+export function AthleteStep({
+  eventDate,
+  discountSoldOut = NO_DISCOUNT_SOLD_OUT,
+  defaultValues,
+  identityConflict,
+  onBack,
+  onSubmit,
+}: AthleteStepProps) {
   const resolver = useMemo(() => zodResolver(createAthleteStepSchema(eventDate)), [eventDate])
   const form = useForm<AthleteStepValues, unknown, AthleteStepData>({
     resolver,
-    defaultValues: { ...EMPTY_ATHLETE, ...defaultValues },
+    // Sem vaga com desconto PCD a opção some: a declaração salva no rascunho não pode ficar marcada e escondida.
+    defaultValues: { ...EMPTY_ATHLETE, ...defaultValues, ...(discountSoldOut.pcd && { pcd: false }) },
   })
   const birthDate = useWatch({ control: form.control, name: "dataNascimento" })
   const isMinor = isMinorOnDate(birthDate, eventDate)
@@ -82,7 +90,7 @@ export function AthleteStep({ eventDate, defaultValues, identityConflict, onBack
 
         {isMinor && <LegalGuardianConsent control={form.control} />}
 
-        <DiscountOption control={form.control} isSenior={isSenior} />
+        <DiscountOption control={form.control} isSenior={isSenior} soldOut={discountSoldOut} />
 
         <p className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green-text" />

@@ -4,11 +4,9 @@ import { z } from "zod"
 import { countWords } from "@/lib/utils/count-words"
 import { isValidBrPhone } from "@/lib/utils/is-valid-br-phone"
 import { isMinorOnDate } from "@/lib/utils/is-minor-on-date"
-import { isRegistrationCode } from "@/lib/utils/is-registration-code"
 import { isValidCpf } from "@/lib/utils/is-valid-cpf"
 import { onlyDigits } from "@/lib/utils/only-digits"
 import { parseBrDate } from "@/lib/utils/parse-br-date"
-import { isSeniorOnDate } from "@/lib/utils/registration-discount"
 import type { PublicKit } from "@/types/api/public-event-detail.interface"
 import type { ShirtSize } from "@/types/api/shirt-size.interface"
 
@@ -114,10 +112,6 @@ export function createAthleteStepSchema(eventDate: string) {
       responsavelLegal: z.boolean().optional(),
       /** Autodeclaração de PCD (50% sobre o lote; documento conferido na retirada do kit). */
       pcd: z.boolean().optional(),
-      /** Acompanhante de PCD: código da inscrição PCD e nascimento da pessoa acompanhada (DD/MM/AAAA). */
-      acompanhantePcd: z.boolean().optional(),
-      acompanhaCodigo: z.string().trim().toUpperCase().optional(),
-      acompanhaNascimento: z.string().trim().optional(),
     })
     .refine((value) => onlyDigits(value.cpf) !== "" || onlyDigits(value.whatsapp) !== "", {
       message: "Informe o CPF ou o WhatsApp",
@@ -135,37 +129,6 @@ export function createAthleteStepSchema(eventDate: string) {
       path: ["responsavelLegal"],
       when: hasStringFields("dataNascimento"),
     })
-    .refine((value) => !asksPcdCompanion(value, eventDate) || isRegistrationCode(value.acompanhaCodigo ?? ""), {
-      message: "Informe o código da inscrição da pessoa com deficiência (VX-AAAA-NNNNNNNN)",
-      path: ["acompanhaCodigo"],
-      when: hasStringFields("dataNascimento"),
-    })
-    .refine((value) => !asksPcdCompanion(value, eventDate) || isPastDate(value.acompanhaNascimento ?? ""), {
-      message: "Informe a data de nascimento da pessoa com deficiência",
-      path: ["acompanhaNascimento"],
-      when: hasStringFields("dataNascimento"),
-    })
-    // Só vale um desconto: idoso e PCD têm precedência, e aí os campos do acompanhante são descartados.
-    .transform((value) => {
-      if (value.acompanhantePcd !== true || asksPcdCompanion(value, eventDate)) return value
-      return { ...value, acompanhantePcd: false, acompanhaCodigo: "", acompanhaNascimento: "" }
-    })
-}
-
-interface PcdCompanionFields {
-  dataNascimento: string
-  pcd?: boolean
-  acompanhantePcd?: boolean
-}
-
-/** Marcou "acompanhante de PCD" e não tem um desconto que vem antes (idoso ou PCD). */
-function asksPcdCompanion(value: PcdCompanionFields, eventDate: string): boolean {
-  return value.acompanhantePcd === true && value.pcd !== true && !isSeniorOnDate(value.dataNascimento, eventDate)
-}
-
-function isPastDate(value: string): boolean {
-  const date = parseBrDate(value)
-  return date !== null && date < startOfToday()
 }
 
 export type AthleteStepValues = z.input<ReturnType<typeof createAthleteStepSchema>>
@@ -212,12 +175,7 @@ export const createRegistrationInputSchema = z
     email: z.email().max(254).optional(),
     documentosAceitos: z.array(positiveId).min(1).max(10),
     pcd: z.boolean().optional(),
-    acompanhantePcd: z
-      .strictObject({
-        codigo: z.string().refine(isRegistrationCode),
-        dataNascimento: z.iso.date(),
-      })
-      .optional(),
+    aceitaValorIntegral: z.boolean().optional(),
   })
   .strict()
   .refine((input) => input.cpf !== undefined || input.whatsapp !== undefined, {

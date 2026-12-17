@@ -1,6 +1,5 @@
 "use client"
 
-import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { ArrowLeft, Info } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useMemo, useRef, useState, useTransition } from "react"
@@ -17,7 +16,7 @@ import {
   getDiscountDocument,
   getDiscountLabel,
   getDiscountShortLabel,
-  getRegistrationDiscountType,
+  getRegistrationDiscount,
 } from "@/lib/utils/registration-discount"
 import type { AthleteStepData, DistanceStepData } from "@/lib/validations/registration.schema"
 import type { PublicEventDetail } from "@/types/api/public-event-detail.interface"
@@ -40,6 +39,7 @@ interface SummaryStepProps {
   onSuccess: (confirmation: CreatedRegistration) => void
 }
 
+const ALL_DISCOUNTS_SOLD_OUT = { pcd: true, idoso: true }
 const CONFIRMATION_PATH = "/inscricao/confirmada"
 
 /**
@@ -59,19 +59,21 @@ export function SummaryStep({
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [isRedirecting, setIsRedirecting] = useState(false)
+  // A última vaga com desconto saiu enquanto o atleta preenchia: o resumo passa a mostrar o valor integral.
+  const [discountRefused, setDiscountRefused] = useState(false)
   // Trava síncrona contra duplo envio (o estado do React só muda no próximo render).
   const submittingRef = useRef(false)
+  const priceRef = useRef<HTMLElement>(null)
 
   const selection = useMemo(() => {
     const selectedDistance = event.distancias?.find((item) => item.id === distance.distanciaId)
     const kit = event.kits?.find((item) => item.id === distance.kitId)
     const tierCents = selectedDistance?.loteVigente?.precoCentavos
     // Prévia: o backend decide o desconto (idoso pela idade na data da prova, PCD pela declaração).
-    const discountType = getRegistrationDiscountType(
-      athlete.dataNascimento,
+    const { type: discountType, soldOut: isDiscountSoldOut } = getRegistrationDiscount(
+      athlete,
       event.dataEvento,
-      athlete.pcd === true,
-      athlete.acompanhantePcd === true,
+      discountRefused ? ALL_DISCOUNTS_SOLD_OUT : selectedDistance?.descontoEsgotado,
     )
     const discountCents = discountType !== null && tierCents !== undefined ? getDiscountCents(tierCents) : 0
     return {
@@ -80,10 +82,11 @@ export function SummaryStep({
       size: event.tamanhosCamisa?.find((item) => item.id === distance.tamanhoCamisaId),
       tierCents,
       discountType,
+      isDiscountSoldOut,
       discountCents,
       totalCents: tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0) - discountCents,
     }
-  }, [event, distance, athlete])
+  }, [event, distance, athlete, discountRefused])
 
   function handleConfirm() {
     if (submittingRef.current) return
@@ -92,6 +95,8 @@ export function SummaryStep({
     let input: CreateRegistrationInput
     try {
       input = toCreateRegistrationInput(event.slug, { distance, athlete }, documentIds)
+      // Só com o valor integral na tela: sem isso a API recusa, em vez de cobrar mais do que foi mostrado.
+      if (selection.isDiscountSoldOut) input.aceitaValorIntegral = true
     } catch {
       toast.error("Confira seus dados", { description: "Algum dado do atleta ficou inválido. Revise e tente de novo." })
       onEdit(REGISTRATION_STEP.ATHLETE)
@@ -137,6 +142,15 @@ export function SummaryStep({
           router.refresh()
           onDocumentsOutdated()
           return
+        case API_ERROR_CODE.DISCOUNT_SOLD_OUT:
+          toast.error("As vagas com desconto acabaram", {
+            description: "Confira o valor integral e confirme de novo, se quiser continuar.",
+            duration: 10_000,
+          })
+          setDiscountRefused(true)
+          // No celular o total fica acima do botão: traz o novo valor para a tela.
+          priceRef.current?.scrollIntoView({ block: "center" })
+          return
         case API_ERROR_CODE.SOLD_OUT:
         case API_ERROR_CODE.TIER_UNAVAILABLE:
         case API_ERROR_CODE.EVENT_UNAVAILABLE:
@@ -171,12 +185,9 @@ export function SummaryStep({
           {athlete.whatsapp && <SummaryRow label="WhatsApp">{maskPhone(athlete.whatsapp)}</SummaryRow>}
           {athlete.email && <SummaryRow label="E-mail">{maskEmail(athlete.email)}</SummaryRow>}
           {selection.discountType && <SummaryRow label="Desconto">{getDiscountLabel(selection.discountType)}</SummaryRow>}
-          {selection.discountType === DISCOUNT_TYPE.PCD_COMPANION && (
-            <SummaryRow label="Acompanha a inscrição">{athlete.acompanhaCodigo}</SummaryRow>
-          )}
         </SummarySection>
 
-        <section aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">
+        <section ref={priceRef} aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">
           <h3 id="summary-price-title" className="sr-only">
             Valor
           </h3>
@@ -204,9 +215,11 @@ export function SummaryStep({
           </div>
           <p className="mt-4 flex gap-2 border-t border-white/15 pt-4 text-sm text-white/80">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green" />
-            {selection.discountType
-              ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
-              : "O valor final é confirmado após o envio. Pessoas idosas (60+) e com deficiência têm 50% de desconto na inscrição."}
+            {selection.isDiscountSoldOut
+              ? "As vagas com desconto desta distância acabaram. Ao confirmar, você se inscreve pelo valor integral mostrado acima."
+              : selection.discountType
+                ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
+                : "O valor final é confirmado após o envio. Há 50% de desconto na inscrição para pessoas idosas (60+) e com deficiência, enquanto houver vagas com desconto."}
           </p>
         </section>
       </div>

@@ -66,6 +66,7 @@ function withAvailability(distance: PublicDistance, availability: DistanceAvaila
     ...distance,
     loteVigente: tier ? { nome: tier.nome, precoCentavos: tier.precoCentavos } : null,
     esgotado: availability.esgotado,
+    ...(availability.descontoEsgotado && { descontoEsgotado: availability.descontoEsgotado }),
   }
 }
 

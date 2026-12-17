@@ -18,6 +18,8 @@ describe("valores dos formulários de catálogo", () => {
       descricao: null,
       distanciaMetros: 10000,
       capacidadeTotal: 300,
+      vagasPcd: 5,
+      vagasIdoso: null,
       horarioLargada: "05:30",
       percursoUrl: null,
       ordem: 2,

@@ -91,6 +91,7 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
 
   if (!isReady) return <RegistrationWizardSkeleton />
 
+  const savedDiscountSoldOut = event.distancias?.find((item) => item.id === draft.distance?.distanciaId)?.descontoEsgotado
   const documentIds = [regulation.id, liabilityTerm.id]
 
   return (
@@ -103,6 +104,7 @@ export function RegistrationWizard({ event, regulation, liabilityTerm }: Registr
         {step === REGISTRATION_STEP.ATHLETE && (
           <AthleteStep
             eventDate={event.dataEvento}
+            discountSoldOut={savedDiscountSoldOut}
             defaultValues={draft.athlete}
             identityConflict={identityConflict}
             onBack={() => goToStep(REGISTRATION_STEP.DISTANCE)}

@@ -1,11 +1,12 @@
 import "server-only"
 
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type { AdminEvent } from "@/types/api/admin-event.interface"
 import type { ApiPublicDistance, ApiPublicEventDetail } from "@/types/api/api-event-detail.interface"
 import type { Distance } from "@/types/api/distance.interface"
-import type { EventAvailability } from "@/types/api/event-availability.interface"
+import type { DiscountSoldOut, EventAvailability } from "@/types/api/event-availability.interface"
 import type { EventLocation, PublicEvent } from "@/types/api/event.interface"
 import type { PriceTier } from "@/types/api/price-tier.interface"
 import type { PublicDocument } from "@/types/api/public-event-detail.interface"
@@ -72,7 +73,7 @@ export function toAdminEvent(event: MockEvent): AdminEvent {
 
 export function toDistance(distance: MockDistance): Distance {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- campo interno do mock
-  const { vagasOcupadasSeed, ...rest } = distance
+  const { vagasOcupadasSeed, descontosUsadosSeed, ...rest } = distance
   return rest
 }
 
@@ -99,6 +100,20 @@ export function isSoldOut(distance: MockDistance): boolean {
     (registration) => registration.distanciaId === distance.id && isActiveRegistrationStatus(registration.status),
   ).length
   return distance.vagasOcupadasSeed + taken >= distance.capacidadeTotal
+}
+
+/** Vagas com desconto que acabaram (o acompanhante usa as de PCD), como o backend. */
+export function getDiscountSoldOut(distance: MockDistance): DiscountSoldOut {
+  const active = getMockDb().registrations.filter(
+    (registration) => registration.distanciaId === distance.id && isActiveRegistrationStatus(registration.status),
+  )
+  const seniors = active.filter((registration) => registration.descontoTipo === DISCOUNT_TYPE.SENIOR).length
+  const pcd = active.filter((registration) => registration.descontoTipo && registration.descontoTipo !== DISCOUNT_TYPE.SENIOR).length
+  const seed = distance.descontosUsadosSeed ?? { pcd: 0, idoso: 0 }
+  return {
+    pcd: distance.vagasPcd !== null && seed.pcd + pcd >= distance.vagasPcd,
+    idoso: distance.vagasIdoso !== null && seed.idoso + seniors >= distance.vagasIdoso,
+  }
 }
 
 /** Documento vigente mais recente de cada tipo do evento. */
@@ -173,6 +188,7 @@ export function toEventAvailability(event: MockEvent, now: Date = new Date()): E
       return {
         distanciaId: distance.id,
         esgotado: isSoldOut(distance),
+        descontoEsgotado: getDiscountSoldOut(distance),
         loteVigente: tier ? { id: tier.id, nome: tier.nome, precoCentavos: tier.precoCentavos } : null,
       }
     }),

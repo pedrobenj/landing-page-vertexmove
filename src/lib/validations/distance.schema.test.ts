@@ -7,6 +7,8 @@ const valid: DistanceFormInput = {
   descricao: "",
   distanciaMetros: "5000",
   capacidadeTotal: "400",
+  vagasPcd: "5",
+  vagasIdoso: "",
   horarioLargada: "",
   percursoUrl: "",
   ordem: "1",
@@ -25,6 +27,8 @@ describe("distanceFormSchema", () => {
       descricao: null,
       distanciaMetros: 5000,
       capacidadeTotal: 400,
+      vagasPcd: 5,
+      vagasIdoso: null,
       horarioLargada: "05:30",
       percursoUrl: null,
       ordem: 1,
@@ -37,6 +41,7 @@ describe("distanceFormSchema", () => {
     expect(errorPaths({ ...valid, distanciaMetros: "0" })).toEqual(["distanciaMetros"])
     expect(errorPaths({ ...valid, capacidadeTotal: "" })).toEqual(["capacidadeTotal"])
     expect(errorPaths({ ...valid, ordem: "-1" })).toEqual(["ordem"])
+    expect(errorPaths({ ...valid, vagasPcd: "0", vagasIdoso: "x" })).toEqual(["vagasPcd", "vagasIdoso"])
   })
 
   it("horário e URL opcionais validados", () => {

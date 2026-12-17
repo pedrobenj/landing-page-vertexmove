@@ -13,8 +13,6 @@ export interface AthleteData {
   email?: string
   /** Marca "Sou pessoa com deficiência (PCD)" (desconto de 50% na inscrição). */
   pcd?: boolean
-  /** Marca "Sou acompanhante de uma pessoa com deficiência" com o código e o nascimento da inscrição PCD. */
-  pcdCompanion?: { code: string; birthDate: string }
 }
 
 /** O radio do Radix fica `sr-only`; o clique vai no card (`<Label htmlFor>`) visível, como faz o atleta. */
@@ -38,11 +36,6 @@ export async function fillAthleteStep(page: Page, athlete: AthleteData) {
   if (athlete.whatsapp) await page.getByLabel("WhatsApp").fill(athlete.whatsapp)
   if (athlete.email) await page.getByLabel("E-mail").fill(athlete.email)
   if (athlete.pcd) await page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ }).check()
-  if (athlete.pcdCompanion) {
-    await page.getByRole("checkbox", { name: /Sou acompanhante de uma pessoa com deficiência/ }).check()
-    await page.getByLabel("Código da inscrição da pessoa com deficiência").fill(athlete.pcdCompanion.code)
-    await page.getByLabel("Data de nascimento dela").fill(athlete.pcdCompanion.birthDate)
-  }
   await page.getByRole("button", { name: "Continuar" }).click()
 }
 

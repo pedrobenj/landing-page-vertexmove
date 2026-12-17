@@ -233,6 +233,10 @@ const SECOND_TIER_INCREASE = 2000
 /** No evento 2, a distância de 10 km já está lotada. */
 const SOLD_OUT = { eventoId: 2, nome: "10 km" }
 
+/** No evento 1, a caminhada já usou as vagas com desconto (PCD e idosos): o resto paga o valor integral. */
+const DISCOUNT_SOLD_OUT = { eventoId: 1, nome: "Caminhada 3 km" }
+const DISCOUNT_SPOTS = 5
+
 function seedDistancesAndTiers(events: MockEvent[], now: Date): { distances: MockDistance[]; priceTiers: PriceTier[] } {
   const distances: MockDistance[] = []
   const priceTiers: PriceTier[] = []
@@ -244,6 +248,7 @@ function seedDistancesAndTiers(events: MockEvent[], now: Date): { distances: Moc
     for (const template of DISTANCE_TEMPLATES) {
       const id = distances.length + 1
       const soldOut = event.id === SOLD_OUT.eventoId && template.nome === SOLD_OUT.nome
+      const discountSoldOut = event.id === DISCOUNT_SOLD_OUT.eventoId && template.nome === DISCOUNT_SOLD_OUT.nome
       distances.push({
         id,
         eventoId: event.id,
@@ -251,11 +256,14 @@ function seedDistancesAndTiers(events: MockEvent[], now: Date): { distances: Moc
         descricao: null,
         distanciaMetros: template.distanciaMetros,
         capacidadeTotal: template.capacidadeTotal,
+        vagasPcd: discountSoldOut ? DISCOUNT_SPOTS : null,
+        vagasIdoso: discountSoldOut ? DISCOUNT_SPOTS : null,
         horarioLargada: null,
         percursoUrl: null,
         ordem: template.ordem,
         ativo: true,
         vagasOcupadasSeed: soldOut ? template.capacidadeTotal : 0,
+        descontosUsadosSeed: discountSoldOut ? { pcd: DISCOUNT_SPOTS, idoso: DISCOUNT_SPOTS } : undefined,
       })
       priceTiers.push(
         {

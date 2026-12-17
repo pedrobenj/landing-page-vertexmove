@@ -1,30 +1,30 @@
 "use client"
 
 import { BadgePercent } from "lucide-react"
-import { type Control, useWatch } from "react-hook-form"
+import type { Control } from "react-hook-form"
 
 import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { DISCOUNT_PERCENT, getDiscountDocument, SENIOR_AGE_YEARS } from "@/lib/utils/registration-discount"
 import type { AthleteStepData, AthleteStepValues } from "@/lib/validations/registration.schema"
+import type { DiscountSoldOut } from "@/types/api/event-availability.interface"
 
-import { PcdCompanionOption } from "./pcd-companion-option"
+import { DiscountSoldOutNotice } from "./discount-sold-out-notice"
 import { TermsCheckboxField } from "./terms-checkbox-field"
 
 interface DiscountOptionProps {
   control: Control<AthleteStepValues, unknown, AthleteStepData>
   /** 60+ na data da prova: o desconto de idoso é automático (o backend confere pela data de nascimento). */
   isSenior: boolean
+  soldOut: DiscountSoldOut
 }
 
 /**
  * Desconto de 50% sobre a inscrição (não sobre o kit). Idoso: aviso automático. Demais: opção de se declarar
- * pessoa com deficiência ou, sem ela marcada, acompanhante de PCD (só vale um desconto). O documento é conferido
- * na retirada do kit; sem ele, paga-se a diferença.
+ * pessoa com deficiência. O documento é conferido na retirada do kit; sem ele, paga-se a diferença. Com as vagas
+ * com desconto esgotadas, só o aviso do valor integral. Acompanhante de PCD paga o valor integral.
  */
-export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
-  const pcd = useWatch({ control, name: "pcd" }) === true
-
-  if (isSenior) {
+export function DiscountOption({ control, isSenior, soldOut }: DiscountOptionProps) {
+  if (isSenior && !soldOut.idoso) {
     return (
       <p role="status" className="flex gap-2 rounded-xl bg-brand-green/10 p-4 text-sm text-brand-navy-deep">
         <BadgePercent aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green-text" />
@@ -39,18 +39,22 @@ export function DiscountOption({ control, isSenior }: DiscountOptionProps) {
     )
   }
 
+  // Idoso sem vaga com desconto ainda pode usar a de PCD, se for o caso.
   return (
     <div className="flex flex-col gap-4">
-    <TermsCheckboxField control={control} name="pcd" id="athlete-pcd">
-      <span className="flex flex-col gap-1">
-        <strong>Sou pessoa com deficiência (PCD): {DISCOUNT_PERCENT}% de desconto na inscrição</strong>
-        <span className="text-muted-foreground">
-          Na retirada do kit, apresente {getDiscountDocument(DISCOUNT_TYPE.PCD)}. Sem o documento, o kit só é entregue
-          com o pagamento da diferença. O desconto não vale para o kit.
-        </span>
-      </span>
-    </TermsCheckboxField>
-    {!pcd && <PcdCompanionOption control={control} />}
+      {isSenior && <DiscountSoldOutNotice group={`pessoas idosas (${SENIOR_AGE_YEARS}+)`} />}
+      {!isSenior && soldOut.pcd && <DiscountSoldOutNotice group="pessoas com deficiência (PCD)" />}
+      {!soldOut.pcd && (
+        <TermsCheckboxField control={control} name="pcd" id="athlete-pcd">
+          <span className="flex flex-col gap-1">
+            <strong>Sou pessoa com deficiência (PCD): {DISCOUNT_PERCENT}% de desconto na inscrição</strong>
+            <span className="text-muted-foreground">
+              Na retirada do kit, apresente {getDiscountDocument(DISCOUNT_TYPE.PCD)}. Sem o documento, o kit só é entregue
+              com o pagamento da diferença. O desconto não vale para o kit.
+            </span>
+          </span>
+        </TermsCheckboxField>
+      )}
     </div>
   )
 }

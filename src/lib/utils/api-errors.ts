@@ -21,6 +21,8 @@ const MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODE.PCD_COMPANION_TAKEN]: "Essa inscrição PCD já tem um acompanhante inscrito.",
   [API_ERROR_CODE.STATE_CONFLICT]:
     "Não foi possível salvar: a ação não é permitida no status atual ou já existe um item com esse nome ou código. Recarregue a página e confira.",
+  [API_ERROR_CODE.DISCOUNT_SOLD_OUT]:
+    "As vagas com desconto desta distância acabaram. Confira o valor integral e confirme de novo, se quiser continuar.",
   [API_ERROR_CODE.SOLD_OUT]: "As vagas desta distância esgotaram.",
   [API_ERROR_CODE.EVENT_UNAVAILABLE]: "Esta corrida, distância ou kit não está mais disponível para inscrição.",
   [API_ERROR_CODE.TIER_UNAVAILABLE]: "Não há lote de preço aberto para esta distância no momento.",

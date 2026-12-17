@@ -15,8 +15,8 @@ export interface CreateRegistrationInput {
   documentosAceitos: number[]
   /** Autodeclaração de pessoa com deficiência (50% sobre o lote). Idoso (60+) o backend detecta pela idade. */
   pcd?: boolean
-  /** Acompanhante de PCD: código da inscrição PCD (mesma corrida) e nascimento da pessoa acompanhada. */
-  acompanhantePcd?: { codigo: string; dataNascimento: string }
+  /** O atleta viu que as vagas com desconto acabaram: sem isso a API recusa (`VAGAS_DESCONTO_ESGOTADAS`). */
+  aceitaValorIntegral?: boolean
 }
 
 /** Resposta 201 de `POST /inscricoes` (sem PII). */

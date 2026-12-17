@@ -21,12 +21,16 @@ test.describe("Admin — distâncias e lotes", () => {
     const distanceDialog = page.getByRole("dialog", { name: "Nova distância" })
     await distanceDialog.getByLabel("Nome", { exact: true }).fill(nome)
     await distanceDialog.getByLabel("Distância (metros)").fill("7000")
-    await distanceDialog.getByLabel("Vagas").fill("150")
+    await distanceDialog.getByLabel("Vagas", { exact: true }).fill("150")
+    // Regra do Vertex: 5 vagas com desconto por grupo já vêm sugeridas.
+    await expect(distanceDialog.getByLabel("Vagas com 50% para PCD")).toHaveValue("5")
+    await distanceDialog.getByLabel("Vagas com 50% para idosos (60+)").fill("")
     await distanceDialog.getByRole("button", { name: "Salvar distância" }).click()
 
     const card = page.getByRole("article", { name: nome })
     await expect(card).toBeVisible({ timeout: 20_000 })
     await expect(card.getByText("7 km · 150 vagas")).toBeVisible()
+    await expect(card.getByText("Com 50% de desconto: PCD 5 vagas · idosos (60+) sem limite")).toBeVisible()
     await expect(card.getByText("Nenhum lote cadastrado")).toBeVisible()
 
     await card.getByRole("button", { name: `Novo lote para ${nome}` }).click()

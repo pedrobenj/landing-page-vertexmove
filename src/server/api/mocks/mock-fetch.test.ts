@@ -310,6 +310,22 @@ describe("mockFetch", () => {
       expect(body).toMatchObject({ valorDescontoCentavos: 4495, descontoTipo: "idoso" })
     })
 
+    it("vagas com desconto esgotadas: recusa até o aceite do valor integral", async () => {
+      const event = getMockDb().events.find((item) => item.id === 1)!
+      const walk = getMockDb().distances.find((item) => item.eventoId === 1 && item.vagasIdoso !== null)!
+      const availability = (await (await call("GET", `/eventos/${event.slug}/disponibilidade`)).json()) as EventAvailability
+      expect(availability.distancias.find((item) => item.distanciaId === walk.id)?.descontoEsgotado).toEqual({ pcd: true, idoso: true })
+
+      const body = await registrationBody({ dataNascimento: "1950-01-01", distanciaId: walk.id })
+      const refused = await call("POST", "/inscricoes", { body })
+      expect(refused.status).toBe(409)
+      expect(await errorCode(refused)).toBe("VAGAS_DESCONTO_ESGOTADAS")
+
+      const accepted = await call("POST", "/inscricoes", { body: { ...body, aceitaValorIntegral: true } })
+      expect(accepted.status).toBe(201)
+      expect(await accepted.json()).toMatchObject({ valorDescontoCentavos: 0, descontoTipo: null })
+    })
+
     it("acompanhante de PCD: 50% com código e nascimento da inscrição PCD, um por inscrição", async () => {
       const pcdRes = await call("POST", "/inscricoes", {
         body: await registrationBody({ pcd: true, cpf: undefined, whatsapp: "+5585988880001", nomeCompleto: "Pessoa Pcd" }),

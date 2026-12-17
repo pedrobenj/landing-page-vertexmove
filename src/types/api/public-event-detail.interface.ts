@@ -1,6 +1,7 @@
 import type { DOCUMENT_TYPE } from "@/enums/document-type.enum"
 
 import type { ApiKitPickup } from "./api-event-detail.interface"
+import type { DiscountSoldOut } from "./event-availability.interface"
 import type { PublicEvent } from "./event.interface"
 import type { KitPhoto } from "./kit.interface"
 import type { ShirtSize } from "./shirt-size.interface"
@@ -14,6 +15,8 @@ export interface PublicDistance {
   percursoUrl?: string | null
   loteVigente: { nome: string; precoCentavos: number } | null
   esgotado: boolean
+  /** Vem da disponibilidade; ausente = nenhum limite de desconto atingido. */
+  descontoEsgotado?: DiscountSoldOut
 }
 
 export interface PublicKit {

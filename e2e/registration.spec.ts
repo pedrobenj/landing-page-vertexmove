@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 
+import { MOCK_ONLY } from "./helpers/mock-only"
 import {
+  chooseOption,
   fillAthleteStep,
   fillDistanceStep,
   fillTermsStep,
@@ -62,58 +64,6 @@ test.describe("Inscrição em etapas", () => {
     await expect(page.getByText("R$ 94,95").first()).toBeVisible()
   })
 
-  test("acompanhante de PCD tem 50% com o código e o nascimento da inscrição PCD; um por inscrição", async ({ page }) => {
-    const pcdCode = await registerAthlete(page, {
-      name: "Rita Souza",
-      birthDate: "15/08/1979",
-      whatsapp: generateWhatsapp(),
-      pcd: true,
-    })
-
-    await page.goto(REGISTRATION_URL)
-    await fillDistanceStep(page)
-    await fillAthleteStep(page, {
-      name: "Caio Guia",
-      birthDate: "02/02/1992",
-      whatsapp: generateWhatsapp(),
-      pcdCompanion: { code: pcdCode, birthDate: "15/08/1979" },
-    })
-    await fillTermsStep(page)
-
-    await expect(page.getByText("Acompanhante de pessoa com deficiência")).toBeVisible()
-    await expect(page.getByText(pcdCode)).toBeVisible()
-    await expect(page.getByText("− R$ 44,95")).toBeVisible()
-    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
-    await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
-    await expect(page.getByText("Desconto (Acompanhante de pessoa com deficiência)")).toBeVisible()
-
-    // Segundo acompanhante para a mesma inscrição PCD: recusado.
-    await page.goto(REGISTRATION_URL)
-    await fillDistanceStep(page)
-    await fillAthleteStep(page, {
-      name: "Davi Guia",
-      birthDate: "03/03/1993",
-      whatsapp: generateWhatsapp(),
-      pcdCompanion: { code: pcdCode, birthDate: "15/08/1979" },
-    })
-    await fillTermsStep(page)
-    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
-    await expect(page.getByText("Essa inscrição PCD já tem um acompanhante inscrito.").first()).toBeVisible()
-  })
-
-  test("acompanhante de PCD: exige o código e o nascimento da pessoa acompanhada", async ({ page }) => {
-    await page.goto(REGISTRATION_URL)
-    await fillDistanceStep(page)
-    await fillAthleteStep(page, {
-      name: "Caio Guia",
-      birthDate: "02/02/1992",
-      whatsapp: generateWhatsapp(),
-      pcdCompanion: { code: "", birthDate: "" },
-    })
-    await expect(page.getByText(/Informe o código da inscrição da pessoa com deficiência/)).toBeVisible()
-    await expect(page.getByText("Informe a data de nascimento da pessoa com deficiência")).toBeVisible()
-  })
-
   test("pessoa com 60 anos ou mais na data da prova vê o desconto automático, sem a opção PCD", async ({ page }) => {
     await page.goto(REGISTRATION_URL)
     await fillDistanceStep(page)
@@ -122,6 +72,24 @@ test.describe("Inscrição em etapas", () => {
 
     await expect(page.getByText(/50% de desconto na inscrição \(pessoa idosa, 60\+\)/)).toBeVisible()
     await expect(page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ })).toHaveCount(0)
+  })
+
+  test("vagas com desconto esgotadas: avisa e segue pelo valor integral", MOCK_ONLY, async ({ page }) => {
+    await page.goto(REGISTRATION_URL)
+    // No seed, a caminhada já usou as vagas com desconto.
+    await chooseOption(page, /^Caminhada 3 km/)
+    await chooseOption(page, /^Sem kit/)
+    await page.getByRole("button", { name: "Continuar" }).click()
+    await expect(page.getByText("As vagas com desconto para pessoas com deficiência (PCD) nesta distância acabaram")).toBeVisible()
+    await expect(page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ })).toHaveCount(0)
+
+    await fillAthleteStep(page, { name: "José Idoso Lima", birthDate: "01/01/1950", whatsapp: generateWhatsapp() })
+    await fillTermsStep(page)
+    await expect(page.getByText(/Ao confirmar, você se inscreve pelo valor integral/)).toBeVisible()
+    await expect(page.getByTestId("summary-total")).toHaveText(/69,90/)
+    await page.getByRole("button", { name: "Confirmar inscrição" }).click()
+    await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
+    await expect(page.getByText(/69,90/).first()).toBeVisible()
   })
 
   test("exige a distância e o CPF ou o WhatsApp", async ({ page }) => {

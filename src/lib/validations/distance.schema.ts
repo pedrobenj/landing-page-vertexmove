@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { intField, optionalTextField, optionalTimeField, optionalUrlField } from "./form-fields"
+import { intField, optionalIntField, optionalTextField, optionalTimeField, optionalUrlField } from "./form-fields"
 
 /** Distância (modalidade) de uma corrida. Chaves de `POST /admin/eventos/:id/distancias`. */
 export const distanceFormSchema = z.object({
@@ -8,6 +8,8 @@ export const distanceFormSchema = z.object({
   descricao: optionalTextField,
   distanciaMetros: intField("Informe a distância em metros (ex.: 5000)", { min: 1, max: 500_000 }),
   capacidadeTotal: intField("Informe o número de vagas", { min: 1, max: 100_000 }),
+  vagasPcd: optionalIntField("Informe um número a partir de 1, ou deixe em branco", { min: 1, max: 100_000 }),
+  vagasIdoso: optionalIntField("Informe um número a partir de 1, ou deixe em branco", { min: 1, max: 100_000 }),
   horarioLargada: optionalTimeField,
   percursoUrl: optionalUrlField,
   ordem: intField("Ordem deve ser um número inteiro", { max: 999 }),
