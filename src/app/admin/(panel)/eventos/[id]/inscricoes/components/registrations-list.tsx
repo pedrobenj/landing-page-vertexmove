@@ -30,13 +30,14 @@ export function RegistrationsList({ eventId, distances, canManage }: Registratio
   const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useAdminRegistrations(eventId)
   const status = useAdminRegistrationsFiltersStore((state) => state.status)
   const distanciaId = useAdminRegistrationsFiltersStore((state) => state.distanciaId)
+  const desconto = useAdminRegistrationsFiltersStore((state) => state.desconto)
   const busca = useAdminRegistrationsFiltersStore((state) => state.busca)
   const cursor = useAdminRegistrationsFiltersStore((state) => state.cursor)
   const hasPrevious = useAdminRegistrationsFiltersStore((state) => state.cursorStack.length > 0)
   const nextPage = useAdminRegistrationsFiltersStore((state) => state.nextPage)
   const prevPage = useAdminRegistrationsFiltersStore((state) => state.prevPage)
   const isFirstPage = cursor === null
-  const hasFilters = status !== "todos" || distanciaId !== null || busca !== ""
+  const hasFilters = status !== "todos" || distanciaId !== null || desconto !== "todos" || busca !== ""
 
   // Filtros de outra corrida não valem aqui.
   useEffect(() => setEvent(eventId), [eventId, setEvent])

@@ -34,6 +34,7 @@ const id = z.coerce.number().int().positive()
 const listQuerySchema = z.strictObject({
   status: z.enum(REGISTRATION_STATUS).optional(),
   distanciaId: id.optional(),
+  desconto: z.enum(DISCOUNT_TYPE).optional(),
   busca: z.string().trim().min(1).max(100).optional(),
   cursor: z.string().min(1).max(256).optional(),
   limit: z.string().optional(),
@@ -269,12 +270,13 @@ function toCsvRow(registration: MockRegistration): string {
     .join(";")
 }
 
-function eventRegistrations(eventId: number, filters: { status?: REGISTRATION_STATUS; distanciaId?: number }): MockRegistration[] {
+function eventRegistrations(eventId: number, filters: { status?: REGISTRATION_STATUS; distanciaId?: number; desconto?: DISCOUNT_TYPE }): MockRegistration[] {
   return getMockDb().registrations.filter(
     (item) =>
       item.eventoId === eventId &&
       (!filters.status || effectiveStatus(item) === filters.status) &&
-      (!filters.distanciaId || item.distanciaId === filters.distanciaId),
+      (!filters.distanciaId || item.distanciaId === filters.distanciaId) &&
+      (!filters.desconto || item.descontoTipo === filters.desconto),
   )
 }
 

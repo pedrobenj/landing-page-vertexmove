@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ADMIN_ROLE } from "@/enums/admin-role.enum"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { ApiError } from "@/server/api/api-error"
 
@@ -43,8 +44,8 @@ describe("admin-registrations actions", () => {
 
     it("repassa status, distância, busca aparada e cursor", async () => {
       mocks.listAdminRegistrations.mockResolvedValue(EMPTY)
-      await listAdminRegistrationsAction({ eventId: 1, status: REGISTRATION_STATUS.CONFIRMED, distanciaId: 2, busca: "  ana ", cursor: "20" })
-      expect(mocks.listAdminRegistrations).toHaveBeenCalledWith(1, { status: "confirmada", distanciaId: 2, busca: "ana", cursor: "20" })
+      await listAdminRegistrationsAction({ eventId: 1, status: REGISTRATION_STATUS.CONFIRMED, distanciaId: 2, desconto: DISCOUNT_TYPE.PCD, busca: "  ana ", cursor: "20" })
+      expect(mocks.listAdminRegistrations).toHaveBeenCalledWith(1, { status: "confirmada", distanciaId: 2, desconto: "pcd", busca: "ana", cursor: "20" })
     })
 
     it("entrada inválida → 422 sem chamar a API", async () => {

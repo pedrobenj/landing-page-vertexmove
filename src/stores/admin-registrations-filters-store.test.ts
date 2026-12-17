@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 
 import { useAdminRegistrationsFiltersStore } from "./admin-registrations-filters-store"
@@ -11,7 +12,7 @@ describe("admin registrations filters store", () => {
   beforeEach(() => store().reset())
 
   it("começa sem filtros, na primeira página", () => {
-    expect(store()).toMatchObject({ eventId: null, status: "todos", distanciaId: null, busca: "", cursor: null, cursorStack: [] })
+    expect(store()).toMatchObject({ eventId: null, status: "todos", distanciaId: null, desconto: "todos", busca: "", cursor: null, cursorStack: [] })
   })
 
   it("trocar qualquer filtro volta à primeira página", () => {
@@ -22,6 +23,9 @@ describe("admin registrations filters store", () => {
     store().nextPage("20")
     store().setDistance(2)
     expect(store()).toMatchObject({ distanciaId: 2, cursor: null })
+    store().nextPage("20")
+    store().setDiscount(DISCOUNT_TYPE.PCD)
+    expect(store()).toMatchObject({ desconto: "pcd", cursor: null })
     store().nextPage("20")
     store().setSearch("ana")
     expect(store()).toMatchObject({ busca: "ana", cursor: null })

@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test"
 
 import { ATHLETE_NAME, cancelRegistration, createPaidRegistration, openRegistration, REGISTRATIONS_URL, searchRegistration } from "./helpers/admin-registrations"
 import { loginAsAdmin, OPERATOR_EMAIL } from "./helpers/admin-login"
-import { NAVIGATION_TIMEOUT } from "./helpers/registration-flow"
+import { generateWhatsapp } from "./helpers/test-data"
+import { NAVIGATION_TIMEOUT, registerAthlete } from "./helpers/registration-flow"
 
 test.describe("Admin: inscrições da corrida", () => {
   test.describe.configure({ timeout: 120_000 })
@@ -17,7 +18,8 @@ test.describe("Admin: inscrições da corrida", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Inscrições" })).toBeVisible()
   })
 
-  test("lista paginada com filtros de status, distância e busca", async ({ page }) => {
+  test("lista paginada com filtros de status, desconto, distância e busca", async ({ page }) => {
+    const pcdCode = await registerAthlete(page, { name: "Paula Filtro Pcd", birthDate: "10/03/1988", whatsapp: generateWhatsapp(), pcd: true })
     await loginAsAdmin(page)
     await page.goto(REGISTRATIONS_URL)
     // Mais recentes primeiro: as inscrições criadas pelos outros testes podem empurrar as do seed para a 2ª página.
@@ -40,6 +42,18 @@ test.describe("Admin: inscrições da corrida", () => {
 
     await page.getByLabel("Status").click()
     await page.getByRole("option", { name: "Todos" }).click()
+    // "Só PCD": todas as linhas visíveis têm o desconto PCD, e nenhuma o de idoso.
+    await page.getByLabel("Desconto").click()
+    await page.getByRole("option", { name: "Só PCD" }).click()
+    await page.getByLabel("Buscar").fill(pcdCode)
+    await expect(page.getByRole("link", { name: `Ver inscrição ${pcdCode}` })).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+    await page.getByLabel("Desconto").click()
+    await page.getByRole("option", { name: "Só idosos (60+)" }).click()
+    await expect(page.getByText("Nenhuma inscrição com estes filtros.")).toBeVisible({ timeout: NAVIGATION_TIMEOUT })
+    await page.getByLabel("Desconto").click()
+    await page.getByRole("option", { name: "Todos" }).click()
+    await page.getByLabel("Buscar").fill("")
+
     await page.getByLabel("Distância").click()
     await page.getByRole("option", { name: "Caminhada 3 km" }).click()
     await page.getByLabel("Buscar").fill("VX-2026-00000001")

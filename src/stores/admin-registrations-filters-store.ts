@@ -1,5 +1,6 @@
 import { create } from "zustand"
 
+import type { AdminRegistrationDiscountFilter } from "@/lib/utils/registration-discount-filter-options"
 import type { AdminRegistrationStatusFilter } from "@/lib/utils/registration-status-filter-options"
 
 interface AdminRegistrationsFiltersState {
@@ -7,6 +8,7 @@ interface AdminRegistrationsFiltersState {
   eventId: number | null
   status: AdminRegistrationStatusFilter
   distanciaId: number | null
+  desconto: AdminRegistrationDiscountFilter
   /** Busca já aplicada (o campo faz debounce antes de gravar aqui). */
   busca: string
   /** Cursores das páginas visitadas depois da primeira (o topo é a página atual). */
@@ -16,6 +18,7 @@ interface AdminRegistrationsFiltersState {
   setEvent: (eventId: number) => void
   setStatus: (status: AdminRegistrationStatusFilter) => void
   setDistance: (distanciaId: number | null) => void
+  setDiscount: (desconto: AdminRegistrationDiscountFilter) => void
   setSearch: (busca: string) => void
   nextPage: (next: string) => void
   prevPage: () => void
@@ -26,6 +29,7 @@ const FIRST_PAGE = { cursorStack: [] as string[], cursor: null }
 const INITIAL_FILTERS = {
   status: "todos" as AdminRegistrationStatusFilter,
   distanciaId: null,
+  desconto: "todos" as AdminRegistrationDiscountFilter,
   busca: "",
   ...FIRST_PAGE,
 }
@@ -42,6 +46,7 @@ export const useAdminRegistrationsFiltersStore = create<AdminRegistrationsFilter
   },
   setStatus: (status) => set({ status, ...FIRST_PAGE }),
   setDistance: (distanciaId) => set({ distanciaId, ...FIRST_PAGE }),
+  setDiscount: (desconto) => set({ desconto, ...FIRST_PAGE }),
   setSearch: (busca) => set({ busca, ...FIRST_PAGE }),
   nextPage: (next) => set({ cursorStack: [...get().cursorStack, next], cursor: next }),
   prevPage: () => {

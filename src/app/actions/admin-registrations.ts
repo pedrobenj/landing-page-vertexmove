@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
 import { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
+import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { invalidInputResponse } from "@/lib/utils/invalid-input-response"
 import { apiIdSchema } from "@/lib/validations/id.schema"
@@ -27,6 +28,7 @@ const listSchema = z.object({
   eventId: apiIdSchema,
   status: z.union([z.enum(REGISTRATION_STATUS), z.literal("todos")]),
   distanciaId: apiIdSchema.nullable(),
+  desconto: z.union([z.enum(DISCOUNT_TYPE), z.literal("todos")]).default("todos"),
   busca: z.string().trim().max(100),
   cursor: z.string().min(1).max(200).nullable(),
 })
@@ -54,11 +56,12 @@ function revalidateRegistration(eventId: number, id: number) {
 export async function listAdminRegistrationsAction(input: ListAdminRegistrationsInput): Promise<HttpResponse<CursorPage<ApiAdminRegistration>>> {
   const parsed = listSchema.safeParse(input)
   if (!parsed.success) return invalidInputResponse(LIST_ERROR_TITLE)
-  const { eventId, status, distanciaId, busca, cursor } = parsed.data
+  const { eventId, status, distanciaId, desconto, busca, cursor } = parsed.data
   try {
     const data = await listAdminRegistrations(eventId, {
       status: status === "todos" ? undefined : status,
       distanciaId: distanciaId ?? undefined,
+      desconto: desconto === "todos" ? undefined : desconto,
       busca: busca || undefined,
       cursor: cursor ?? undefined,
     })

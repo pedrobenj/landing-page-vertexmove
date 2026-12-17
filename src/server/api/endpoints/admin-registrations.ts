@@ -1,6 +1,7 @@
 import "server-only"
 
 import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
+import type { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import type { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import type {
   ApiAdminRegistration,
@@ -17,18 +18,19 @@ import { adminFetch, adminFetchStream } from "../admin-fetch"
 export interface AdminRegistrationsQuery {
   status?: REGISTRATION_STATUS
   distanciaId?: number
+  desconto?: DISCOUNT_TYPE
   busca?: string
   cursor?: string
   limit?: number
 }
 
 /**
- * `GET /admin/eventos/:eventoId/inscricoes?status&distanciaId&busca&cursor&limit` — sem contato (não grava
+ * `GET /admin/eventos/:eventoId/inscricoes?status&distanciaId&desconto&busca&cursor&limit` — sem contato (não grava
  * acesso a PII). `busca`: código `VX-AAAA-NNNNNNNN` exato ou trecho do nome.
  */
 export async function listAdminRegistrations(eventId: number, query: AdminRegistrationsQuery = {}): Promise<CursorPage<ApiAdminRegistration>> {
-  const { status, distanciaId, busca, cursor, limit } = query
-  return adminFetch(`/admin/eventos/${eventId}/inscricoes`, { query: { status, distanciaId, busca, cursor, limit } })
+  const { status, distanciaId, desconto, busca, cursor, limit } = query
+  return adminFetch(`/admin/eventos/${eventId}/inscricoes`, { query: { status, distanciaId, desconto, busca, cursor, limit } })
 }
 
 /** `GET /admin/inscricoes/:id` — com contato e nascimento (o backend registra o acesso a PII). */

@@ -10,9 +10,10 @@ import { useAdminRegistrationsFiltersStore } from "@/stores/admin-registrations-
 export function useAdminRegistrations(eventId: number) {
   const status = useAdminRegistrationsFiltersStore((state) => state.status)
   const distanciaId = useAdminRegistrationsFiltersStore((state) => state.distanciaId)
+  const desconto = useAdminRegistrationsFiltersStore((state) => state.desconto)
   const busca = useAdminRegistrationsFiltersStore((state) => state.busca)
   const cursor = useAdminRegistrationsFiltersStore((state) => state.cursor)
-  const filters = { eventId, status, distanciaId, busca, cursor }
+  const filters = { eventId, status, distanciaId, desconto, busca, cursor }
 
   return useQuery({
     queryKey: queryKeys.admin.registrations(filters),
