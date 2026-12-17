@@ -17,7 +17,7 @@ const isEmail = (value: string) => z.email().safeParse(value).success
 // Etapa 1 — distância, kit e tamanho. As chaves são as do contrato de `POST /inscricoes`.
 // ---------------------------------------------------------------------------------------------
 
-/** Valores do formulário: nada escolhido ainda = `null`. `kitId: null` = "Sem kit". */
+/** Valores do formulário: nada escolhido ainda = `null`. `kitId: null` só vale em prova sem kit cadastrado. */
 export interface DistanceStepValues {
   distanciaId: number | null
   kitId: number | null
@@ -30,7 +30,7 @@ interface DistanceStepEvent {
 }
 
 /**
- * O tamanho só é obrigatório quando há kit e o evento cadastrou tamanhos. Kit e tamanho precisam
+ * Prova com kit exige escolher um. O tamanho só é obrigatório quando há kit e o evento cadastrou tamanhos. Kit e tamanho precisam
  * existir no evento — o rascunho do sessionStorage pode ser de antes de uma mudança no cadastro.
  */
 export function createDistanceStepSchema(event: DistanceStepEvent) {
@@ -44,7 +44,10 @@ export function createDistanceStepSchema(event: DistanceStepEvent) {
       tamanhoCamisaId: z.number().int().positive().nullable(),
     })
     .superRefine((value, ctx) => {
-      if (value.kitId === null) return
+      if (value.kitId === null) {
+        if (kitIds.size > 0) ctx.addIssue({ code: "custom", path: ["kitId"], message: "Escolha o kit" })
+        return
+      }
       if (!kitIds.has(value.kitId)) {
         ctx.addIssue({ code: "custom", path: ["kitId"], message: "Escolha um kit disponível" })
         return

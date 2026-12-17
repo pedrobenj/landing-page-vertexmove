@@ -18,6 +18,8 @@ export enum API_ERROR_CODE {
   PCD_COMPANION_INVALID = "ACOMPANHANTE_PCD_INVALIDO",
   /** A inscrição PCD informada já tem acompanhante. */
   PCD_COMPANION_TAKEN = "ACOMPANHANTE_PCD_JA_VINCULADO",
+  /** Prova com kit: a inscrição precisa escolher um. */
+  KIT_REQUIRED = "KIT_OBRIGATORIO",
   /** Desconto PCD sem o laudo ou a carteira PcD. */
   PCD_REPORT_REQUIRED = "LAUDO_PCD_OBRIGATORIO",
   /** Laudo que não é PDF/JPG/PNG ou passa de 2,5 MB. */

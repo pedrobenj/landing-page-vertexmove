@@ -120,7 +120,8 @@ test.describe("Inscrição em etapas", () => {
     await page.goto(REGISTRATION_URL)
     // No seed, a caminhada já usou as vagas com desconto.
     await chooseOption(page, /^Caminhada 3 km/)
-    await chooseOption(page, /^Sem kit/)
+    await expect(page.getByRole("radio", { name: /Sem kit/ })).toHaveCount(0)
+    await chooseOption(page, /^M \(Médio\)$/)
     await page.getByRole("button", { name: "Continuar" }).click()
     await expect(page.getByText("As vagas com desconto para pessoas com deficiência (PCD) nesta distância acabaram")).toBeVisible()
     await expect(page.getByRole("checkbox", { name: /Sou pessoa com deficiência/ })).toHaveCount(0)
@@ -128,10 +129,10 @@ test.describe("Inscrição em etapas", () => {
     await fillAthleteStep(page, { name: "José Idoso Lima", birthDate: "01/01/1950", whatsapp: generateWhatsapp() })
     await fillTermsStep(page)
     await expect(page.getByText(/Ao confirmar, você se inscreve pelo valor integral/)).toBeVisible()
-    await expect(page.getByTestId("summary-total")).toHaveText(/69,90/)
+    await expect(page.getByTestId("summary-total")).toHaveText(/119,90/)
     await page.getByRole("button", { name: "Confirmar inscrição" }).click()
     await expect(page).toHaveURL("/inscricao/confirmada", { timeout: NAVIGATION_TIMEOUT })
-    await expect(page.getByText(/69,90/).first()).toBeVisible()
+    await expect(page.getByText(/119,90/).first()).toBeVisible()
   })
 
   test("exige a distância e o CPF ou o WhatsApp", async ({ page }) => {

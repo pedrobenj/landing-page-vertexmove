@@ -160,6 +160,7 @@ export function SummaryStep({
           // No celular o total fica acima do botão: traz o novo valor para a tela.
           priceRef.current?.scrollIntoView({ block: "center" })
           return
+        case API_ERROR_CODE.KIT_REQUIRED:
         case API_ERROR_CODE.SOLD_OUT:
         case API_ERROR_CODE.TIER_UNAVAILABLE:
         case API_ERROR_CODE.EVENT_UNAVAILABLE:
@@ -183,7 +184,7 @@ export function SummaryStep({
         <SummarySection title="Prova" onEdit={() => onEdit(REGISTRATION_STEP.DISTANCE)} editLabel="Editar distância e kit">
           <SummaryRow label="Corrida">{event.nome}</SummaryRow>
           <SummaryRow label="Distância">{selection.distance?.nome}</SummaryRow>
-          <SummaryRow label="Kit">{selection.kit?.nome ?? "Sem kit"}</SummaryRow>
+          {selection.kit && <SummaryRow label="Kit">{selection.kit.nome}</SummaryRow>}
           {selection.size && <SummaryRow label="Tamanho da camisa">{selection.size.codigo}</SummaryRow>}
         </SummarySection>
 
@@ -206,10 +207,12 @@ export function SummaryStep({
               label={`Inscrição (${selection.distance?.loteVigente?.nome ?? "lote vigente"})`}
               value={selection.tierCents === undefined ? "—" : formatCurrency(selection.tierCents)}
             />
-            <SummaryPriceLine
-              label={selection.kit?.nome ?? "Sem kit"}
-              value={selection.kit ? formatCurrency(selection.kit.precoCentavos) : formatCurrency(0)}
-            />
+            {selection.kit && (
+              <SummaryPriceLine
+                label={selection.kit.nome}
+                value={selection.kit.precoCentavos === 0 ? "Incluso" : formatCurrency(selection.kit.precoCentavos)}
+              />
+            )}
             {selection.discountType && selection.discountCents > 0 && (
               <SummaryPriceLine
                 label={`Desconto de ${DISCOUNT_PERCENT}% na inscrição (${getDiscountShortLabel(selection.discountType)})`}

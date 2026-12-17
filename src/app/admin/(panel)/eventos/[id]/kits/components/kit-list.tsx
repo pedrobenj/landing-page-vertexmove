@@ -35,7 +35,7 @@ export async function KitList({ eventId, canManage }: KitListProps) {
         <EmptyState
           icon={Package}
           title="Nenhum kit cadastrado."
-          description={canManage ? "Sem kit, a inscrição segue só com a distância." : undefined}
+          description={canManage ? "Sem kit cadastrado, a inscrição segue só com a distância. Com kit, o atleta precisa escolher um." : undefined}
         />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">

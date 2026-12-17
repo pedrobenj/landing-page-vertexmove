@@ -54,10 +54,10 @@ describe("createDistanceStepSchema", () => {
     ])
   })
 
-  it("sem kit descarta o tamanho escolhido", () => {
-    expect(
-      createDistanceStepSchema(EVENT).parse({ distanciaId: 1, kitId: null, tamanhoCamisaId: 3 }),
-    ).toEqual({ distanciaId: 1, kitId: null, tamanhoCamisaId: null })
+  it("exige o kit quando a prova tem kit; sem kit cadastrado, descarta o tamanho", () => {
+    const noKit = { distanciaId: 1, kitId: null, tamanhoCamisaId: 3 }
+    expect(messagesOf(createDistanceStepSchema(EVENT).safeParse(noKit))).toEqual(["kitId: Escolha o kit"])
+    expect(createDistanceStepSchema({ tamanhosCamisa: SIZES, kits: [] }).parse(noKit)).toEqual({ distanciaId: 1, kitId: null, tamanhoCamisaId: null })
   })
 })
 

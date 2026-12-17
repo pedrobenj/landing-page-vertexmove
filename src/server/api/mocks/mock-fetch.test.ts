@@ -49,6 +49,7 @@ async function registrationBody(overrides: Record<string, unknown> = {}): Promis
   return {
     eventoSlug: SLUG,
     distanciaId: detail.distancias![0].id,
+    kitId: detail.kits![0].id,
     nomeCompleto: "Ana Maria Silva",
     dataNascimento: "1990-05-10",
     cpf: VALID_CPF,
@@ -264,9 +265,9 @@ describe("mockFetch", () => {
       expect(body.codigo).toMatch(/^VX-\d{4}-\d{8}$/)
       expect(body).toMatchObject({
         status: "pendente",
-        valorBaseCentavos: 8990,
+        valorBaseCentavos: 13990,
         valorDescontoCentavos: 0,
-        valorTotalCentavos: 8990,
+        valorTotalCentavos: 13990,
       })
       expect(JSON.stringify(body)).not.toContain(VALID_CPF)
       expect(JSON.stringify(body)).not.toContain("Ana")
@@ -277,7 +278,7 @@ describe("mockFetch", () => {
       const body = (await res.json()) as CreatedRegistration
 
       expect(body.valorDescontoCentavos).toBe(4495)
-      expect(body.valorTotalCentavos).toBe(4495)
+      expect(body.valorTotalCentavos).toBe(9495)
     })
 
     it("soma o preço do kit ao lote", async () => {
@@ -302,7 +303,7 @@ describe("mockFetch", () => {
       const res = await call("POST", "/inscricoes", { body: await registrationBody({ pcd: true, laudoPcd: REPORT }) })
       const body = (await res.json()) as CreatedRegistration
 
-      expect(body).toMatchObject({ valorDescontoCentavos: 4495, valorTotalCentavos: 4495, descontoTipo: "pcd" })
+      expect(body).toMatchObject({ valorDescontoCentavos: 4495, valorTotalCentavos: 9495, descontoTipo: "pcd" })
     })
 
     it("PCD sem laudo ou com arquivo inválido é recusado; o admin abre o laudo", async () => {
@@ -493,7 +494,7 @@ describe("mockFetch", () => {
         codigo: registration.codigo,
         status: "pendente",
         pagamento: null,
-        valorTotalCentavos: 8990,
+        valorTotalCentavos: 13990,
         eventoNome: "Corrida Vertex Beira-Mar 2026",
         distanciaNome: "5 km",
         eventoSlug: SLUG,

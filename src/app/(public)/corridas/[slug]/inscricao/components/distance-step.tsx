@@ -25,10 +25,9 @@ interface DistanceStepProps {
   onSubmit: (data: DistanceStepData) => void
 }
 
-const NO_KIT = "none"
 const legendClassName = "font-heading text-lg font-black text-brand-navy-deep"
 
-/** Etapa 1: distância (esgotadas desabilitadas), kit ou "Sem kit" e tamanho da camisa (se houver kit). */
+/** Etapa 1: distância (esgotadas desabilitadas), kit (obrigatório quando a prova tem kit) e tamanho da camisa. */
 export function DistanceStep({ event, defaultValues, onSubmit }: DistanceStepProps) {
   const distances = event.distancias ?? []
   const kits = event.kits ?? []
@@ -41,7 +40,7 @@ export function DistanceStep({ event, defaultValues, onSubmit }: DistanceStepPro
 
   const form = useForm<DistanceStepValues, unknown, DistanceStepData>({
     resolver,
-    // Com kits, o primeiro já vem marcado (o kit faz parte da inscrição); "Sem kit" fica a um clique.
+    // O kit é obrigatório: o primeiro já vem marcado.
     defaultValues: defaultValues ?? { distanciaId: null, kitId: kits[0]?.id ?? null, tamanhoCamisaId: null },
   })
   const kitId = useWatch({ control: form.control, name: "kitId" })
@@ -95,8 +94,8 @@ export function DistanceStep({ event, defaultValues, onSubmit }: DistanceStepPro
               </FieldLegend>
               <RadioGroup
                 name={field.name}
-                value={field.value === null ? NO_KIT : String(field.value)}
-                onValueChange={(value) => field.onChange(value === NO_KIT ? null : Number(value))}
+                value={field.value === null ? "" : String(field.value)}
+                onValueChange={(value) => field.onChange(Number(value))}
                 aria-labelledby="kit-legend"
                 aria-invalid={fieldState.invalid}
                 aria-describedby={fieldState.invalid ? "kit-error" : undefined}
@@ -112,7 +111,6 @@ export function DistanceStep({ event, defaultValues, onSubmit }: DistanceStepPro
                     inputRef={index === 0 ? field.ref : undefined}
                   />
                 ))}
-                <KitOption value={NO_KIT} name="Sem kit" description="Só a participação na prova." />
               </RadioGroup>
               <FieldError id="kit-error" errors={[fieldState.error]} />
             </FieldSet>

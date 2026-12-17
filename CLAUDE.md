@@ -236,7 +236,7 @@ Papéis vistos no seed: organização (`admin@example.com`), operador (`operador
 - **Lote** — `POST|GET /admin/distancias/:distanciaId/lotes`, `PATCH /admin/lotes/:id`.
   Campos: `nome, precoCentavos, inicioEm, fimEm, quantidadeTotal, ordem, ativo`. O lote vigente é decidido pelo backend.
 - **Kit** — `POST|GET /admin/eventos/:eventoId/kits`, `PATCH /admin/kits/:id`.
-  Campos: `nome, descricao, precoCentavos, ativo, fotos: [{ url, alt, ordem }]`. **`precoCentavos` é proposto** (§16): valor do kit somado ao lote na inscrição. Kits do Vertex: ex. "Kit Camisa + Medalha" e "Kit Camisa"; "Sem kit" = só o valor da corrida.
+  Campos: `nome, descricao, precoCentavos, ativo, fotos: [{ url, alt, ordem }]`. **`precoCentavos` é proposto** (§16): valor do kit somado ao lote na inscrição. Kits do Vertex: ex. "Kit Camisa + Medalha" e "Kit Camisa"; não há opção sem kit.
 - **Tamanho de camisa** (catálogo global) — `POST|GET /admin/tamanhos-camisa`, `PATCH /admin/tamanhos-camisa/:id`.
   Campos: `codigo ("GG"), descricao, ordem, ativo`.
 - **Documento** — `POST /admin/documentos`, `GET /admin/documentos?eventoId=`.
@@ -289,7 +289,7 @@ Papéis vistos no seed: organização (`admin@example.com`), operador (`operador
 O backend é a autoridade. O front **valida para UX** e **nunca** calcula preço, vaga ou lote para decidir algo — exibe o que a API retorna.
 
 - **Preço/lote/vagas:** lote vigente e esgotado vêm de `GET /eventos/:slug/disponibilidade` (o backend conta as vagas); o cálculo local do lote a partir de `lotes[]` é só fallback para quando a disponibilidade falha. A cobrança é o `valorTotalCentavos` devolvido por `POST /inscricoes`.
-- **Kit:** cada kit tem preço próprio (`precoCentavos`) somado ao lote; sem kit, paga só o lote. O resumo mostra a prévia (lote + kit = total); o valor cobrado é o que a API devolver. No mock, o desconto 60+ incide só sobre o lote.
+- **Kit:** cada kit tem preço próprio (`precoCentavos`) somado ao lote; o kit é **obrigatório** quando a prova tem kit ativo (decisão de 2026-12-17; `422 KIT_OBRIGATORIO`), e só prova sem kit cadastrado segue com o lote. Kit de R$ 0,00 aparece como "Incluso na inscrição". O resumo mostra a prévia (lote + kit = total); o valor cobrado é o que a API devolver. No mock, o desconto 60+ incide só sobre o lote.
 - **Normalização antes de enviar:** CPF só dígitos (`normalizeCpf`), WhatsApp em E.164 `+55DDDNÚMERO` (`toE164Phone`), datas `YYYY-MM-DD`. Máscaras apenas na UI.
 - **Validação local (Zod):** dígitos do CPF (`isValidCpf`), WhatsApp brasileiro válido, nascimento no passado, pelo menos CPF ou WhatsApp, ambos os documentos aceitos.
 - **Consulta:** campo único com seletor "WhatsApp / CPF"; enviar só o escolhido. Lista exibe nome mascarado, evento, distância, status e data — sem link para o código (a API não o devolve).

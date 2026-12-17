@@ -21,6 +21,7 @@ const MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODE.PCD_COMPANION_TAKEN]: "Essa inscrição PCD já tem um acompanhante inscrito.",
   [API_ERROR_CODE.STATE_CONFLICT]:
     "Não foi possível salvar: a ação não é permitida no status atual ou já existe um item com esse nome ou código. Recarregue a página e confira.",
+  [API_ERROR_CODE.KIT_REQUIRED]: "Escolha um kit para se inscrever nesta prova.",
   [API_ERROR_CODE.PCD_REPORT_REQUIRED]: "Anexe o laudo médico ou a carteira PcD para ter o desconto.",
   [API_ERROR_CODE.PCD_REPORT_INVALID]: "Não conseguimos ler o laudo. Use um PDF ou uma foto (JPG ou PNG) de até 2,5 MB.",
   [API_ERROR_CODE.DISCOUNT_SOLD_OUT]:

@@ -26,7 +26,13 @@ export function KitListItem({ kit }: KitListItemProps) {
             {kit.nome}
           </h3>
           <p className="font-heading text-lg font-black text-brand-navy-deep tabular-nums">
-            + {formatCurrency(kit.precoCentavos)} <span className="text-sm font-semibold text-muted-foreground">na inscrição</span>
+            {kit.precoCentavos === 0 ? (
+              "Incluso na inscrição"
+            ) : (
+              <>
+                + {formatCurrency(kit.precoCentavos)} <span className="text-sm font-semibold text-muted-foreground">na inscrição</span>
+              </>
+            )}
           </p>
           {kit.descricao && <p className="text-muted-foreground">{kit.descricao}</p>}
           {extraPhotos.length > 0 && (

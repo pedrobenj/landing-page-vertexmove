@@ -148,6 +148,9 @@ export const registrationRoutes: MockRoute[] = [
 
       const kit = input.kitId ? db.kits.find((item) => item.id === input.kitId && item.eventoId === event.id && item.ativo) : null
       if (input.kitId && !kit) return apiError(422, API_ERROR_CODE.INVALID_DATA, "Kit inválido para este evento.")
+      if (!kit && db.kits.some((item) => item.eventoId === event.id && item.ativo)) {
+        return apiError(422, API_ERROR_CODE.KIT_REQUIRED, "Escolha um kit para se inscrever nesta prova.")
+      }
       if (input.tamanhoCamisaId && !db.shirtSizes.some((size) => size.id === input.tamanhoCamisaId && size.ativo)) {
         return apiError(422, API_ERROR_CODE.INVALID_DATA, "Tamanho de camisa inválido.")
       }
