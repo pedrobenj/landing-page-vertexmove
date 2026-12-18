@@ -4,6 +4,7 @@ import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
 import { env } from "@/lib/env"
 import { getApiErrorMessage } from "@/lib/utils/api-errors"
 import { isAllowedCheckoutUrl } from "@/lib/utils/checkout-url"
+import { isValidCourtesyCode, normalizeCourtesyCode } from "@/lib/utils/courtesy-code"
 import { toApiDate } from "@/lib/utils/format-api-date"
 import { detectPcdReportType, MAX_PCD_REPORT_BYTES } from "@/lib/utils/pcd-report"
 import { toLookupBody } from "@/lib/utils/to-lookup-body"
@@ -16,9 +17,11 @@ import {
   createRegistration,
   getRegistrationReceipt,
   lookupRegistrations,
+  validateCourtesy,
 } from "@/server/api/endpoints/registrations"
 import { getRegistrationAccessToken, saveRegistrationAccess } from "@/server/api/registration-access"
 import { buildRegistrationReceiptPdf, getReceiptFileName } from "@/server/pdf/registration-receipt-pdf"
+import type { ValidatedCourtesy } from "@/types/api/courtesy.interface"
 import type { CursorPage } from "@/types/api/cursor-page.interface"
 import type {
   RegistrationReceiptView,
@@ -89,6 +92,31 @@ export async function createRegistrationAction(
     return { status: 201, data, title: "Inscrição realizada!" }
   } catch (error) {
     return toErrorResponse(error, CREATE_ERROR_TITLE, "createRegistrationAction")
+  }
+}
+
+const COURTESY_ERROR_TITLE = "Não foi possível aplicar o código"
+
+/**
+ * Confere o código de cortesia no resumo, antes de enviar a inscrição, para o atleta ver o valor certo.
+ * A API confere de novo na criação (com a linha travada).
+ */
+export async function validateCourtesyAction(eventSlug: string, code: string): Promise<HttpResponse<ValidatedCourtesy>> {
+  const codigo = normalizeCourtesyCode(code)
+  if (typeof eventSlug !== "string" || eventSlug === "" || eventSlug.length > 200 || !isValidCourtesyCode(codigo)) {
+    return {
+      status: 422,
+      code: API_ERROR_CODE.COURTESY_INVALID,
+      error: getApiErrorMessage(API_ERROR_CODE.COURTESY_INVALID),
+      title: COURTESY_ERROR_TITLE,
+    }
+  }
+
+  try {
+    const data = await validateCourtesy(eventSlug, codigo)
+    return { status: 200, data }
+  } catch (error) {
+    return toErrorResponse(error, COURTESY_ERROR_TITLE, "validateCourtesyAction")
   }
 }
 

@@ -257,6 +257,69 @@ describe("mockFetch", () => {
   })
 
   describe("POST /inscricoes", () => {
+    it("cortesia de 100%: confirma na hora, sem pagamento, e não acumula com PCD", async () => {
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ cortesia: "VERTEX-VIP", pcd: true }) })
+      const body = (await res.json()) as CreatedRegistration
+
+      expect(res.status).toBe(201)
+      expect(body).toMatchObject({ status: "confirmada", cortesia: true, descontoTipo: null, valorTotalCentavos: 0 })
+      expect(getMockDb().registrations.at(-1)).toMatchObject({ cortesiaId: 1, laudo: null })
+    })
+
+    it("cortesia parcial desconta sobre o total e segue pendente", async () => {
+      const res = await call("POST", "/inscricoes", { body: await registrationBody({ cortesia: "APOIO30" }) })
+      const body = (await res.json()) as CreatedRegistration
+
+      expect(body).toMatchObject({ status: "pendente", valorBaseCentavos: 13990, valorDescontoCentavos: 4197, valorTotalCentavos: 9793 })
+    })
+
+    it("cortesia inexistente, inativa ou esgotada é recusada; a validação pública confere antes", async () => {
+      expect(await errorCode(await call("POST", "/inscricoes", { body: await registrationBody({ cortesia: "NAOEXISTE" }) }))).toBe(
+        "CORTESIA_INVALIDA",
+      )
+      const ok = await call("POST", `/eventos/${SLUG}/cortesias/validar`, { body: { codigo: " vertex-vip " } })
+      expect(await ok.json()).toEqual({ codigo: "VERTEX-VIP", descontoPercentual: 100 })
+
+      getMockDb().courtesies[0]!.quantidade = 1
+      await call("POST", "/inscricoes", { body: await registrationBody({ cortesia: "VERTEX-VIP" }) })
+      const soldOut = await call("POST", "/inscricoes", {
+        body: await registrationBody({ cortesia: "VERTEX-VIP", cpf: undefined, nomeCompleto: "Bruno Costa", whatsapp: "+5585911112222" }),
+      })
+      expect(await errorCode(soldOut)).toBe("CORTESIA_ESGOTADA")
+
+      getMockDb().courtesies[1]!.ativo = false
+      const inactive = await call("POST", `/eventos/${SLUG}/cortesias/validar`, { body: { codigo: "APOIO30" } })
+      expect(inactive.status).toBe(422)
+    })
+
+    it("admin cria, lista com os usos e edita o código; com uso, o percentual não muda", async () => {
+      const headers = await bearer()
+      const created = await call("POST", "/admin/eventos/1/cortesias", {
+        headers,
+        body: { codigo: "PARCEIRO", apoiador: "Parceiro", quantidade: 3, descontoPercentual: 100, validoAte: null, ativo: true },
+      })
+      expect(created.status).toBe(201)
+      const duplicate = await call("POST", "/admin/eventos/1/cortesias", {
+        headers,
+        body: { codigo: "PARCEIRO", apoiador: "Outro", quantidade: 1, descontoPercentual: 100, validoAte: null, ativo: true },
+      })
+      expect(await errorCode(duplicate)).toBe("CORTESIA_DUPLICADA")
+
+      await call("POST", "/inscricoes", { body: await registrationBody({ cortesia: "PARCEIRO" }) })
+      const list = (await (await call("GET", "/admin/eventos/1/cortesias", { headers })).json()) as { codigo: string; usadas: number; confirmadas: number }[]
+      expect(list.find((item) => item.codigo === "PARCEIRO")).toMatchObject({ usadas: 1, confirmadas: 1 })
+
+      const { id } = (await created.json()) as { id: number }
+      expect((await call("PATCH", `/admin/cortesias/${id}`, { headers, body: { descontoPercentual: 50 } })).status).toBe(409)
+      expect((await call("PATCH", `/admin/cortesias/${id}`, { headers, body: { quantidade: 10 } })).status).toBe(200)
+
+      const filtered = (await (await call("GET", "/admin/eventos/1/inscricoes?desconto=cortesia", { headers })).json()) as {
+        items: { cortesia: unknown }[]
+      }
+      expect(filtered.items).toHaveLength(1)
+      expect(filtered.items[0]!.cortesia).toEqual({ codigo: "PARCEIRO", apoiador: "Parceiro" })
+    })
+
     it("cria a inscrição pendente sem devolver PII", async () => {
       const res = await call("POST", "/inscricoes", { body: await registrationBody() })
       const body = (await res.json()) as CreatedRegistration

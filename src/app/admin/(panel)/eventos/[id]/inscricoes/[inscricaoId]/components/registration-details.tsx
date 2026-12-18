@@ -55,8 +55,11 @@ export function RegistrationDetails({ registration }: RegistrationDetailsProps) 
           {registration.valorDescontoCentavos > 0 && (
             <AdminInfoRow
               label="Desconto"
-              value={`− ${formatCurrency(registration.valorDescontoCentavos)}${registration.descontoTipo ? ` (${getDiscountLabel(registration.descontoTipo)})` : ""}`}
+              value={`− ${formatCurrency(registration.valorDescontoCentavos)}${registration.descontoTipo ? ` (${getDiscountLabel(registration.descontoTipo)})` : registration.cortesia ? " (cortesia)" : ""}`}
             />
+          )}
+          {registration.cortesia && (
+            <AdminInfoRow label="Cortesia" value={`${registration.cortesia.apoiador} · ${registration.cortesia.codigo}`} />
           )}
           {registration.acompanha && (
             <AdminInfoRow

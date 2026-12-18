@@ -433,6 +433,11 @@ export function createSeed(now: Date = new Date()): MockDb {
     distances,
     priceTiers,
     kits: seedKits(events),
+    // Códigos de cortesia da Beira-Mar (evento 1): um gratuito e um parcial.
+    courtesies: [
+      { id: 1, eventoId: 1, codigo: "VERTEX-VIP", apoiador: "Patrocinador Vertex", quantidade: 20, descontoPercentual: 100, validoAte: null, ativo: true, criadaEm: now.toISOString() },
+      { id: 2, eventoId: 1, codigo: "APOIO30", apoiador: "Loja parceira", quantidade: 10, descontoPercentual: 30, validoAte: null, ativo: true, criadaEm: now.toISOString() },
+    ],
     shirtSizes: seedShirtSizes(),
     documents: seedDocuments(events, now),
     admins: [

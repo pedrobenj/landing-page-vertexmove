@@ -3,7 +3,7 @@ import { getDiscountShortLabel } from "@/lib/utils/registration-discount"
 import type { ApiAdminRegistration } from "@/types/api/admin-registration.interface"
 
 interface RegistrationKitSummaryProps {
-  registration: Pick<ApiAdminRegistration, "kit" | "tamanhoCamisa" | "kitRetiradoEm" | "descontoTipo" | "acompanha">
+  registration: Pick<ApiAdminRegistration, "kit" | "tamanhoCamisa" | "kitRetiradoEm" | "descontoTipo" | "acompanha" | "cortesia">
 }
 
 /**
@@ -19,6 +19,11 @@ export function RegistrationKitSummary({ registration }: RegistrationKitSummaryP
         <span className="text-xs font-semibold text-amber-800">
           50% de desconto · {getDiscountShortLabel(registration.descontoTipo)}
           {!registration.kitRetiradoEm && " · conferir documento"}
+        </span>
+      )}
+      {registration.cortesia && (
+        <span className="text-xs font-semibold text-brand-green-text">
+          Cortesia · {registration.cortesia.apoiador} ({registration.cortesia.codigo})
         </span>
       )}
       {registration.acompanha && (

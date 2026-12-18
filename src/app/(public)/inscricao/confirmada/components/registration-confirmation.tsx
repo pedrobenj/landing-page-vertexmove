@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, CircleCheckBig, Clock, Search, TicketX } from "lucide-react"
+import { ArrowRight, CircleCheckBig, Clock, Gift, Search, TicketX } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
@@ -10,6 +10,7 @@ import { KitPickupCard } from "@/components/kit-pickup"
 import { PayNowButton } from "@/components/registration-payment"
 import { SectionHeading } from "@/components/sections"
 import { Button } from "@/components/ui/button"
+import { REGISTRATION_STATUS } from "@/enums/registration-status.enum"
 import { cn, getRegistrationStatusBadgeClass, getRegistrationStatusLabel } from "@/lib/utils"
 import { getDiscountDocument, getDiscountLabel } from "@/lib/utils/registration-discount"
 import { useRegistrationFormStore } from "@/stores/registration-form-store"
@@ -53,16 +54,18 @@ export function RegistrationConfirmation() {
     )
   }
 
-  const { codigo, status, valorBaseCentavos, valorDescontoCentavos, valorTotalCentavos, descontoTipo } = confirmation
+  const { codigo, status, valorBaseCentavos, valorDescontoCentavos, valorTotalCentavos, descontoTipo, cortesia } = confirmation
+  // Cortesia de 100%: a API já devolve a inscrição confirmada, sem pagamento.
+  const isFree = status === REGISTRATION_STATUS.CONFIRMED && valorTotalCentavos === 0
 
   return (
     <div className="flex flex-col gap-8">
       <SectionHeading
         as="h1"
         id="confirmada-title"
-        eyebrow="Inscrição enviada"
-        title="Inscrição realizada!"
-        description="Falta só o pagamento. Nos vemos na largada!"
+        eyebrow={isFree ? "Inscrição confirmada" : "Inscrição enviada"}
+        title={isFree ? "Inscrição confirmada!" : "Inscrição realizada!"}
+        description={isFree ? "Sua cortesia cobre o valor total. Nos vemos na largada!" : "Falta só o pagamento. Nos vemos na largada!"}
       />
       <section aria-labelledby="confirmation-code-title" className="flex flex-col gap-5 rounded-2xl bg-brand-navy-deep p-6 text-white sm:p-8">
         <div className="flex items-center gap-3">
@@ -96,7 +99,7 @@ export function RegistrationConfirmation() {
             <ConfirmationAmountRow label="Valor base" cents={valorBaseCentavos} />
             {valorDescontoCentavos > 0 && (
               <ConfirmationAmountRow
-                label={descontoTipo ? `Desconto (${getDiscountLabel(descontoTipo)})` : "Desconto"}
+                label={descontoTipo ? `Desconto (${getDiscountLabel(descontoTipo)})` : cortesia ? "Cortesia" : "Desconto"}
                 cents={valorDescontoCentavos}
                 negative
               />
@@ -111,16 +114,28 @@ export function RegistrationConfirmation() {
           )}
         </section>
 
-        <section aria-labelledby="confirmation-payment-title" className="flex flex-col gap-3 rounded-2xl border bg-slate-50 p-6">
-          <h2 id="confirmation-payment-title" className="flex items-center gap-2 font-heading text-lg font-black text-brand-navy-deep">
-            <Clock aria-hidden="true" className="size-5 text-brand-green-text" />
-            Pagamento
-          </h2>
-          <p className="text-muted-foreground">
-            Sua vaga está reservada. Pague com Pix ou cartão pelo Mercado Pago para garantir a inscrição.
-          </p>
-          <PayNowButton code={codigo} label="Ir para o pagamento" onOpened={() => router.push(`/inscricao/${codigo}`)} />
-        </section>
+        {isFree ? (
+          <section aria-labelledby="confirmation-payment-title" className="flex flex-col gap-3 rounded-2xl border bg-slate-50 p-6">
+            <h2 id="confirmation-payment-title" className="flex items-center gap-2 font-heading text-lg font-black text-brand-navy-deep">
+              <Gift aria-hidden="true" className="size-5 text-brand-green-text" />
+              Nada a pagar
+            </h2>
+            <p className="text-muted-foreground">
+              Sua inscrição é uma cortesia e já está garantida. Guarde o código e leve um documento com foto na retirada do kit.
+            </p>
+          </section>
+        ) : (
+          <section aria-labelledby="confirmation-payment-title" className="flex flex-col gap-3 rounded-2xl border bg-slate-50 p-6">
+            <h2 id="confirmation-payment-title" className="flex items-center gap-2 font-heading text-lg font-black text-brand-navy-deep">
+              <Clock aria-hidden="true" className="size-5 text-brand-green-text" />
+              Pagamento
+            </h2>
+            <p className="text-muted-foreground">
+              Sua vaga está reservada. Pague com Pix ou cartão pelo Mercado Pago para garantir a inscrição.
+            </p>
+            <PayNowButton code={codigo} label="Ir para o pagamento" onOpened={() => router.push(`/inscricao/${codigo}`)} />
+          </section>
+        )}
       </div>
 
       <KitPickupCard pickup={kitPickup} titleId="confirmation-kit-pickup-title" headingLevel="h2" />

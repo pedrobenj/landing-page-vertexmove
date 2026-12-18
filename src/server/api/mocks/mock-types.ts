@@ -1,3 +1,4 @@
+import type { Courtesy } from "@/types/api/courtesy.interface"
 import type { PcdReportType } from "@/lib/utils/pcd-report"
 import type { DISCOUNT_CHECK } from "@/enums/discount-check.enum"
 import type { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
@@ -77,6 +78,8 @@ export interface MockRegistration {
   descontoTipo?: DISCOUNT_TYPE | null
   /** Acompanhante de PCD: id da inscrição PCD acompanhada. */
   acompanhaInscricaoId?: number | null
+  /** Código de cortesia usado (`cortesia_id`). */
+  cortesiaId?: number | null
   /** Laudo PCD anexado (base64 só em memória). */
   laudo?: { tipo: PcdReportType; base64: string } | null
   /** Conferência do desconto na retirada do kit. */
@@ -146,6 +149,8 @@ export interface MockDb {
   refundRequests: MockRefundRequest[]
   audit: AuditEntry[]
   partnerRaces: AdminPartnerRace[]
+  /** `cortesia`: códigos de cortesia por prova (os usos são contados nas inscrições). */
+  courtesies: MockCourtesy[]
   /** `solicitacao_titular` (LGPD). */
   lgpdRequests: MockLgpdRequest[]
   /** Falhas de login seguidas por e-mail (lockout simplificado). */
@@ -155,6 +160,9 @@ export interface MockDb {
   /** Caixa de saída simulada (e-mails com o link), mais recente primeiro; lida por `GET /dev/emails`. */
   outbox: MockAccessEmail[]
 }
+
+/** Linha de `cortesia`; `usadas` e `confirmadas` são calculadas das inscrições. */
+export type MockCourtesy = Omit<Courtesy, "usadas" | "confirmadas">
 
 /** Link mágico de acesso à inscrição. No backend só o hash do token é gravado. */
 export interface MockAccessLink {

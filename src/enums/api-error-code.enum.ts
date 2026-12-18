@@ -26,6 +26,12 @@ export enum API_ERROR_CODE {
   PCD_REPORT_INVALID = "LAUDO_PCD_INVALIDO",
   /** Acabaram as vagas com desconto (PCD ou idoso) e o atleta ainda não aceitou o valor integral. */
   DISCOUNT_SOLD_OUT = "VAGAS_DESCONTO_ESGOTADAS",
+  /** Código de cortesia inexistente, inativo ou vencido para a prova (sem distinguir). */
+  COURTESY_INVALID = "CORTESIA_INVALIDA",
+  /** Todos os usos do código de cortesia já foram tomados. */
+  COURTESY_SOLD_OUT = "CORTESIA_ESGOTADA",
+  /** Admin: já existe um código igual na prova. */
+  COURTESY_DUPLICATE = "CORTESIA_DUPLICADA",
   SOLD_OUT = "VAGA_ESGOTADA",
   EVENT_UNAVAILABLE = "EVENTO_NAO_DISPONIVEL",
   TIER_UNAVAILABLE = "LOTE_INDISPONIVEL",

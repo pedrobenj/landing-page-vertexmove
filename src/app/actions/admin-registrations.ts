@@ -28,7 +28,7 @@ const listSchema = z.object({
   eventId: apiIdSchema,
   status: z.union([z.enum(REGISTRATION_STATUS), z.literal("todos")]),
   distanciaId: apiIdSchema.nullable(),
-  desconto: z.union([z.enum(DISCOUNT_TYPE), z.literal("todos")]).default("todos"),
+  desconto: z.union([z.enum(DISCOUNT_TYPE), z.literal("cortesia"), z.literal("todos")]).default("todos"),
   busca: z.string().trim().max(100),
   cursor: z.string().min(1).max(200).nullable(),
 })

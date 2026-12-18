@@ -19,6 +19,8 @@ export interface CreateRegistrationInput {
   aceitaValorIntegral?: boolean
   /** Laudo ou carteira PcD em base64, obrigatório com o desconto PCD. Só a server action preenche. */
   laudoPcd?: string
+  /** Código de cortesia da prova (apoiadores e patrocinadores). Substitui o desconto de idoso/PCD. */
+  cortesia?: string
 }
 
 /** Resposta 201 de `POST /inscricoes` (sem PII). */
@@ -30,6 +32,8 @@ export interface CreatedRegistration {
   valorTotalCentavos: number
   /** Desconto aplicado (50% sobre lote + kit): `idoso`, `pcd`, `acompanhante_pcd` ou `null`. Ausente em respostas antigas. */
   descontoTipo?: DISCOUNT_TYPE | null
+  /** A inscrição usou um código de cortesia. Com 100%, `status` já vem `confirmada` (nada a pagar). */
+  cortesia?: boolean
   kitId?: number | null
   tamanhoCamisaId?: number | null
   expiraEm: string // ISO — prazo da reserva da vaga

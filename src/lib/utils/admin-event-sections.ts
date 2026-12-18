@@ -11,5 +11,6 @@ export function getAdminEventSections(eventId: number): AdminEventSection[] {
     { label: "Kits", href: `${base}/kits` },
     { label: "Documentos", href: `${base}/documentos` },
     { label: "Inscrições", href: `${base}/inscricoes` },
+    { label: "Cortesias", href: `${base}/cortesias` },
   ]
 }

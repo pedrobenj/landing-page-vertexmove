@@ -11,6 +11,7 @@ import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { API_ERROR_CODE } from "@/enums/api-error-code.enum"
 import { REGISTRATION_STEP } from "@/enums/registration-step.enum"
 import { formatCurrency, maskCpf, maskEmail, maskPhone, toCreateRegistrationInput } from "@/lib/utils"
+import { getCourtesyDiscountCents, getCourtesyLabel } from "@/lib/utils/courtesy-code"
 import {
   DISCOUNT_PERCENT,
   getDiscountCents,
@@ -20,9 +21,11 @@ import {
   getRegistrationDiscount,
 } from "@/lib/utils/registration-discount"
 import type { AthleteStepData, DistanceStepData } from "@/lib/validations/registration.schema"
+import type { ValidatedCourtesy } from "@/types/api/courtesy.interface"
 import type { PublicEventDetail } from "@/types/api/public-event-detail.interface"
 import type { CreatedRegistration, CreateRegistrationInput } from "@/types/api/registration.interface"
 
+import { CourtesyCodeField } from "./courtesy-code-field"
 import { StepHeading } from "./step-heading"
 import { SummaryPriceLine } from "./summary-price-line"
 import { SummaryRow } from "./summary-row"
@@ -65,6 +68,8 @@ export function SummaryStep({
   const [isRedirecting, setIsRedirecting] = useState(false)
   // A última vaga com desconto saiu enquanto o atleta preenchia: o resumo passa a mostrar o valor integral.
   const [discountRefused, setDiscountRefused] = useState(false)
+  // Código de cortesia conferido na API (não acumula com idoso/PCD). Só em memória, como o laudo.
+  const [courtesy, setCourtesy] = useState<ValidatedCourtesy | null>(null)
   // Trava síncrona contra duplo envio (o estado do React só muda no próximo render).
   const submittingRef = useRef(false)
   const priceRef = useRef<HTMLElement>(null)
@@ -74,13 +79,23 @@ export function SummaryStep({
     const kit = event.kits?.find((item) => item.id === distance.kitId)
     const tierCents = selectedDistance?.loteVigente?.precoCentavos
     // Prévia: o backend decide o desconto (idoso pela idade na data da prova, PCD pela declaração).
-    const { type: discountType, soldOut: isDiscountSoldOut } = getRegistrationDiscount(
+    const social = getRegistrationDiscount(
       athlete,
       event.dataEvento,
       discountRefused ? ALL_DISCOUNTS_SOLD_OUT : selectedDistance?.descontoEsgotado,
     )
+    // Com a cortesia, o desconto de idoso/PCD nem entra (e o laudo não é enviado).
+    const discountType = courtesy ? null : social.type
+    const isDiscountSoldOut = courtesy ? false : social.soldOut
     const baseCents = tierCents === undefined ? undefined : tierCents + (kit?.precoCentavos ?? 0)
-    const discountCents = discountType !== null && baseCents !== undefined ? getDiscountCents(baseCents) : 0
+    const discountCents =
+      baseCents === undefined
+        ? 0
+        : courtesy
+          ? getCourtesyDiscountCents(baseCents, courtesy.descontoPercentual)
+          : discountType !== null
+            ? getDiscountCents(baseCents)
+            : 0
     return {
       distance: selectedDistance,
       kit,
@@ -91,7 +106,7 @@ export function SummaryStep({
       discountCents,
       totalCents: baseCents === undefined ? undefined : baseCents - discountCents,
     }
-  }, [event, distance, athlete, discountRefused])
+  }, [event, distance, athlete, discountRefused, courtesy])
 
   function handleConfirm() {
     if (submittingRef.current) return
@@ -102,6 +117,7 @@ export function SummaryStep({
       input = toCreateRegistrationInput(event.slug, { distance, athlete }, documentIds)
       // Só com o valor integral na tela: sem isso a API recusa, em vez de cobrar mais do que foi mostrado.
       if (selection.isDiscountSoldOut) input.aceitaValorIntegral = true
+      if (courtesy) input.cortesia = courtesy.codigo
     } catch {
       toast.error("Confira seus dados", { description: "Algum dado do atleta ficou inválido. Revise e tente de novo." })
       onEdit(REGISTRATION_STEP.ATHLETE)
@@ -152,6 +168,13 @@ export function SummaryStep({
           toast.error(title, { description: response.error })
           onEdit(REGISTRATION_STEP.ATHLETE)
           return
+        case API_ERROR_CODE.COURTESY_INVALID:
+        case API_ERROR_CODE.COURTESY_SOLD_OUT:
+          // O código venceu ou esgotou entre a conferência e o envio: volta ao valor sem cortesia.
+          toast.error(title, { description: response.error, duration: 10_000 })
+          setCourtesy(null)
+          priceRef.current?.scrollIntoView({ block: "center" })
+          return
         case API_ERROR_CODE.DISCOUNT_SOLD_OUT:
           toast.error("As vagas com desconto acabaram", {
             description: "Confira o valor integral e confirme de novo, se quiser continuar.",
@@ -196,8 +219,20 @@ export function SummaryStep({
           {athlete.whatsapp && <SummaryRow label="WhatsApp">{maskPhone(athlete.whatsapp)}</SummaryRow>}
           {athlete.email && <SummaryRow label="E-mail">{maskEmail(athlete.email)}</SummaryRow>}
           {selection.discountType && <SummaryRow label="Desconto">{getDiscountLabel(selection.discountType)}</SummaryRow>}
+          {courtesy && <SummaryRow label="Cortesia">{courtesy.codigo}</SummaryRow>}
           {selection.discountType === DISCOUNT_TYPE.PCD && report && <SummaryRow label="Laudo ou carteira PcD">Anexado</SummaryRow>}
         </SummarySection>
+
+        <CourtesyCodeField
+          eventSlug={event.slug}
+          applied={courtesy}
+          onApply={(validated) => {
+            setCourtesy(validated)
+            toast.success("Código de cortesia aplicado")
+          }}
+          onRemove={() => setCourtesy(null)}
+          disabled={isBusy}
+        />
 
         <section ref={priceRef} aria-labelledby="summary-price-title" className="rounded-2xl bg-brand-navy-deep p-5 text-white">
           <h3 id="summary-price-title" className="sr-only">
@@ -212,6 +247,12 @@ export function SummaryStep({
               <SummaryPriceLine
                 label={selection.kit.nome}
                 value={selection.kit.precoCentavos === 0 ? "Incluso" : formatCurrency(selection.kit.precoCentavos)}
+              />
+            )}
+            {courtesy && selection.discountCents > 0 && (
+              <SummaryPriceLine
+                label={getCourtesyLabel(courtesy.descontoPercentual)}
+                value={`− ${formatCurrency(selection.discountCents)}`}
               />
             )}
             {selection.discountType && selection.discountCents > 0 && (
@@ -229,11 +270,15 @@ export function SummaryStep({
           </div>
           <p className="mt-4 flex gap-2 border-t border-white/15 pt-4 text-sm text-white/80">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-green" />
-            {selection.isDiscountSoldOut
-              ? "As vagas com desconto desta distância acabaram. Ao confirmar, você se inscreve pelo valor integral mostrado acima."
-              : selection.discountType
-                ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
-                : "O valor final é confirmado após o envio. Há 50% de desconto no valor total (inscrição e kit) para pessoas idosas (60+) e com deficiência, enquanto houver vagas com desconto."}
+            {courtesy
+              ? selection.totalCents === 0
+                ? "Inscrição gratuita: ao confirmar, sua vaga já fica garantida, sem pagamento."
+                : "O valor com a cortesia é confirmado após o envio."
+              : selection.isDiscountSoldOut
+                ? "As vagas com desconto desta distância acabaram. Ao confirmar, você se inscreve pelo valor integral mostrado acima."
+                : selection.discountType
+                  ? `O valor final é confirmado após o envio. Leve ${getDiscountDocument(selection.discountType)} na retirada do kit: sem ele, o kit só é entregue com o pagamento da diferença.`
+                  : "O valor final é confirmado após o envio. Há 50% de desconto no valor total (inscrição e kit) para pessoas idosas (60+) e com deficiência, enquanto houver vagas com desconto."}
           </p>
         </section>
       </div>

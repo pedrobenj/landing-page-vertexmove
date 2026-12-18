@@ -29,7 +29,8 @@ import { paginate } from "../mock-pagination"
 import { createRegistrationSchema, lookupSchema, mockPaymentSchema, receiptSchema, validate } from "../mock-schemas"
 import { DISCOUNT_TYPE } from "@/enums/discount-type.enum"
 import { ageOn, toFortalezaIso, todayInFortaleza } from "../mock-time"
-import type { MockRegistration } from "../mock-types"
+import type { MockCourtesy, MockRegistration } from "../mock-types"
+import { courtesyAvailability, courtesyError } from "./courtesy-routes"
 
 /** Reserva da vaga enquanto a inscrição está pendente (igual ao padrão do backend). */
 const REGISTRATION_HOLD_MS = 30 * 60 * 1000
@@ -187,11 +188,20 @@ export const registrationRoutes: MockRoute[] = [
         return apiError(409, API_ERROR_CODE.DUPLICATE_REGISTRATION, "Já existe uma inscrição para este atleta nesta distância.")
       }
 
+      // Cortesia (apoiadores e patrocinadores): substitui o desconto de idoso/PCD; 100% confirma na hora.
+      let courtesy: MockCourtesy | null = null
+      if (input.cortesia) {
+        courtesy = db.courtesies.find((item) => item.eventoId === event.id && item.codigo === input.cortesia) ?? null
+        if (!courtesy) return courtesyError("invalida")
+        const situation = courtesyAvailability(courtesy)
+        if (situation !== "disponivel") return courtesyError(situation)
+      }
+
       const id = nextId(db.registrations)
       // Base = lote + kit. O desconto (idoso 60+, PCD declarado ou acompanhante de PCD) vale sobre o total
       // e não acumula: idoso, depois PCD, depois acompanhante (backend, migrations 0026, 0027 e 0033).
       const valorBaseCentavos = tier.precoCentavos + (kit?.precoCentavos ?? 0)
-      const entitled = [
+      const entitled = courtesy ? [] : [
         ...(ageOn(input.dataNascimento, event.dataEvento) >= SENIOR_AGE ? [DISCOUNT_TYPE.SENIOR] : []),
         ...(input.pcd === true ? [DISCOUNT_TYPE.PCD] : []),
         ...(input.acompanhantePcd ? [DISCOUNT_TYPE.PCD_COMPANION] : []),
@@ -232,7 +242,12 @@ export const registrationRoutes: MockRoute[] = [
         }
         acompanhaInscricaoId = pcd.id
       }
-      const valorDescontoCentavos = descontoTipo ? Math.round((valorBaseCentavos * SENIOR_DISCOUNT_PERCENT) / 100) : 0
+      const valorDescontoCentavos = courtesy
+        ? Math.round((valorBaseCentavos * courtesy.descontoPercentual) / 100)
+        : descontoTipo
+          ? Math.round((valorBaseCentavos * SENIOR_DISCOUNT_PERCENT) / 100)
+          : 0
+      const isFree = valorBaseCentavos - valorDescontoCentavos === 0 && courtesy !== null
       const registration: MockRegistration = {
         id,
         codigo: `VX-${todayInFortaleza().slice(0, 4)}-${String(id).padStart(8, "0")}`,
@@ -248,12 +263,13 @@ export const registrationRoutes: MockRoute[] = [
         whatsapp,
         email: input.email ?? null,
         documentosAceitos: input.documentosAceitos,
-        status: REGISTRATION_STATUS.PENDING,
+        status: isFree ? REGISTRATION_STATUS.CONFIRMED : REGISTRATION_STATUS.PENDING,
         valorBaseCentavos,
         valorDescontoCentavos,
         valorTotalCentavos: valorBaseCentavos - valorDescontoCentavos,
         descontoTipo,
         acompanhaInscricaoId,
+        cortesiaId: courtesy?.id ?? null,
         laudo,
         inscritoEm: toFortalezaIso(new Date()),
         pagamentoStatus: null,
@@ -268,6 +284,7 @@ export const registrationRoutes: MockRoute[] = [
         valorDescontoCentavos,
         valorTotalCentavos: registration.valorTotalCentavos,
         descontoTipo,
+        cortesia: courtesy !== null,
         kitId: registration.kitId,
         tamanhoCamisaId: registration.tamanhoCamisaId,
         expiraEm: new Date(Date.now() + REGISTRATION_HOLD_MS).toISOString(),

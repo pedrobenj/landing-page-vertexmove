@@ -121,7 +121,7 @@ test.describe("Admin: inscrições da corrida", () => {
     const download = await downloadPromise
     expect(download.suggestedFilename()).toBe("inscritos-evento-1.csv")
     const content = await readFile((await download.path())!, "utf8")
-    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Acompanha inscrição;Conferência do desconto;Kit retirado em")
+    expect(content.replace(/^﻿/, "").split("\r\n")[0]).toBe("Código;Nome;Distância;Kit;Tamanho;Status;WhatsApp;E-mail;Nascimento;Desconto;Acompanha inscrição;Cortesia;Conferência do desconto;Kit retirado em")
     expect(content).toContain("VX-2026-00000001;Ana Beatriz Lima;")
   })
 

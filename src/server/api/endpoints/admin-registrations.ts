@@ -18,7 +18,8 @@ import { adminFetch, adminFetchStream } from "../admin-fetch"
 export interface AdminRegistrationsQuery {
   status?: REGISTRATION_STATUS
   distanciaId?: number
-  desconto?: DISCOUNT_TYPE
+  /** `cortesia` filtra as inscrições com código de cortesia. */
+  desconto?: DISCOUNT_TYPE | "cortesia"
   busca?: string
   cursor?: string
   limit?: number

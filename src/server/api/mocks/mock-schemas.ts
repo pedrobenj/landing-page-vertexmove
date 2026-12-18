@@ -60,12 +60,23 @@ export const createRegistrationSchema = z
     acompanhantePcd: z
       .strictObject({ codigo: z.string().regex(/^VX-\d{4}-\d{8}$/), dataNascimento: z.iso.date() })
       .optional(),
+    cortesia: z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,29}$/).optional(),
   })
   .refine((input) => input.cpf || input.whatsapp, { message: "Informe CPF ou WhatsApp.", path: ["cpf"] })
   .refine((input) => !(input.pcd === true && input.acompanhantePcd), {
     message: "Escolha PCD ou acompanhante de PCD, não os dois.",
     path: ["acompanhantePcd"],
   })
+
+/** `POST /admin/eventos/:id/cortesias` (o código chega já normalizado pela action). */
+export const courtesySchema = z.strictObject({
+  codigo: z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,29}$/, "Código inválido."),
+  apoiador: z.string().trim().min(1).max(120),
+  quantidade: z.number().int().min(1).max(10_000),
+  descontoPercentual: z.number().int().min(1).max(100).default(100),
+  validoAte: z.iso.datetime({ offset: true }).nullable().default(null),
+  ativo: z.boolean().default(true),
+})
 
 export const lookupSchema = z.union([
   z.strictObject({ cpf }),

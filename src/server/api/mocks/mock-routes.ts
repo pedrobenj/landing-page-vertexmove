@@ -8,6 +8,7 @@ import { adminReportRoutes } from "./routes/admin-report-routes"
 import { adminPaymentRoutes } from "./routes/admin-payment-routes"
 import { adminRegistrationRoutes } from "./routes/admin-registration-routes"
 import { authRoutes } from "./routes/auth-routes"
+import { courtesyRoutes } from "./routes/courtesy-routes"
 import { lgpdRoutes } from "./routes/lgpd-routes"
 import { partnerRaceRoutes } from "./routes/partner-race-routes"
 import { publicRoutes } from "./routes/public-routes"
@@ -26,6 +27,7 @@ export const mockRoutes: MockRoute[] = [
   // Antes das inscrições: `/inscricoes/acesso/link` também casaria com `/inscricoes/:codigo/pagamentos`.
   ...registrationAccessRoutes,
   ...registrationRoutes,
+  ...courtesyRoutes,
   ...refundRequestRoutes,
   ...lgpdRoutes,
   ...adminReportRoutes,

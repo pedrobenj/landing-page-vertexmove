@@ -37,9 +37,17 @@ export interface ApiAdminRegistration {
   descontoTipo: DISCOUNT_TYPE | null
   /** Inscrição PCD acompanhada (`acompanhante_pcd`). Ausente em respostas antigas. */
   acompanha?: ApiAdminPcdLink | null
+  /** Código de cortesia usado e o apoiador a quem foi dado. Ausente em respostas antigas. */
+  cortesia?: ApiAdminCourtesyUse | null
   inscritoEm: string
   kitRetiradoEm: string | null
   pagamento: ApiAdminRegistrationPayment | null
+}
+
+/** Código de cortesia da inscrição. */
+export interface ApiAdminCourtesyUse {
+  codigo: string
+  apoiador: string
 }
 
 /** A outra inscrição do vínculo PCD ↔ acompanhante. */

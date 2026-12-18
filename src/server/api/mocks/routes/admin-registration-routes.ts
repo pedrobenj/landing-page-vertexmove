@@ -34,7 +34,7 @@ const id = z.coerce.number().int().positive()
 const listQuerySchema = z.strictObject({
   status: z.enum(REGISTRATION_STATUS).optional(),
   distanciaId: id.optional(),
-  desconto: z.enum(DISCOUNT_TYPE).optional(),
+  desconto: z.union([z.enum(DISCOUNT_TYPE), z.literal("cortesia")]).optional(),
   busca: z.string().trim().min(1).max(100).optional(),
   cursor: z.string().min(1).max(256).optional(),
   limit: z.string().optional(),
@@ -54,6 +54,7 @@ const CSV_HEADER = [
   "Nascimento",
   "Desconto",
   "Acompanha inscrição",
+  "Cortesia",
   "Conferência do desconto",
   "Kit retirado em",
 ]
@@ -137,6 +138,11 @@ function pcdLink(registration: MockRegistration | undefined): ApiAdminPcdLink | 
   return registration ? { codigo: registration.codigo, nomeCompleto: registration.nomeCompleto } : null
 }
 
+/** `{ codigo, apoiador }` do código de cortesia usado, como `CortesiaUsada` do backend. */
+function courtesyUse(courtesy: { codigo: string; apoiador: string } | undefined): ApiAdminRegistration["cortesia"] {
+  return courtesy ? { codigo: courtesy.codigo, apoiador: courtesy.apoiador } : null
+}
+
 function base(registration: MockRegistration): Omit<ApiAdminRegistration, "pagamento"> {
   const db = getMockDb()
   const distance = db.distances.find((item) => item.id === registration.distanciaId)
@@ -153,6 +159,7 @@ function base(registration: MockRegistration): Omit<ApiAdminRegistration, "pagam
     valorTotalCentavos: registration.valorTotalCentavos,
     descontoTipo: registration.descontoTipo ?? null,
     acompanha: pcdLink(db.registrations.find((item) => item.id === registration.acompanhaInscricaoId)),
+    cortesia: courtesyUse(db.courtesies.find((item) => item.id === registration.cortesiaId)),
     inscritoEm: utc(registration.inscritoEm),
     kitRetiradoEm: nullableUtc(registration.kitRetiradoEm),
   }
@@ -263,6 +270,7 @@ function toCsvRow(registration: MockRegistration): string {
     `${day}/${month}/${year}`,
     registration.descontoTipo ? CSV_DISCOUNT[registration.descontoTipo] : null,
     item.acompanha?.codigo ?? null,
+    item.cortesia ? `${item.cortesia.apoiador} (${item.cortesia.codigo})` : null,
     registration.descontoConferencia ? CSV_DISCOUNT_CHECK[registration.descontoConferencia] : null,
     item.kitRetiradoEm ? CSV_DATE_TIME.format(new Date(item.kitRetiradoEm)).replace(",", "") : null,
   ]
@@ -270,13 +278,16 @@ function toCsvRow(registration: MockRegistration): string {
     .join(";")
 }
 
-function eventRegistrations(eventId: number, filters: { status?: REGISTRATION_STATUS; distanciaId?: number; desconto?: DISCOUNT_TYPE }): MockRegistration[] {
+function eventRegistrations(
+  eventId: number,
+  filters: { status?: REGISTRATION_STATUS; distanciaId?: number; desconto?: DISCOUNT_TYPE | "cortesia" },
+): MockRegistration[] {
   return getMockDb().registrations.filter(
     (item) =>
       item.eventoId === eventId &&
       (!filters.status || effectiveStatus(item) === filters.status) &&
       (!filters.distanciaId || item.distanciaId === filters.distanciaId) &&
-      (!filters.desconto || item.descontoTipo === filters.desconto),
+      (!filters.desconto || (filters.desconto === "cortesia" ? Boolean(item.cortesiaId) : item.descontoTipo === filters.desconto)),
   )
 }
 

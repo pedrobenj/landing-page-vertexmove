@@ -26,6 +26,9 @@ const MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODE.PCD_REPORT_INVALID]: "Não conseguimos ler o laudo. Use um PDF ou uma foto (JPG ou PNG) de até 2,5 MB.",
   [API_ERROR_CODE.DISCOUNT_SOLD_OUT]:
     "As vagas com desconto desta distância acabaram. Confira o valor integral e confirme de novo, se quiser continuar.",
+  [API_ERROR_CODE.COURTESY_INVALID]: "Código de cortesia inválido ou vencido para esta prova. Confira o código com quem o enviou.",
+  [API_ERROR_CODE.COURTESY_SOLD_OUT]: "As cortesias deste código já foram todas usadas.",
+  [API_ERROR_CODE.COURTESY_DUPLICATE]: "Já existe um código de cortesia igual nesta prova. Escolha outro.",
   [API_ERROR_CODE.SOLD_OUT]: "As vagas desta distância esgotaram.",
   [API_ERROR_CODE.EVENT_UNAVAILABLE]: "Esta corrida, distância ou kit não está mais disponível para inscrição.",
   [API_ERROR_CODE.TIER_UNAVAILABLE]: "Não há lote de preço aberto para esta distância no momento.",

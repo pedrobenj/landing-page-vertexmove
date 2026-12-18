@@ -2,6 +2,7 @@ import { differenceInYears, startOfToday } from "date-fns"
 import { z } from "zod"
 
 import { countWords } from "@/lib/utils/count-words"
+import { COURTESY_CODE_PATTERN } from "@/lib/utils/courtesy-code"
 import { isValidBrPhone } from "@/lib/utils/is-valid-br-phone"
 import { isMinorOnDate } from "@/lib/utils/is-minor-on-date"
 import { isValidCpf } from "@/lib/utils/is-valid-cpf"
@@ -179,6 +180,7 @@ export const createRegistrationInputSchema = z
     documentosAceitos: z.array(positiveId).min(1).max(10),
     pcd: z.boolean().optional(),
     aceitaValorIntegral: z.boolean().optional(),
+    cortesia: z.string().regex(COURTESY_CODE_PATTERN).optional(),
   })
   .strict()
   .refine((input) => input.cpf !== undefined || input.whatsapp !== undefined, {
